@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.webm binary
+*.anim binary
+*.wav binary
+*.so binary
+*.ttf binary
+*.woff2 binary
+*.patch -text
+assets/vendor/* linguist-vendored
+assets/kit/icons.json linguist-generated

@@ -1,0 +1,41 @@
+/* The looks: a class on the body. Without one it is modern. */
+
+/* classic: letters, CVs, contracts, papers. */
+.classic, .classic h1, .classic h2 { font-family: AureoSerif, "DejaVu Serif", "Lohit Devanagari", serif; } .classic { font-size: 10.8pt; } .classic h1 { letter-spacing: -.01em; }
+.classic :is(table, small, .muted, .numbers, .tags) { font-family: AureoSans, "DejaVu Sans", "Lohit Devanagari", sans-serif; } .classic .head { border-bottom: .6pt solid #9aa2ad; }
+.classic.long h2 { margin-left: 0; font-size: 17pt; letter-spacing: 0; } .classic.long h3 { font-size: 12pt; }
+.classic.long { text-align: justify; hyphens: auto; } .classic :is(h1, h2, h3, table, figure, .cards, .toc, .sources) { text-align: left; hyphens: manual; }
+.classic .cover { padding-top: 78mm; background: #fff; color: #1c2128; text-align: center; } .classic .pull { text-align: left; } .classic .cover h1 { max-width: none; text-align: center; margin-top: 8mm; padding-top: 12mm; border-top: 2.4pt double #1c2128; font-size: 32pt; line-height: 1.18; font-weight: 600; } .classic .cover .lead { max-width: none; padding-bottom: 12mm; border-bottom: 2.4pt double #1c2128; color: #434b56; opacity: 1; font-size: 13.5pt; } .classic .cover :is(.kicker, .by) { color: #434b56; background: none; }
+
+/* bold: offers, brochures, yearly reports. */
+.bold .head { width: auto; margin: -18mm -18mm 10mm; padding: 16mm 18mm 11mm; border: 0; background: ACCENT; color: OVER; }
+.bold .head > :only-child { width: 400mm; } .bold .head :is(p, small, .muted, a, th, td) { color: OVER; } .bold h2 { color: INK; }
+.bold :is(h1, h2, .pull, .toc-title), .bold .numbers b { font-family: AureoGrotesk, AureoSans, sans-serif; font-weight: 700; }
+.bold .cover { background: ACCENT; color: OVER; } .bold .cover h1 { max-width: 170mm; font-size: 54pt; line-height: .98; letter-spacing: -.035em; } .bold .cover :is(.kicker, .lead, .by) { color: OVER; opacity: 1; } .bold .cover .by { background: DEEP; color: #fff; }
+.bold.long h2 { font-size: 27pt; line-height: 1.06; letter-spacing: -.028em; color: #14181d; } .bold.long h2 .no { display: block; margin-bottom: 1mm; font-size: 13pt; letter-spacing: 0; font-weight: 700; } .bold .toc-title { font-size: 40pt; letter-spacing: -.03em; }
+.bold.long .numbers .cards-row > * { padding: 5mm; border: 0; background: PALE; color: #30373f; } .bold.long .numbers .cards-row > :is(.gap, .none) { padding: 0; background: none; } .bold.long .numbers b { font-size: 28pt; line-height: 1.05; margin-bottom: 1.5mm; letter-spacing: -.03em; }
+.bold .key { background: ACCENT; color: OVER; border-radius: 0; } .bold .key :is(h3, a) { color: OVER; } .bold .key li::marker { color: OVER; } .bold .pull { padding: 6mm 0; border-top: 3pt solid ACCENT; font-size: 22pt; line-height: 1.12; color: #14181d; } .bold.long thead th { padding: 2.4mm 3mm; background: DEEP; color: #fff; border: 0; vertical-align: middle; } .bold.long td:first-child { padding-left: 3mm; } .bold.long td:last-child { padding-right: 3mm; }
+.bold .toc-list td:first-child { padding-left: 0; } .bold .toc-list td:last-child { padding-right: 0; }
+
+/* editorial: articles, essays, guides, white papers. */
+.editorial { font-family: AureoSerif, "DejaVu Serif", "Lohit Devanagari", serif; font-size: 10.8pt; line-height: 1.55; }
+.editorial :is(h1, h2, .pull, .toc-title), .editorial .numbers b { font-family: AureoDisplay, AureoSerif, serif; font-weight: 400; letter-spacing: -.015em; }
+.editorial :is(h3, h4, table, figcaption, caption, .kicker, .muted, small, .numbers, .source, .sources, .side, .by, .note, .tip, .warn) { font-family: AureoSans, "DejaVu Sans", "Lohit Devanagari", sans-serif; } .editorial h1 { font-size: 34pt; line-height: 1.08; }
+.editorial.long h2 { font-size: 28pt; line-height: 1.1; } .editorial.long h2 .no { color: ACCENT; } .editorial.long h3 { font-size: 10.5pt; } .editorial .toc-title { font-size: 38pt; font-weight: 400; } .editorial .lead { font-size: 14.5pt; line-height: 1.42; color: #30373f; }
+.drop { float: left; margin: 1.1mm 2mm 0 0; font-family: AureoDisplay, serif; font-size: 42pt; line-height: 11.4mm; height: 11.4mm; color: ACCENT; }
+.editorial .pull { margin-left: -18mm; padding: 6mm 0; border-top: .6pt solid #1c2128; border-bottom: .6pt solid #1c2128; font-size: 23pt; line-height: 1.18; color: #1c2128; } .editorial .numbers b { font-size: 32pt; line-height: 1.05; } .editorial .key { background: #f5f0e6; color: #1c2128; border-radius: 0; } .editorial .key :is(h3, a) { color: INK; } .editorial .key li::marker { color: INK; }
+.editorial .cover { background: #f5f0e6; color: #1c2128; } .editorial .cover h1 { font-size: 52pt; line-height: 1.02; font-weight: 400; max-width: 165mm; } .editorial .cover :is(.lead, .by) { color: #30373f; opacity: 1; } .editorial .cover .by { background: #f5f0e6; border-top: .6pt solid #1c2128; } .editorial .cover .kicker { padding-bottom: 4mm; border-bottom: .6pt solid #1c2128; color: #1c2128; }
+
+/* technical: manuals, specifications, engineering reports. */
+.technical :is(.kicker, th, .no, .toc-page, .toc-no, figcaption .no, .source, .by), .technical .numbers b { font-family: AureoMono, "DejaVu Sans Mono", monospace; font-weight: 400; } .technical th { font-size: 7.8pt; }
+.technical.long h2 { padding-top: 3mm; border-top: 1.4pt solid #1c2128; font-size: 17pt; } .technical.long h2 .no { display: inline-block; width: 18mm; margin: 0; font-size: 13pt; } .technical .numbers b { letter-spacing: -.04em; } .technical :is(.note, .tip, .warn, .key) { border-radius: 0; border-left: 2.4pt solid ACCENT; } .technical .warn { border-color: #d98a1f; } .technical .tip { border-color: #2f8f6b; }
+.technical .cover { background: #fff; color: #1c2128; } .technical .cover h1 { font-size: 36pt; } .technical .cover :is(.lead, .kicker, .by) { color: #30373f; opacity: 1; } .technical .cover .kicker { padding-top: 3mm; border-top: 2.4pt solid ACCENT; } .technical .cover .by { background: #fff; border-top: 1.4pt solid #1c2128; }
+
+/*BROWSER*/
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(40mm, 1fr)); gap: 4mm; } .cards > * { padding: 4.5mm 5mm; border-radius: 2.5mm; background: TINT; font-size: 9.5pt; break-inside: avoid; }
+.numbers { grid-template-columns: repeat(auto-fit, minmax(32mm, 1fr)); } .numbers > * { font-size: 8.8pt; line-height: 1.4; color: #59616c; } .long .numbers > * { padding: 3mm 0 0; border-top: 1.4pt solid ACCENT; border-radius: 0; background: none; } .bold.long .numbers > * { padding: 5mm; border: 0; background: PALE; }
+/* What lies in the margin of an ordinary page is cut off: the margin becomes a part of the page. */
+@page long { margin: 25mm 23mm 24mm 23mm; } .long { padding-left: 18mm; } .long > .cover, .long > .back { margin-left: -18mm; }
+.bold .head > :first-child, .bold .head > :last-child:not(:first-child) { width: auto; } .bold .head { display: flex; justify-content: space-between; margin: 0 0 10mm; padding: 9mm 9mm 8mm; border-radius: 3mm; }
+.fn { float: none; font-size: 8.4pt; } .fn::before { content: " ("; } .fn::after { content: ")"; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -1,0 +1,38 @@
+/* Phones do not have the fonts of Office. These stand in for them and take the same room (made by measuring both). */
+@font-face { font-family: "Aureo Calibri"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 92%; }
+@font-face { font-family: "Aureo Calibri"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 93%; }
+@font-face { font-family: "Aureo Arial"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 100%; }
+@font-face { font-family: "Aureo Arial"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 107%; }
+@font-face { font-family: "Aureo Arial Black"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 123%; }
+@font-face { font-family: "Aureo Arial Black"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 123%; }
+@font-face { font-family: "Aureo Century Gothic"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 110%; }
+@font-face { font-family: "Aureo Century Gothic"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 109%; }
+@font-face { font-family: "Aureo Gill Sans MT"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 92%; }
+@font-face { font-family: "Aureo Gill Sans MT"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 104%; }
+@font-face { font-family: "Aureo Franklin Gothic Medium"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 96%; }
+@font-face { font-family: "Aureo Franklin Gothic Medium"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 95%; }
+@font-face { font-family: "Aureo Trebuchet MS"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 102%; }
+@font-face { font-family: "Aureo Trebuchet MS"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 106%; }
+@font-face { font-family: "Aureo Arial Rounded MT Bold"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 109%; }
+@font-face { font-family: "Aureo Arial Rounded MT Bold"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 108%; }
+@font-face { font-family: "Aureo Verdana"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 114%; }
+@font-face { font-family: "Aureo Verdana"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 126%; }
+@font-face { font-family: "Aureo Segoe UI"; font-weight: 400; src: local("Roboto"), local("Roboto-Regular"), local("Roboto Regular"); size-adjust: 99%; }
+@font-face { font-family: "Aureo Segoe UI"; font-weight: 700; src: local("Roboto"), local("Roboto-Bold"), local("Roboto Bold"), local("Roboto-Regular"); size-adjust: 105%; }
+@font-face { font-family: "Aureo Georgia"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular"), local("Noto Serif Regular"); size-adjust: 92%; }
+@font-face { font-family: "Aureo Georgia"; font-weight: 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 100%; }
+@font-face { font-family: "Aureo Georgia"; font-style: italic; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 92%; }
+@font-face { font-family: "Aureo Garamond"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular"), local("Noto Serif Regular"); size-adjust: 81%; }
+@font-face { font-family: "Aureo Garamond"; font-weight: 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 82%; }
+@font-face { font-family: "Aureo Garamond"; font-style: italic; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 81%; }
+@font-face { font-family: "Aureo Palatino Linotype"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular"), local("Noto Serif Regular"); size-adjust: 93%; }
+@font-face { font-family: "Aureo Palatino Linotype"; font-weight: 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 89%; }
+@font-face { font-family: "Aureo Palatino Linotype"; font-style: italic; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 93%; }
+@font-face { font-family: "Aureo Cambria"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular"), local("Noto Serif Regular"); size-adjust: 89%; }
+@font-face { font-family: "Aureo Cambria"; font-weight: 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 90%; }
+@font-face { font-family: "Aureo Cambria"; font-style: italic; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 89%; }
+@font-face { font-family: "Aureo Times New Roman"; font-weight: 400; src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular"), local("Noto Serif Regular"); size-adjust: 84%; }
+@font-face { font-family: "Aureo Times New Roman"; font-weight: 700; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); size-adjust: 84%; }
+@font-face { font-family: "Aureo Times New Roman"; font-style: italic; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); size-adjust: 84%; }
+@font-face { font-family: "Aureo Consolas"; font-weight: 400; src: local("Droid Sans Mono"), local("DroidSansMono"); size-adjust: 92%; }
+@font-face { font-family: "Aureo Consolas"; font-weight: 700; src: local("Droid Sans Mono"), local("DroidSansMono"); size-adjust: 92%; }

@@ -1,0 +1,54 @@
+/* A question of the model */
+.ask-card { display: flex; flex-direction: column; gap: var(--s1); margin: var(--s2) 0; padding: var(--s3); border: 1px solid var(--card-line); border-radius: var(--r-lg); background: var(--card); min-width: 0; }
+.ask-card.open { border-color: color-mix(in srgb, var(--accent) 55%, var(--card-line)); }
+.ask-question { margin: 0; padding: var(--s1) var(--s2); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ask-card > small { padding: 0 var(--s2); font-size: var(--fs-sm); }
+.ask-row { width: 100%; min-height: var(--touch); justify-content: flex-start; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--card-line); border-radius: var(--r-sm); background: var(--well); color: var(--fg); text-align: left; }
+.ask-row .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; overflow-wrap: anywhere; }
+.ask-row strong { font-size: 15px; font-weight: 550; }
+.ask-row small { font-size: 13px; color: var(--fg-muted); }
+.ask-row .ic { flex: none; width: 18px; height: 18px; }
+.ask-row.on { border-color: var(--accent); background: var(--accent-soft); }
+.ask-row:disabled { opacity: 1; cursor: default; }
+.ask-card:not(.open) .ask-row:not(.on) { color: var(--fg-muted); background: transparent; }
+.ask-row.other { background: transparent; color: var(--fg-muted); }
+.ask-box { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--off); border-radius: 6px; }
+.ask-row.on .ask-box { border-color: var(--accent); }
+.ask-box .ic { width: 14px; height: 14px; }
+.ask-card .ask-own { margin: 0; font-size: 16px; }
+.ask-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--s2); padding-top: var(--s2); }
+.ask-actions button { min-height: var(--touch); padding: 0 var(--s5); border-radius: var(--r-pill); font-weight: 550; }
+
+/* above the message box of a project */
+.code-foot > .asking, .code-foot > .new-hint { width: 100%; max-width: var(--col); margin: 0 auto var(--s2); }
+.asking { max-height: min(460px, 56dvh, calc(var(--vvh, 100dvh) - var(--sat) - 200px)); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.asking .ask-card { margin: 0; }
+/* While an own answer is typed the card has the room; one box to type in is enough. */
+.keys-up .code-foot:has(.ask-own:focus) > .code-composer { display: none; }
+.keys-up .asking:has(.ask-own:focus) { max-height: calc(var(--vvh, 100dvh) - var(--sat) - 110px); }
+.new-hint { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s1) var(--s1) var(--s3); border: 1px solid var(--card-line); border-radius: var(--r-md); background: var(--card); font-size: var(--fs-sm); }
+.new-hint .grow { flex: 1; min-width: 0; }
+.new-hint button { flex: none; min-height: var(--touch); }
+.new-hint .outline { padding: 0 var(--s3); border-radius: var(--r-pill); white-space: nowrap; }
+.new-hint .icon { width: var(--touch); min-width: var(--touch); }
+
+/* the sessions of a project */
+.talk-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.new-talk { width: 100%; min-height: var(--touch); justify-content: flex-start; gap: var(--s3); padding: 0 var(--s3); border: 1px dashed var(--card-line); border-radius: 14px; font-weight: 600; }
+.new-talk .ic { width: 18px; height: 18px; }
+.new-talk.on { border-style: solid; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.talk-main .pulse { display: inline-block; width: 8px; height: 8px; margin-right: var(--s2); vertical-align: 1px; }
+.talk .icon { width: 40px; min-width: 40px; min-height: var(--touch); }
+.talk.naming { gap: var(--s1); }
+.talk.naming .field { flex: 1; min-width: 0; margin: 0; font-size: 16px; }
+.show-talks { align-self: flex-start; min-height: var(--touch); padding: 0 var(--s3); }
+.side-part { flex: none; align-self: stretch; justify-content: space-between; min-height: 42px; margin: 0 14px; padding: 0 4px; font-size: 14px; font-weight: 700; }
+.side-part .ic { width: 16px; height: 16px; color: var(--fg-muted); }
+.project-side .talk-list { flex: none; margin: 0 10px var(--s3); }
+.project-side .talk, .project-side .pad-in { margin-left: 0; margin-right: 0; }
+.proj-item + .proj-item { border-top: 1px solid var(--card-line); }
+.proj-item > .talk-list { padding: 0 0 var(--s2) var(--s8); }
+.proj > .unfold { width: 36px; min-width: 36px; min-height: var(--touch); }
+.proj > .unfold .ic { width: 16px; height: 16px; }
+.loose-title { display: flex; align-items: center; gap: var(--s2); }
+.loose-title .grow { flex: 1; min-width: 0; }

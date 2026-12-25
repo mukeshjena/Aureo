@@ -1,0 +1,68 @@
+[app]
+name = "Aureo"
+owner_salt = "aureo.owner.v1"
+db_file = "aureo.db"
+attachments_dir = "attachments"
+
+[limits]
+max_attachment_bytes = 5242880
+max_attachments = 5
+# For models nobody describes. Nearly all read this much today; one that cannot says so, and the
+# session is condensed then.
+context_default_tokens = 131072
+# More is not used unless the person picks it: a longer history makes every request dearer.
+context_most_tokens = 1000000
+reply_reserve_tokens = 4096
+memory_cap_tokens = 1024
+compact_threshold_pct = 80
+keep_recent_messages = 6
+page_size = 40
+exhausted_cooldown_secs = 1200
+
+# How long models think. The levels of each model come from the services' own lists.
+[thinking]
+# From the least to the most, to compare levels of different models.
+levels = ["off", "minimal", "low", "medium", "high", "xhigh", "max", "on"]
+# Used when nobody picked a level: the usual one, and the one for small work.
+usual = "medium"
+small = "low"
+# For coding and for making files: a whole piece of work, and a small change.
+work = "high"
+work_small = "medium"
+# From here on long thoughts are wanted, so they are not cut short.
+long = "high"
+# Letters of thoughts without an answer after which the model is told to decide, and how many of
+# the last ones it gets back.
+most_letters = 120000
+kept_letters = 12000
+# A request with more letters is no small work.
+long_request = 240
+# The public list of models with their levels, and how many days it is good for.
+list_url = "https://openrouter.ai/api/v1/models"
+list_days = 7
+# Days after which a level that a service refused is offered again.
+refused_days = 30
+
+[timeouts]
+connect_secs = 30
+first_token_secs = 600
+stream_idle_secs = 120
+# Public addresses that lead to somebody's own computer, which may need minutes to begin.
+slow_hosts = ["trycloudflare.com", "ngrok.io", "ngrok.app", "ngrok-free.app", "loca.lt", "ts.net", "gradio.live"]
+
+[estimator]
+chars_per_token = 4.0
+default_prompt_tokens_per_sec = 200.0
+default_gen_tokens_per_sec = 5.0
+default_expected_output_tokens = 400
+ema_alpha = 0.3
+
+[ui]
+update_interval_ms = 80
+show_message_stats = false
+show_thinking = true
+
+[android]
+min_sdk = 28
+target_sdk = 36
+abis = ["arm64-v8a"]

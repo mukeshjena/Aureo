@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- APP and PKG are filled in by scripts/patch_reach.py. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/reach_door_new"
+        android:shortcutId="new"
+        android:shortcutShortLabel="@string/reach_new">
+        <intent
+            android:action="aureo.reach.new"
+            android:targetClass="PKG.ReachDoor"
+            android:targetPackage="APP" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/reach_door_voice"
+        android:shortcutId="voice"
+        android:shortcutShortLabel="@string/reach_voice">
+        <intent
+            android:action="aureo.reach.voice"
+            android:targetClass="PKG.ReachDoor"
+            android:targetPackage="APP" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/reach_door_pilot"
+        android:shortcutId="pilot"
+        android:shortcutShortLabel="@string/reach_pilot">
+        <intent
+            android:action="aureo.reach.pilot"
+            android:targetClass="PKG.ReachDoor"
+            android:targetPackage="APP" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/reach_door_code"
+        android:shortcutId="code"
+        android:shortcutShortLabel="@string/reach_code">
+        <intent
+            android:action="aureo.reach.code"
+            android:targetClass="PKG.ReachDoor"
+            android:targetPackage="APP" />
+    </shortcut>
+</shortcuts>

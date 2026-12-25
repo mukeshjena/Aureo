@@ -1,0 +1,66 @@
+/* Web searches in a reply: the sites that were looked at. */
+.looks { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 2px 0 12px; min-width: 0; }
+.look { min-width: 0; max-width: 100%; }
+.look-line { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; max-width: 100%; padding: 5px 0; background: none; border: 0; border-radius: 10px; color: var(--fg-muted); font: inherit; font-size: 16px; line-height: 1.35; text-align: left; }
+button.look-line:hover:not(:disabled), button.look-line:active:not(:disabled) { background: none; color: var(--fg); }
+button.look-line:disabled { opacity: 1; }
+.look-line .think-mark { width: 22px; height: 22px; }
+.look-words { min-width: 0; overflow-wrap: anywhere; }
+.look-words .step-bad { display: inline-block; margin-left: 8px; max-width: 100%; box-sizing: border-box; border-radius: 11px; }
+.look-turn { display: inline-flex; margin-left: -6px; transition: transform .16s ease; }
+.look-turn .ic { width: 14px; height: 14px; }
+[aria-expanded="true"] > .look-turn { transform: rotate(90deg); }
+
+.site-icon { width: 22px; height: 22px; flex: none; position: relative; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px var(--card-line); color: var(--fg-muted); font-size: 11px; font-weight: 700; line-height: 1; }
+/* Many icons are drawn for a white page. */
+.site-icon.there { background: #fff; }
+.site-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.site-icon.there img { opacity: 1; }
+.site-icon.bare { background: none; box-shadow: none; }
+.site-icon.bare .ic { width: 18px; height: 18px; }
+.icon-stack { display: inline-flex; flex: none; }
+.icon-stack .site-icon { box-shadow: 0 0 0 1.5px var(--bg); }
+.icon-stack .site-icon + .site-icon { margin-left: -7px; }
+
+/* The line beside the labels stands under the middle of the icon above it. */
+.look-more { margin: 2px 0 8px 10.5px; padding: 4px 0 4px 22px; border-left: 1px solid var(--card-line); }
+.look-query { display: flex; align-items: baseline; gap: 7px; margin: 0 0 9px; font-size: 14px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
+.look-query .ic { width: 13px; height: 13px; flex: none; transform: translateY(2px); }
+.look-query:last-child { margin-bottom: 0; }
+.look-list { margin-left: 2px; }
+.site-labels { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-labels + .look-query { margin-top: 10px; }
+.site-labels:empty { display: none; }
+.site-label { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 34px; padding: 0 13px 0 8px; border: 0; border-radius: 999px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; text-decoration: none; }
+.site-label > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-label .site-icon { width: 18px; height: 18px; font-size: 9.5px; }
+.site-label .icon-stack .site-icon { box-shadow: 0 0 0 1.5px var(--card); }
+
+.look-limited { color: var(--warm); }
+
+/* What a reply did before its answer, in one line. */
+.worked { margin: 0 0 14px; }
+.worked-line { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--fg-muted); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+button.worked-line:hover:not(:disabled), button.worked-line:active:not(:disabled) { background: none; color: var(--fg); }
+.worked-list { padding-top: 6px; }
+.worked-list > .body { margin: 4px 0 10px; }
+.worked-list .think { margin-bottom: 4px; }
+.steps { margin: 2px 0 12px; min-width: 0; }
+.steps > .looks { margin: 0; }
+.steps-in { margin: 2px 0 0 10.5px; padding: 2px 0 2px 18px; border-left: 1px solid var(--card-line); }
+.steps-in .looks { margin: 0; }
+.look-more .step-box { margin: 2px 0 4px; }
+
+.look-now { color: var(--fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .look-now { background: linear-gradient(90deg, var(--fg-muted) 0%, var(--fg-muted) 35%, var(--fg) 50%, var(--fg-muted) 65%, var(--fg-muted) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: look-shine 1.8s linear infinite; }
+  @keyframes look-shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+  .look.going .site-label { animation: look-come .28s ease-out backwards; }
+  .look.going .site-label:nth-child(2) { animation-delay: .05s; } .look.going .site-label:nth-child(3) { animation-delay: .1s; }
+  .look.going .site-label:nth-child(4) { animation-delay: .15s; } .look.going .site-label:nth-child(5) { animation-delay: .2s; }
+  .look.going .site-label:nth-child(6) { animation-delay: .25s; } .look.going .site-label:nth-child(7) { animation-delay: .3s; }
+  @keyframes look-come { from { opacity: 0; transform: translateY(5px); } }
+}
+.sources-btn .icon-stack .site-icon { width: 18px; height: 18px; font-size: 9.5px; box-shadow: 0 0 0 1.5px var(--card); }
+.source-list .from .site-icon { width: 18px; height: 18px; font-size: 9.5px; }
+.step-sites { padding: 10px 14px; }

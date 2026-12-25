@@ -1,0 +1,50 @@
+/* ---- settings and full pages, spaced like ChatGPT on Android ---- */
+.header.page-head { grid-template-columns: 42px 1fr 42px; padding-left: 18px; padding-right: 18px; }
+.header.page-head .icon { width: 42px; height: 42px; min-width: 42px; min-height: 42px; }
+.page-head .title { font-size: 17px; }
+.header.page-head:has(.spacer > .icon + .icon) { grid-template-columns: 92px 1fr 92px; } .page-head .spacer { gap: 8px; }
+.page-head .spacer { display: flex; justify-content: flex-end; }
+.header.page-head:has(.head-add) { grid-template-columns: 108px 1fr 108px; }
+.head-add { display: inline-flex; align-items: center; gap: 6px; height: 42px; min-height: 42px; margin: 0; padding: 0 16px 0 12px; border: 1px solid var(--card-line); border-radius: 999px; background: var(--card); color: var(--fg); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.head-add .ic { width: 18px; height: 18px; flex: none; }
+.page .column { padding-left: 18px; padding-right: 18px; }
+.page .card-list { border-radius: 24px; margin-bottom: 28px; overflow: hidden; }
+.page .card-list > .item, .page .card-list > .toggle-row { min-height: 48px; padding-left: 16px; padding-right: 16px; font-size: 16px; }
+.page .card-list .item .ic:last-child { width: 16px; height: 16px; }
+.page .section-title { font-size: 14px; margin: 0 0 8px 18px; }
+.page .column > p.muted { margin: 0 0 24px; padding: 0 18px; }
+.page .column > p.muted.small { font-size: 13px; line-height: 1.45; margin: -14px 0 28px; padding: 0 18px; }
+.page .account-row .face { width: 26px; height: 26px; flex: none; }
+.page .account-row .face .avatar { font-size: 12px; }
+.page .account-row .value { color: var(--fg-muted); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page .danger-text { color: var(--danger); }
+.page .action-text { color: var(--accent-ink); }
+.settings-search { flex: none; display: flex; align-items: center; gap: 12px; width: calc(100% - 36px); max-width: var(--col); min-height: 48px; margin: 6px auto calc(10px + var(--sab)); padding: 0 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-line); color: var(--fg-muted); }
+.settings-search input { flex: 1; min-width: 0; background: transparent; border: 0; border-radius: 0; padding: 0; min-height: 44px; font-size: 16px; }
+.settings-search input:focus { outline: 0; border: 0; }
+.main:has(.settings-search) .page .column { padding-bottom: 12px; }
+
+/* ---- phones: the sidebar is frosted glass over the screen you were on ---- */
+@media (max-width: 760px) {
+  .sidebar { background: color-mix(in srgb, var(--card) 52%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.4); backdrop-filter: blur(34px) saturate(1.4); }
+  .shell.drawer-open .main { transform: none; }
+  .scrim { background: transparent; }
+}
+.page .segmented.big { margin-bottom: 24px; }
+.page .section-title + .form { padding-top: 0; }
+.page .column > .muted + .form { padding-top: 4px; }
+.page .column > .outline { border-radius: var(--r-card); }
+/* Refreshing the models of all providers. */
+.check { display: flex; flex-direction: column; gap: 10px; }
+.check > p { margin: 0 10px; font-size: 14.5px; line-height: 1.45; }
+.check > .link-btn { align-self: flex-start; min-height: 40px; padding: 0 10px; font-size: 15px; font-weight: 600; } .check .quiet { color: var(--fg-muted); }
+.check-now { display: flex; flex-direction: column; gap: 9px; padding: 14px 16px; border: 1px solid var(--card-line); border-radius: 16px; background: var(--card); }
+.check-line { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-variant-numeric: tabular-nums; } .check-now small { font-size: 14px; font-variant-numeric: tabular-nums; }
+.check-end { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--card-line); border-radius: 16px; background: var(--card); }
+.check-end > .ic { flex: none; width: 20px; height: 20px; color: var(--good); }
+.check-end span, .check-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.4; } .check-end strong { font-size: 15px; font-weight: 600; } .check-end small, .check-text small { font-size: 13.5px; }
+.check-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 8px 10px; border-radius: 14px; background: transparent; text-align: left; }
+.check-text { flex: 1; } .check-text strong { font-size: 15.5px; font-weight: 550; overflow-wrap: anywhere; } .check-text small { white-space: normal; font-weight: 400; font-variant-numeric: tabular-nums; } .check-text .warn { color: var(--warm); }
+.check-text progress { height: 4px; margin-top: 6px; }
+.check-row > .ic { flex: none; width: 16px; height: 16px; color: var(--fg-muted); }
+.check > .check-go { width: 100%; min-height: 50px; margin: 0 0 4px; justify-content: center; border-radius: var(--r-pill); font-size: 16px; font-weight: 600; }

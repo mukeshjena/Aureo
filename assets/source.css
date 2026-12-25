@@ -1,0 +1,36 @@
+/* Source control, and refreshing. */
+/* Where a finger pulls the page down no button is needed for it. */
+@media not all and (hover: hover) and (pointer: fine) { .by-mouse { display: none !important; } }
+/* A hint with a button, such as signing in first. */
+.repo-note, .repo > .repo-wrong, .git > .repo-wrong { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 10px; }
+.repo-note { padding: 12px 14px; border: 1px solid var(--card-line); border-radius: 14px; background: var(--card); font-size: 14.5px; line-height: 1.45; }
+.repo-note > .ic { flex: none; width: 19px; height: 19px; color: var(--accent-ink); }
+.repo-note .grow, .repo-wrong .grow { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.repo-note strong { display: block; font-weight: 600; } .repo-note small { display: block; font-size: 13.5px; color: var(--fg-muted); }
+.page .repo-note button, .page .repo-wrong button, .git .repo-note button, .git .repo-wrong button { flex: 0 1 auto; width: auto; min-height: 40px; margin: 0; padding: 0 16px; gap: 7px; border-radius: var(--r-pill); font-size: 14px; font-weight: 600; }
+/* The ways on stand below the words, in line with them. */
+.repo-note > .grow { flex-basis: calc(100% - 40px); }
+.page .repo-note .link-btn, .git .repo-note .link-btn { min-height: 36px; padding: 0 10px 0 0; } .page .repo-note > .grow + .link-btn, .git .repo-note > .grow + .link-btn { margin-left: 31px; }
+.repo-wrong button .ic { width: 15px; height: 15px; }
+.git-form > .repo-note { margin: 0; }
+/* Git is at work: a line that comes and goes without moving anything. */
+.repo { position: relative; }
+.repo-busy { position: absolute; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; border-radius: 2px; }
+.repo-busy::after { content: ""; position: absolute; inset: 0; width: 35%; border-radius: 2px; background: var(--accent); animation: repo-busy 1.1s ease-in-out infinite; }
+@keyframes repo-busy { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .repo-busy::after { width: 100%; animation: none; opacity: .6; } }
+/* The pull request of the branch */
+.page .repo-pull { margin-top: 0; } .repo-pull > .ic:last-child { width: 15px; height: 15px; }
+.pull-form { padding: 4px 8px 8px; } .pull-form .pull-way { margin: 0; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; } .pull-way small { display: block; }
+.pull-way code { padding: 2px 7px; border-radius: 7px; background: color-mix(in srgb, var(--fg) 8%, transparent); font: 13px var(--mono); }
+.pull-form textarea { min-height: 110px; max-height: 34dvh; resize: none; font-size: 16px; line-height: 1.45; }
+.repo-clean { display: flex; align-items: center; gap: 8px; margin: 8px 2px 2px; font-size: 14px; } .repo-clean .ic { flex: none; width: 16px; height: 16px; color: var(--good); }
+/* Two lines of a long name are enough; the whole one is in the list of branches. */
+.repo-on strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 6px 0; line-height: 1.35; }
+.repo-sync small { white-space: nowrap; }
+.git-ref > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A long branch name does not make the empty box higher. */
+.repo-message textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repo-head > .icon, .repo-line > .icon { width: 40px; min-width: 40px; }
+/* The page's own refresh button is there for pulling alone. */
+button[hidden] { display: none; }

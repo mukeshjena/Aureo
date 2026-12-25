@@ -1,0 +1,24 @@
+/* ---- reading surface like ChatGPT mobile ---- */
+.main > header.header:not(.page-head):not(.search-head) { background: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 14px), transparent); }
+.main > header.header.search-head { position: static; background: var(--bg); }
+.msg.assistant .body { font-size: 16.5px; line-height: 1.65; }
+.msg.user .bubble { font-size: 16.5px; }
+.md h1 { font-size: 22px; } .md h2 { font-size: 19px; } .md h3, .md h4 { font-size: 17px; }
+.md code { background: var(--card); border-radius: 6px; padding: 2px 6px; font-size: .88em; }
+.md .code { border: 1px solid var(--card-line); border-radius: 16px; overflow: hidden; margin: 14px 0; background: var(--surface); }
+.md .code-bar { background: var(--card); border: 0; padding: 0 6px 0 16px; min-height: 40px; font-size: 13px; }
+.md .code-bar button { min-height: 36px; font-size: 13px; color: var(--fg-muted); }
+.md .code pre { padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+.md .code pre code { border-radius: 0; font-size: inherit; }
+.md table { width: 100%; font-size: 15px; }
+.md th, .md td { border: 0; border-bottom: 1px solid var(--card-line); padding: 10px 14px 10px 0; white-space: normal; min-width: 72px; }
+.md th { font-weight: 600; }
+.msg .actions { flex-wrap: wrap; align-items: center; }
+.msg .actions button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+.msg .actions button.on { color: var(--accent-ink); }
+.msg.user { flex-direction: column; align-items: flex-end; gap: 4px; }
+.form.labelled button.icon { width: auto; align-self: center; gap: 8px; padding: 0 18px; border: 1px solid var(--card-line); color: var(--danger); }
+.form.labelled button.icon::after { content: attr(aria-label); }
+/* Fill the window on every size; only the text column is kept to a readable width. */
+#main, .shell, .main { width: 100%; min-width: 0; }
+.messages, .composer { width: 100%; }

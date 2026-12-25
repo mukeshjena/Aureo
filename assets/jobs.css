@@ -1,0 +1,32 @@
+/* A file that was read: the name leads to it, the folder stands below. */
+.read-line .read-what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.read-name { font: 500 13.5px/1.6 var(--mono); color: var(--accent-ink); }
+.read-part { font-size: 13.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.read-folder { display: block; font: 400 12px/1.45 var(--mono); color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .read-line:hover .read-name { text-decoration: underline; text-underline-offset: 3px; } }
+/* The line is lower than a finger, so it takes some of the room around it. */
+.read-line { position: relative; } .read-line::after { content: ""; position: absolute; inset: -5px 0; }
+
+/* A command in the background. */
+.step.job.on::after { background: var(--good); }
+.step.job.on::after, .jobs-line .job-dot, .job-card.on .job-dot { animation: pulse 1.6s ease-in-out infinite; }
+.job-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--fg-muted); }
+.job-card.on .job-dot, .job-card.ok .job-dot, .jobs-line .job-dot { background: var(--good); }
+.job-card.failed .job-dot { background: var(--danger); }
+.job-foot button { min-height: 40px; gap: 6px; }
+.job-quiet { margin: 0; padding: 10px 14px; font-size: 13px; }
+
+/* How many run, over the message box. */
+.jobs-line { width: 100%; max-width: var(--col); min-height: 40px; margin: 0 auto 6px; padding: 0 14px; justify-content: flex-start; gap: 10px; border-radius: var(--r-pill); background: none; font-size: 13.5px; font-weight: 500; color: var(--fg-muted); text-align: left; display: flex; align-items: center; }
+.jobs-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jobs-line .ic { flex: none; width: 13px; height: 13px; }
+
+/* The popup with all of them. */
+.jobs-list { display: flex; flex-direction: column; gap: 4px; padding: 0 6px 6px; }
+.job-card + .job-card { border-top: 1px solid var(--card-line); }
+.job-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 4px; background: none; border-radius: 0; color: var(--fg); text-align: left; justify-content: flex-start; font-weight: 400; }
+.job-title { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.job-head .step-turn { align-self: center; margin: 0; }
+.job-card.failed .step-side { color: var(--danger); }
+.job-card .step-box { --surface: var(--well); }
+@media (prefers-reduced-motion: reduce) { .step.job.on::after, .jobs-line .job-dot, .job-card.on .job-dot { animation: none; } }

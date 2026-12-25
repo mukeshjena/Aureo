@@ -1,0 +1,44 @@
+:root { --page: #fff; --fg: #0d0d0d; --muted: #626262; --line: #dedede; --card: #f4f4f4; --well: #fff; --arrow: #7a7a76; --accent: #3b82f6; --accent-fill: color-mix(in srgb, var(--accent) 84%, #000); }
+:root[data-theme=dark] { --page: #000; --fg: #ececec; --muted: #afafaf; --line: #3d3d3d; --card: #1e1e1e; --well: #2a2a2a; --arrow: #96968f; }
+/* Names that other design systems use for the same things. */
+:root { --bg: var(--page); --background: var(--page); --surface: var(--card); --panel: var(--card); --border: var(--line); --text: var(--fg); --foreground: var(--fg); --primary: var(--accent); --cell: var(--well); }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: transparent; visibility: hidden; } html.ready { visibility: visible; }
+html, body { height: auto !important; min-height: 0 !important; overflow: hidden; }
+body { display: flow-root; position: relative; margin: 0; padding: 2px 0; background: transparent; color: var(--fg); font: 15.5px/1.5 system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, h4 { margin: 0 0 10px; font-size: 16px; line-height: 1.35; font-weight: 600; } p { margin: 0 0 10px; } small, .muted { color: var(--muted); font-size: 13px; }
+a { color: inherit; } hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+label { display: block; margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { min-height: 40px; min-width: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-size: 14.5px; font-weight: 500; cursor: pointer; transition: background .12s; }
+button:active { background: var(--card); } button:disabled { opacity: .45; cursor: default; }
+button.on, button[aria-checked=true], button[aria-pressed=true], button[aria-selected=true], button.active, button.selected { background: var(--fg); border-color: var(--fg); color: var(--page); }
+button.primary { background: var(--fg); border-color: var(--fg); color: var(--page); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:not([type]), input[type=text], input[type=number], input[type=search], input[type=date], select, textarea { width: 100%; min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--well); outline: none; }
+input[type=number] { width: 7em; } select { width: auto; max-width: 100%; } select option { background: var(--well); color: var(--fg); }
+input[type=checkbox], input[type=radio] { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: -4px; accent-color: var(--accent-fill); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--fg); border: 3px solid var(--page); box-shadow: 0 0 0 1px var(--fg); }
+.row, .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.card { margin: 0 0 12px; padding: 14px 16px; border-radius: 16px; background: var(--card); } .card > :last-child { margin-bottom: 0; }
+/* What lies in a card and is painted like one stands out from it. */
+.card > * { --card: var(--well); --surface: var(--well); --panel: var(--well); } .card button:active { background: var(--line); }
+/* The squares of a game or puzzle. */
+.board { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; margin: 0 auto 14px; }
+.board > * { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 14px; background: var(--cell); font-size: 28px; font-weight: 700; }
+:root:not([data-theme=dark]) .board > * { box-shadow: inset 0 0 0 1px var(--line); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 12px 0; }
+.tile { padding: 12px 14px; border-radius: 14px; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.4; } .tile b, .tile strong { display: block; color: var(--fg); font-size: 24px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 14.5px; } th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } th { font-weight: 600; }
+code, pre { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; } pre { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); overflow-x: auto; }
+svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; fill: currentColor; font-family: inherit; } canvas { max-width: 100%; }
+#box svg { fill: none; max-width: none; }
+.teal { --c: var(--teal); --b: var(--teal-bg); --t: var(--teal-fg); } .purple { --c: var(--purple); --b: var(--purple-bg); --t: var(--purple-fg); } .blue { --c: var(--blue); --b: var(--blue-bg); --t: var(--blue-fg); } .amber { --c: var(--amber); --b: var(--amber-bg); --t: var(--amber-fg); } .red { --c: var(--red); --b: var(--red-bg); --t: var(--red-fg); } .green { --c: var(--green); --b: var(--green-bg); --t: var(--green-fg); } .grey, .gray { --c: var(--grey); --b: var(--grey-bg); --t: var(--grey-fg); }
+:is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray):not(svg, svg *) { background: var(--b); color: var(--t); }
+svg :is(rect, circle, ellipse, polygon, path):is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray), svg :is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray) :is(rect, circle, ellipse, polygon) { fill: var(--b); stroke: var(--c); }
+svg line:is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray), svg :is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray) line { stroke: var(--c); }
+svg path[fill=none]:is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray) { fill: none; stroke: var(--c); }
+svg text:is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray), svg :is(.teal, .purple, .blue, .amber, .red, .green, .grey, .gray) text { fill: var(--t); stroke: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

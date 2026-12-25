@@ -1,0 +1,124 @@
+/* The files a reply made: what is in them, with the options laid over it. */
+.file-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 12px; margin: 14px 0 8px; }
+.file-cards.many { grid-template-columns: repeat(auto-fill, minmax(min(168px, calc(50% - 6px)), 1fr)); }
+.file-card { position: relative; min-width: 0; height: 200px; border-radius: 24px; background: var(--card); overflow: hidden; isolation: isolate; box-shadow: 0 0 0 1px var(--card-line); }
+.file-card.waits { animation: file-wait 1.4s ease-in-out infinite alternate; }
+@keyframes file-wait { to { opacity: .55; } }
+.file-card.wide-card { height: auto; justify-self: start; width: min(100%, 440px); }
+.file-card.picture-card { height: auto; justify-self: start; width: min(100%, 420px); }
+.many .file-card, .many .file-card.wide-card, .many .file-card.picture-card { height: 164px; aspect-ratio: auto; width: auto; min-width: 0; justify-self: stretch; }
+
+.file-view { display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: inherit; background: none; text-align: left; color: inherit; font-weight: 400; overflow: hidden; }
+button.file-view:hover:not(:disabled), button.file-view:active:not(:disabled) { background: none; }
+.file-view > * { transition: transform .22s cubic-bezier(.2,.8,.3,1); }
+.file-view:active > .peek, .file-view:active > .peek-picture { transform: scale(1.025); }
+.peek-picture { display: block; width: 100%; max-height: min(260px, 36dvh); min-height: 132px; object-fit: cover; }
+.many .peek-picture { height: 100%; max-height: none; }
+
+/* The words and buttons stand on the file, whatever its colours are. */
+.file-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1px; padding: 46px 18px 14px; color: #fff; background: linear-gradient(to top, rgba(8,9,12,.86) 0%, rgba(8,9,12,.66) 42%, rgba(8,9,12,.24) 76%, transparent 100%); pointer-events: none; }
+.file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -.005em; }
+.file-cap small { font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.78); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; }
+.file-tools button, .viewer-round { flex: none; width: 42px; height: 42px; min-width: 42px; min-height: 42px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; background: rgba(20,21,26,.56); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 2px 10px rgba(0,0,0,.22); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); transition: transform .14s ease, background .14s ease; }
+.file-tools button:hover:not(:disabled), .viewer-round:hover:not(:disabled) { background: rgba(20,21,26,.74); }
+.file-tools button:active:not(:disabled), .viewer-round:active:not(:disabled) { transform: scale(.92); background: rgba(20,21,26,.82); }
+.file-tools .ic, .viewer-round .ic { width: 20px; height: 20px; }
+.many .file-cap { padding: 38px 13px 11px; } .many .file-name { font-size: 14.5px; } .many .file-cap small { font-size: 12px; }
+/* On a table they would cover its last column, so they stand beside the name. */
+.file-cards:not(.many) .file-card:has(.peek-table) .file-tools { top: auto; bottom: 12px; }
+.file-cards:not(.many) .file-card:has(.peek-table) .file-cap { padding-right: 116px; }
+.many .file-tools { top: 8px; right: 8px; gap: 6px; } .many .file-tools button { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
+
+.file-gone { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: var(--card); color: var(--fg-muted); }
+.file-gone .file-ic { flex: none; width: 22px; height: 22px; opacity: .5; }
+.file-gone .file-name { flex: 0 1 auto; font-size: 15px; font-weight: 500; text-decoration: line-through; }
+.file-gone small { flex: none; margin-left: auto; font-size: 13px; }
+
+/* On white papers the words are dark, and the paper fades out below them. */
+.pale .file-cap { padding-top: 62px; color: #17181c; background: linear-gradient(to top, #fff 0, #fff 52%, rgba(255,255,255,.86) 68%, rgba(255,255,255,0) 100%); }
+.many .pale .file-cap { padding-top: 48px; }
+.pale .file-cap small { color: #6a6e78; }
+.pale .file-tools button { color: #17181c; background: rgba(255,255,255,.78); box-shadow: 0 0 0 1px rgba(20,24,36,.08), 0 3px 12px rgba(20,24,36,.14); }
+.pale .file-tools button:hover:not(:disabled) { background: #fff; } .pale .file-tools button:active:not(:disabled) { background: #f1f2f4; }
+
+/* Papers are white in both themes, as they are when they are opened. */
+.peek { display: block; width: 100%; height: 100%; overflow: hidden; background: #fff; color: #1c1d21; }
+.peek-page { padding: 14px 15% 0; background: linear-gradient(160deg, #eceef2, #d9dce3); }
+.peek-page img { display: block; width: 100%; border-radius: 5px 5px 0 0; box-shadow: 0 6px 26px rgba(20,24,36,.22), 0 0 0 1px rgba(20,24,36,.06); }
+.many .peek-page { padding: 10px 11% 0; }
+.peek-table { padding: 0; }
+.peek-look > .viewer-table { zoom: .62; overflow: hidden; border-radius: 0; }
+.peek-rows { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(84px, 1fr)); font-size: 12.5px; line-height: 1.3; }
+.peek-rows > span { min-height: 31px; padding: 7px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-right: 1px solid #e4e7ea; border-bottom: 1px solid #e4e7ea; font-variant-numeric: tabular-nums; }
+.peek-rows > .peek-top { padding-top: 10px; min-height: 36px; font-weight: 650; background: #e9f4ec; color: #14532d; }
+/* A slide is drawn in shares of its width, so it needs a box to measure. */
+.peek-slide, .viewer-slide { container-type: inline-size; }
+.slide-page { position: relative; display: block; width: 100%; overflow: hidden; color: #1c1d21; line-height: 1.2; text-align: left; font-family: Calibri, AureoCalibri, sans-serif; user-select: text; -webkit-user-select: text; }
+.slide-page > div { position: absolute; box-sizing: border-box; }
+.slide-page > div > i, .slide-page > div > svg, .slide-page > div > img { position: absolute; inset: 0; box-sizing: border-box; display: block; width: 100%; height: 100%; max-width: none; overflow: visible; }
+.slide-page > div > img { inset: auto; object-fit: fill; }
+.slide-text { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow-wrap: break-word; }
+.slide-text p, .slide-page td p { flex: none; margin: 0; white-space: pre-wrap; } .slide-page td p { white-space: normal; }
+.slide-page table { width: 100%; border-collapse: collapse; table-layout: fixed; } .slide-page td { box-sizing: border-box; vertical-align: top; }
+.slide-chart text { font-size: 25px; fill: currentColor; fill-opacity: .74; } .slide-chart .n { font-weight: 600; fill-opacity: 1; } .slide-chart .on { fill: #fff; }
+/* Letters as narrow as those most slides are made with, where that font is missing. */
+@font-face { font-family: AureoCalibri; src: local("Roboto"), local("Roboto-Regular"), local("Arial"); size-adjust: 92%; }
+/* The whole slide is seen, with the name below it. */
+.wide-card .file-view { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; height: auto; } .many .wide-card .file-view { height: 100%; }
+.wide-card .peek-slide { flex: none; height: auto; } .wide-card .file-cap { position: static; padding: 12px 18px 14px; background: #fff; border-top: 1px solid #eceef1; }
+.many .wide-card .file-cap { position: absolute; padding: 9px 13px 11px; }
+.peek-paper { padding: 14px 15% 0; background: linear-gradient(160deg, #eceef2, #d9dce3); }
+.peek-sheet { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 20px 20px 0; border-radius: 5px 5px 0 0; background: #fff; box-shadow: 0 6px 26px rgba(20,24,36,.2), 0 0 0 1px rgba(20,24,36,.06); font-size: 9.5px; line-height: 1.5; color: #42454d; overflow: hidden; }
+.peek-sheet .peek-head { font-size: 13px; font-weight: 700; line-height: 1.3; color: #17181c; }
+.many .peek-paper { padding: 10px 10% 0; } .many .peek-sheet { padding: 14px 13px 0; font-size: 8px; } .many .peek-sheet .peek-head { font-size: 11px; }
+.peek-code { padding: 18px 18px 0; font: 12px/1.6 var(--mono); white-space: pre; background: #15171c; color: #d7dbe4; }
+.peek-web { position: relative; }
+.peek-web iframe { position: absolute; left: 0; top: 0; width: 300%; height: 300%; border: 0; background: #fff; transform: scale(.33334); transform-origin: 0 0; pointer-events: none; }
+.peek-names { display: flex; flex-direction: column; gap: 4px; padding: 18px 18px 0; font-size: 13.5px; background: linear-gradient(160deg, #faf6ec, #efe7d3); }
+.peek-names > span { display: flex; align-items: center; gap: 9px; min-height: 26px; padding-right: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.peek-names > span ~ span ~ span { padding-right: 0; }
+.peek-names .file-ic { flex: none; width: 20px; height: 20px; }
+.peek-none { display: grid; place-items: center; padding-bottom: 34px; font-size: 46px; font-weight: 750; letter-spacing: -.02em; color: rgba(255,255,255,.94); background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 82%, #fff), var(--tone) 48%, color-mix(in srgb, var(--tone) 62%, #000)); }
+
+/* A file on the whole screen. */
+.viewer { position: fixed; inset: 0; z-index: 72; background: #08090b; color: #fff; animation: viewer-in .18s ease-out; }
+@keyframes viewer-in { from { opacity: 0; } }
+.viewer-back { display: none; }
+.viewer-room { position: absolute; inset: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: calc(74px + var(--sat)) 0 calc(24px + var(--sab)); }
+.viewer-picture { display: block; margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.viewer-room.large .viewer-picture { max-width: none; max-height: none; width: 240%; cursor: zoom-out; }
+@media (min-width: 761px) { .viewer-room.large .viewer-picture { width: 150%; } }
+.viewer-pages { width: min(100%, 900px); height: max-content; margin: 0 auto; padding: 0 12px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; }
+.viewer-page { width: 100%; aspect-ratio: 1 / 1.414; border-radius: 6px; background: #202227; overflow: hidden; }
+.viewer-page.there { aspect-ratio: auto; background: #fff; }
+.viewer-page img { display: block; width: 100%; }
+.viewer-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(12px + var(--sat)) 14px 22px; background: linear-gradient(to bottom, rgba(6,7,9,.9), rgba(6,7,9,.6) 62%, transparent); }
+.viewer-words { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 6px; }
+.viewer-words strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.viewer-words small { font-size: 12.5px; color: rgba(255,255,255,.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-head .file-tools { position: static; }
+/* Documents, tables, slides, text and pages: white paper, as they are in other apps. */
+.viewer-read { width: min(100%, 900px); height: max-content; min-height: 100%; margin: 0 auto; padding: 0 12px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; }
+.viewer-sheet { margin: 0; padding: 22px 20px 26px; border-radius: 10px; background: #fff; color: #26282e; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.viewer-room > .viewer-sheet { width: calc(min(100%, 900px) - 24px); height: max-content; margin: 0 auto; box-sizing: border-box; }
+.viewer-sheet p { margin: 0 0 10px; } .viewer-sheet h3 { margin: 16px 0 8px; font-size: 19px; line-height: 1.3; color: #14151a; }
+.viewer-sheet > h3:first-child { margin-top: 0; }
+.viewer-slide { position: relative; flex: none; width: 100%; border-radius: 10px; overflow: hidden; background: #fff; }
+.viewer-tabs { position: sticky; left: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.viewer-tabs button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; font-size: 14px; color: rgba(255,255,255,.82); background: rgba(255,255,255,.12); }
+.viewer-tabs button.on { color: #14532d; background: #e9f4ec; font-weight: 600; }
+.viewer-table { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 10px; background: #fff; color: #1c1d21; }
+.viewer-table table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.viewer-table :is(th, td) { min-width: 56px; max-width: 280px; padding: 9px 12px; border: 1px solid #e4e7ea; border-width: 0 1px 1px 0; text-align: left; vertical-align: top; white-space: pre-wrap; overflow-wrap: break-word; user-select: text; -webkit-user-select: text; }
+.viewer-table.dressed table { table-layout: fixed; min-width: 0; }
+.viewer-table.dressed td { min-width: 0; max-width: none; padding: 7px 8px; vertical-align: middle; }
+.viewer-table.bare td { border-color: transparent; }
+.viewer-table th { font-weight: 650; background: #e9f4ec; color: #14532d; } .viewer-table .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.viewer-sheet .code, .viewer-sheet .code :is(pre, code) { color: #d7dbe4; }
+.viewer-sheet.viewer-code { padding: 0; background: transparent; } .viewer-code .code { margin: 0; }
+.viewer-chart { padding: 16px 14px 12px; border-radius: 10px; background: var(--surface); color: var(--fg); } .viewer-chart .rich { margin: 0; }
+.viewer-names { list-style: none; font-size: 14.5px; } .viewer-names li { display: flex; align-items: center; gap: 10px; min-height: 36px; } .viewer-names .file-ic { flex: none; width: 20px; height: 20px; } .viewer-names span { min-width: 0; }
+.viewer-web { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+.viewer-note { margin: auto; padding: 14px 24px; text-align: center; font-size: 14px; color: rgba(255,255,255,.74); } .viewer-read > .viewer-note { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .file-card.waits, .viewer { animation: none; } }
