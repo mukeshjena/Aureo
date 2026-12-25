@@ -15,22 +15,13 @@
 [Features](docs/FEATURES.md) · [Build it yourself](docs/BUILDING.md) · [Privacy](PRIVACY.md) ·
 [Contribute](CONTRIBUTING.md)
 
+<img src="docs/aureo.gif" width="300" alt="A tour of the app: a chat with a chart, Swift building a website, Flora, the terminal, the market and the light theme">
+
+<sub>A tour in one minute, also as a [video](docs/aureo.mp4)</sub>
+
 </div>
 
-<p align="center">
-<img src="docs/screenshots/chat.webp" width="23%" alt="Aureo answers with a chart and a table">
-<img src="docs/screenshots/swift.webp" width="23%" alt="Swift has built a website and tested it">
-<img src="docs/screenshots/preview.webp" width="23%" alt="Preview of the website Swift built">
-<img src="docs/screenshots/flora.webp" width="23%" alt="Flora waits for a request">
-</p>
-<p align="center">
-<img src="docs/screenshots/chat-light.webp" width="23%" alt="A diagram in the light theme">
-<img src="docs/screenshots/terminal.webp" width="23%" alt="Ubuntu in the terminal">
-<img src="docs/screenshots/market.webp" width="23%" alt="The market of skills, connections and tools">
-<img src="docs/screenshots/review.webp" width="23%" alt="Reviewing changed files">
-</p>
-
-<p align="center"><sub>Taken on a phone, with example questions and answers.</sub></p>
+## What it is
 
 You bring an API key of any OpenAI-compatible or Anthropic provider. There is no account, no subscription and no server
 in between: your messages go from your phone to the provider you chose, and everything else stays on the phone.
@@ -70,6 +61,23 @@ message, or run a routine every morning.
 - **Small and native in feel**: about 24 MB, light and dark, no tracking
 
 The [feature list](docs/FEATURES.md) has everything, including the known limits.
+
+## Screenshots
+
+<p align="center">
+<img src="docs/screenshots/chat.webp" width="23%" alt="Aureo answers with a chart and a table">
+<img src="docs/screenshots/swift.webp" width="23%" alt="Swift has built a website and tested it">
+<img src="docs/screenshots/preview.webp" width="23%" alt="Preview of the website Swift built">
+<img src="docs/screenshots/flora.webp" width="23%" alt="Flora waits for a request">
+</p>
+<p align="center">
+<img src="docs/screenshots/chat-light.webp" width="23%" alt="A diagram in the light theme">
+<img src="docs/screenshots/terminal.webp" width="23%" alt="Ubuntu in the terminal">
+<img src="docs/screenshots/market.webp" width="23%" alt="The market of skills, connections and tools">
+<img src="docs/screenshots/review.webp" width="23%" alt="Reviewing changed files">
+</p>
+
+<p align="center"><sub>Taken on a phone, with example questions and answers.</sub></p>
 
 ## Install
 

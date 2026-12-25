@@ -10,3 +10,5 @@
 *.patch -text
 assets/vendor/* linguist-vendored
 assets/kit/icons.json linguist-generated
+*.gif binary
+*.mp4 binary

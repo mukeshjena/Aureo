@@ -2,6 +2,8 @@
 
 Everything Aureo does, area by area. For a short overview see the [README](../README.md).
 
+<p align="center"><img src="aureo.gif" width="280" alt="A tour of the app in one minute"></p>
+
 - [Aureo: the chat](#aureo-the-chat)
 - [Rich answers, lessons and made files](#rich-answers-lessons-and-made-files)
 - [Models, providers and failover](#models-providers-and-failover)
