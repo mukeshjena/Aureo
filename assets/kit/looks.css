@@ -1,0 +1,72 @@
+/*@ hearth | bakery, cafe, craft, home cooking | Young+Serif&family=Figtree:wght@400;500;600;700 */
+--display:"Young Serif",Georgia,serif;--body:"Figtree",system-ui,sans-serif;--h-weight:400;--h-track:-.015em;
+--bg:light-dark(#fffaf0,#17110c);--surface:light-dark(#fdf0d9,#211811);--raised:light-dark(#fff,#2b2018);
+--text:light-dark(#2c1a10,#f8ecdc);--muted:light-dark(#745b49,#bfa892);--line:light-dark(#ecdcc0,#3b2d22);
+--accent:light-dark(#b23a17,#f39a5c);--on-accent:light-dark(#fff8ee,#2a1206);--second:light-dark(#e9a72f,#f2c063);
+--ink:#2a160c;--r:18px;--r-btn:999px;--h1:clamp(2.7rem,1.7rem + 4.6vw,5.4rem);
+/*@ noir | fine dining, hotel, bar, jewellery, perfume | Marcellus&family=Mulish:wght@400;500;600;700 */
+--display:"Marcellus",Georgia,serif;--body:"Mulish",system-ui,sans-serif;--h-weight:400;--h-track:-.005em;--first:dark;
+--bg:light-dark(#f7f4ee,#0d0c0a);--surface:light-dark(#ece6da,#15130f);--raised:light-dark(#fffdf8,#1d1a15);
+--text:light-dark(#1b1812,#f2ece0);--muted:light-dark(#6a6252,#a89f8d);--line:light-dark(#dbd2c1,#2f2a21);
+--accent:light-dark(#7d5a1e,#d8b26a);--on-accent:light-dark(#fff,#1a1408);--second:light-dark(#4b1f24,#8f4a50);
+--ink:#0d0c0a;--r:2px;--r-btn:2px;--h1:clamp(2.6rem,1.6rem + 4.8vw,5.6rem);--btn-case:uppercase;--btn-track:.09em;--btn-size:.82rem;
+/*@ atelier | fashion, photography, architecture, interior design, portfolio, art | Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@400;500;600 */
+--display:"Bodoni Moda",Didot,serif;--body:"Jost",system-ui,sans-serif;--h-weight:400;--h-track:-.03em;
+--bg:light-dark(#fff,#0e0e0f);--surface:light-dark(#f3f2f0,#171718);--raised:light-dark(#fff,#1f1f21);
+--text:light-dark(#111112,#f4f3f1);--muted:light-dark(#66656a,#a3a2a7);--line:light-dark(#dddcda,#2f2f32);
+--accent:light-dark(#111112,#f4f3f1);--on-accent:light-dark(#fff,#111112);--second:light-dark(#b3261e,#ff8a75);
+--ink:#111112;--r:0px;--r-btn:0px;--h1:clamp(3rem,1.6rem + 6.6vw,7rem);
+/*@ grove | wellness, yoga, organic, garden, spa, nature, farm, skincare | Gloock&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700 */
+--display:"Gloock",Georgia,serif;--body:"Nunito Sans",system-ui,sans-serif;--h-weight:400;--h-track:-.01em;
+--bg:light-dark(#f6f8f1,#0f1510);--surface:light-dark(#e6ecdb,#172018);--raised:light-dark(#fff,#1e2a20);
+--text:light-dark(#18261b,#eaf1e6);--muted:light-dark(#56665a,#a1b3a3);--line:light-dark(#d2dcc6,#2b3a2d);
+--accent:light-dark(#2e6a43,#93cf9d);--on-accent:light-dark(#fff,#0c2012);--second:light-dark(#cf7a4a,#eaa37b);
+--ink:#142a1b;--r:26px;--r-btn:999px;--h1:clamp(2.6rem,1.7rem + 4.2vw,5rem);
+/*@ harbor | clinic, doctor, law, finance, insurance, school, government, consulting, real estate | Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Source+Sans+3:wght@400;500;600;700 */
+--display:"Source Serif 4",Georgia,serif;--body:"Source Sans 3",system-ui,sans-serif;--h-weight:500;--h-track:-.025em;
+--bg:light-dark(#fff,#0c1220);--surface:light-dark(#eef4f8,#121a2b);--raised:light-dark(#fff,#1a2438);
+--text:light-dark(#0f2036,#e9f0f8);--muted:light-dark(#52637a,#9fb0c6);--line:light-dark(#d7e2eb,#28354c);
+--accent:light-dark(#0a5c84,#7cc4ec);--on-accent:light-dark(#fff,#06202f);--second:light-dark(#d1784c,#f0a883);
+--ink:#0b2239;--r:14px;--r-btn:10px;--h1:clamp(2.4rem,1.6rem + 3.8vw,4.5rem);--base:1.08rem;
+/*@ signal | SaaS, startup, software product, productivity, fintech app, B2B | Schibsted+Grotesk:wght@400;500;600;700;800 */
+--display:"Schibsted Grotesk",system-ui,sans-serif;--body:"Schibsted Grotesk",system-ui,sans-serif;--h-weight:700;--h-track:-.045em;
+--bg:light-dark(#fff,#0b0d10);--surface:light-dark(#f3f5f7,#12151a);--raised:light-dark(#fff,#1a1e25);
+--text:light-dark(#0c1116,#eef2f6);--muted:light-dark(#5a6673,#98a4b1);--line:light-dark(#e1e6eb,#262c35);
+--accent:light-dark(#1c4ed8,#86a8ff);--on-accent:light-dark(#fff,#081538);--second:light-dark(#0f9d76,#4fd6ae);
+--ink:#0b1020;--r:16px;--r-btn:12px;--h1:clamp(2.6rem,1.6rem + 4.6vw,5.2rem);
+/*@ circuit | AI, developer tool, API, security, data, crypto, tech event | Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500 */
+--display:"Sora",system-ui,sans-serif;--body:"Sora",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--h-weight:600;--h-track:-.045em;--first:dark;
+--bg:light-dark(#f8f9f7,#090b0a);--surface:light-dark(#eceeea,#101311);--raised:light-dark(#fff,#171b18);
+--text:light-dark(#0f1411,#eaf0ec);--muted:light-dark(#59635c,#8f9c94);--line:light-dark(#d9ded8,#242a26);
+--accent:light-dark(#a4430c,#ffb14a);--on-accent:light-dark(#fff,#261400);--second:light-dark(#0c7a5c,#5ce0b4);
+--ink:#090b0a;--r:10px;--r-btn:8px;--h1:clamp(2.4rem,1.5rem + 4.2vw,4.8rem);--base:.97rem;
+/*@ pop | kids, food truck, ice cream, pets, party, festival, snack, playful brand | Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700 */
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;--h-weight:800;--h-track:-.045em;
+--bg:light-dark(#fff8f3,#17101c);--surface:light-dark(#ffe3d6,#241829);--raised:light-dark(#fff,#302138);
+--text:light-dark(#28113a,#fdf0f6);--muted:light-dark(#6c567b,#c0a9cc);--line:light-dark(#f3cfc0,#45304f);
+--accent:light-dark(#d62a58,#ff83a1);--on-accent:light-dark(#fff,#3b0617);--second:light-dark(#ffb81f,#ffd05c);
+--ink:#2a1040;--r:28px;--r-btn:999px;--h1:clamp(2.9rem,1.7rem + 5.6vw,6.2rem);
+/*@ sport | gym, fitness, cars, bikes, running, outdoor gear, esports | Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700 */
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--h-weight:800;--h-track:-.015em;--h-case:uppercase;--h-lead:.94;--first:dark;
+--bg:light-dark(#f7f7f5,#0c0c0d);--surface:light-dark(#e9e9e6,#151517);--raised:light-dark(#fff,#1e1e21);
+--text:light-dark(#121214,#f6f6f4);--muted:light-dark(#5d5d63,#a0a0a6);--line:light-dark(#d6d6d2,#2d2d31);
+--accent:light-dark(#c8320a,#ff6a3a);--on-accent:light-dark(#fff,#240800);--second:light-dark(#121214,#e8ff5a);
+--ink:#0c0c0d;--r:4px;--r-btn:4px;--h1:clamp(3.4rem,1.8rem + 8vw,8.4rem);--btn-case:uppercase;--btn-track:.03em;
+/*@ paper | blog, magazine, news, docs, book, essay, recipe, research | Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700 */
+--display:"Newsreader",Georgia,serif;--body:"Public Sans",system-ui,sans-serif;--h-weight:500;--h-track:-.03em;
+--bg:light-dark(#fdfdfb,#121212);--surface:light-dark(#f2f2ee,#1a1a1a);--raised:light-dark(#fff,#222);
+--text:light-dark(#191919,#ececea);--muted:light-dark(#61615f,#a5a5a2);--line:light-dark(#dfdfda,#303030);
+--accent:light-dark(#123fa6,#9dbbff);--on-accent:light-dark(#fff,#0a1a42);--second:light-dark(#c2381d,#ff9b84);
+--ink:#171717;--r:6px;--r-btn:6px;--h1:clamp(2.5rem,1.6rem + 4.2vw,5rem);
+/*@ travel | travel, tours, resort, airline, beach, adventure, events, weddings | Outfit:wght@400;500;600;700 */
+--display:"Outfit",system-ui,sans-serif;--body:"Outfit",system-ui,sans-serif;--h-weight:600;--h-track:-.04em;
+--bg:light-dark(#fbfdfd,#08151a);--surface:light-dark(#e6f3f4,#0e2027);--raised:light-dark(#fff,#152c35);
+--text:light-dark(#08262f,#e9f6f8);--muted:light-dark(#4e6b74,#97b5bd);--line:light-dark(#cfe3e6,#22404a);
+--accent:light-dark(#00707c,#5fd3dc);--on-accent:light-dark(#fff,#04252a);--second:light-dark(#ff7d4d,#ff9c76);
+--ink:#062a34;--r:24px;--r-btn:999px;--h1:clamp(2.7rem,1.6rem + 5vw,5.8rem);
+/*@ product | web app, dashboard, admin, tool, tracker, planner, notes, CRM, any app with a workspace | Instrument+Sans:wght@400;500;600;700 */
+--display:"Instrument Sans",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;--h-weight:650;--h-track:-.03em;
+--bg:light-dark(#f6f6f7,#0e0f11);--surface:light-dark(#ececef,#17181b);--raised:light-dark(#fff,#1b1d20);
+--text:light-dark(#17181c,#eff0f2);--muted:light-dark(#62656e,#9b9fa9);--line:light-dark(#e0e1e5,#2b2d32);
+--accent:light-dark(#4a3fd1,#a8a1ff);--on-accent:light-dark(#fff,#150f4d);--second:light-dark(#0d8f6d,#55d3ac);
+--ink:#15161a;--r:14px;--r-btn:10px;--h1:clamp(2.1rem,1.5rem + 2.8vw,3.6rem);--base:.97rem;

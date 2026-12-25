@@ -1,0 +1,29 @@
+/* ---- popups: one look for every menu, picker and small form ---- */
+.pop-scrim { position: fixed; inset: 0; z-index: 60; background: transparent; }
+.pop-scrim.dim { background: rgba(0,0,0,.4); animation: fade .16s ease-out; }
+.popover.pop { position: fixed; z-index: 61; left: 0; right: auto; top: 0; bottom: auto; width: min(312px, calc(100vw - 24px)); max-height: none; padding: 6px; border-radius: 22px; background: var(--surface); border: 1px solid var(--card-line); box-shadow: var(--shadow-pop); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; visibility: hidden; animation: none; outline: none; }
+.popover.pop[data-in] { visibility: visible; animation: pop .14s ease-out; }
+.popover.pop.form { width: min(372px, calc(100vw - 24px)); }
+.popover.pop.narrow { width: min(460px, calc(100vw - 24px)); }
+.popover.pop.wide:not(.narrow) { width: min(860px, calc(100vw - 24px)); }
+.popover, .menu-up { box-shadow: var(--shadow-pop); }
+.pop-head { position: sticky; top: -6px; z-index: 3; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -6px -6px 2px; padding: 6px 6px 2px 18px; background: var(--surface); }
+.pop-head strong { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pop-head .icon { flex: none; width: 40px; min-width: 40px; min-height: 40px; color: var(--fg-muted); }
+.pop-head .icon .ic { width: 18px; height: 18px; }
+.sheet-row { display: flex; width: 100%; justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 500; text-align: left; }
+.sheet-row .ic { flex: none; width: 20px; height: 20px; }
+.sheet-row:active:not(:disabled) { background: var(--surface-2); }
+.sheet-row.danger-row { color: var(--danger); }
+.sheet-title { font-size: 13px; font-weight: 600; color: var(--fg-muted); padding: 8px 12px 6px; }
+.pop .segmented { margin: 0 4px 4px; }
+.pop .rename-row { padding: 4px; margin: 0 0 4px; }
+.pop input, .pop textarea { background: var(--well); }
+.pop .chat-instructions { border: 0; padding: 0 8px 8px; }
+.pop .voice-options { padding: 0 10px 10px; } .pop .voice-options .segmented { margin: 0; }
+.pop .source-list { padding: 0 2px 4px; }
+@media (hover: hover) {
+  .sheet-row:hover:not(:disabled), .plus-row:hover:not(:disabled), .menu-row:hover:not(.on), .talk:hover:not(.on), .tree-row:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+}
+
+.pop .danger { scroll-margin-bottom: 12px; }

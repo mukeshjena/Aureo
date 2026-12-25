@@ -1,0 +1,111 @@
+/* The look of documents. ACCENT, INK, TINT, PALE, HALF, DEEP and OVER are colours made from the accent.
+   aureodoc_looks.css comes after this one. */
+@page { size: PAPER; margin: 18mm 18mm 20mm; }
+@page long { margin: 25mm 23mm 24mm 41mm; }
+@page cover { margin: 0; }
+* { box-sizing: border-box; }
+html { font-family: AureoSans, "DejaVu Sans", "Lohit Devanagari", sans-serif; font-size: 10pt; line-height: 1.5; color: #1c2128; }
+body { margin: 0; }
+.long { page: long; font-size: 10.2pt; line-height: 1.58; }
+h1, h2, h3, h4, b, strong, th { font-weight: 600; }
+h1 { margin: 0 0 2.5mm; font-size: 25pt; line-height: 1.14; letter-spacing: -.02em; string-set: title content(); }
+h2 { margin: 9mm 0 2.5mm; font-size: 13.5pt; line-height: 1.3; letter-spacing: -.01em; string-set: chapter content(); }
+h3 { margin: 5mm 0 1mm; font-size: 10.5pt; }
+h4 { margin: 4mm 0 .5mm; font-size: 9.5pt; color: #434b56; }
+h1, h2, h3, h4 { break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 4mm; padding-left: 5mm; } li { margin: 0 0 1.4mm; } li::marker { color: INK; }
+a { color: INK; text-decoration: none; }
+em, i, cite { font-style: italic; }
+hr { margin: 7mm 0; border: 0; border-top: .5pt solid #dfe3e8; }
+img, svg { max-width: 100%; } figure { margin: 6mm 0; break-inside: avoid; } figcaption, caption { font-size: 8.5pt; color: #666e79; }
+figcaption { margin: 1.5mm 0; } caption { margin: 0 0 2mm; text-align: left; caption-side: top; break-after: avoid; }
+blockquote { margin: 5mm 0; padding: 0 0 0 5mm; border-left: 2pt solid ACCENT; font-size: 11.5pt; color: #3a424c; } blockquote cite { display: block; margin-top: 1.5mm; font-size: 8.8pt; font-style: normal; color: #666e79; }
+code, pre { font-family: AureoMono, "DejaVu Sans Mono", monospace; } code { font-size: .88em; padding: .1mm 1mm; border-radius: .8mm; background: #f1f3f5; } pre { margin: 4mm 0; padding: 4mm 5mm; border-radius: 2mm; background: #f4f6f8; font-size: 8.3pt; line-height: 1.5; white-space: pre-wrap; } pre code { padding: 0; background: none; font-size: 1em; }
+small, .muted { font-size: 8.8pt; color: #666e79; }
+.lead { margin-bottom: 5mm; font-size: 12.5pt; line-height: 1.5; color: #434b56; }
+.kicker { margin: 0 0 2mm; font-size: 8.8pt; font-weight: 600; letter-spacing: .02em; color: INK; }
+sup { font-size: .68em; line-height: 0; } sup.cite { margin-left: .3mm; font-weight: 600; } sup.cite a { color: INK; }
+.fn { float: footnote; font-size: 8pt; line-height: 1.4; color: #59616c; } ::footnote-call { content: counter(footnote, lower-alpha); font-size: .68em; color: INK; } ::footnote-marker { content: counter(footnote, lower-alpha) " "; color: INK; }
+
+/* Tables: thin lines between the rows, numbers at the right. */
+table { width: 100%; margin: 0 0 5mm; border-collapse: collapse; font-size: 9.5pt; line-height: 1.4; }
+thead { display: table-header-group; } tfoot { display: table-row-group; } tr { break-inside: avoid; }
+th { padding: 0 3mm 2mm; text-align: left; vertical-align: bottom; font-size: 8.5pt; color: #666e79; border-bottom: .8pt solid #b9c0c9; }
+td { padding: 2.7mm 3mm; vertical-align: top; border-bottom: .5pt solid #e4e7eb; }
+th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+.num { text-align: right; font-feature-settings: "tnum"; } td.num { white-space: nowrap; }
+tr.total td, tfoot td { border-top: .8pt solid ACCENT; border-bottom: 0; font-weight: 600; color: INK; }
+tr.on td { background: TINT; font-weight: 600; } tr.group td { padding-top: 5mm; font-weight: 600; color: INK; }
+table.totals { width: 78mm; margin-left: auto; break-inside: avoid; } table.totals td { padding: 1.6mm 0; border-bottom: 0; } table.totals td:last-child { text-align: right; font-feature-settings: "tnum"; }
+table.totals tr.total td { padding-top: 3mm; font-size: 13pt; }
+table.facts { width: auto; margin: 0; } table.facts th { padding: .7mm 6mm .7mm 0; border: 0; font-weight: 400; font-size: 9pt; vertical-align: top; } table.facts td { padding: .7mm 0; border: 0; font-size: 9pt; font-weight: 600; }
+
+/* The top of a page: the title at the left, facts or contact at the right. */
+.head { display: table; width: 100%; margin-bottom: 9mm; padding-bottom: 6mm; border-bottom: 1.6pt solid ACCENT; }
+.head > * { display: table-cell; vertical-align: top; } .head > :first-child { width: 99%; } .head > :last-child:not(:first-child) { width: 1%; white-space: nowrap; padding-left: 8mm; }
+.head p:last-child, .two p:last-child, .note p:last-child, .tip p:last-child, .warn p:last-child, .key p:last-child, .cards p:last-child { margin-bottom: 0; }
+.two { display: table; width: 100%; table-layout: fixed; margin-bottom: 8mm; } .two > * { display: table-cell; vertical-align: top; } .two > * + * { padding-left: 8mm; } .long .two { break-inside: avoid; }
+.two figure { margin-top: 0; } .two h2, .two h3:first-child, .cards h2, .cards h3, .note h2, .note h3, .tip h3, .warn h3, .key h3 { margin-top: 0; } .two h3 { font-size: 8.5pt; color: INK; } .long .two h3 { font-size: 10.5pt; }
+.cols { columns: 2; column-gap: 8mm; margin-bottom: 5mm; }
+
+/* Boxes side by side, all as high as the highest. */
+.cards { margin: 0 0 7mm; } .cards-row { display: table; width: 100%; table-layout: fixed; margin-bottom: 4mm; break-inside: avoid; }
+.cards-row > * { display: table-cell; vertical-align: top; padding: 4.5mm 5mm; border-radius: 2.5mm; background: TINT; font-size: 9.5pt; } .cards-row > .gap { width: 4mm; padding: 0; background: none; border: 0; } .cards-row > .none { background: none; border: 0; }
+.numbers .cards-row > * { font-size: 8.8pt; line-height: 1.4; color: #59616c; } .numbers b { display: block; margin-bottom: .5mm; font-size: 19pt; line-height: 1.2; letter-spacing: -.02em; color: INK; }
+.long .numbers .cards-row > * { padding: 3mm 0 0; border-top: 1.4pt solid ACCENT; border-radius: 0; background: none; } .long .numbers .cards-row > .gap, .long .numbers .cards-row > .none { border: 0; } .long .numbers b { font-size: 24pt; }
+.note, .tip, .warn, .key { margin: 6mm 0; padding: 4.5mm 5.5mm; border-radius: 2.5mm; background: TINT; font-size: 9.5pt; break-inside: avoid; }
+.warn { background: #fdf3e3; } .warn b:first-child, .warn h3 { color: #8a5200; } .tip { background: #eaf6ef; } .tip b:first-child, .tip h3 { color: #1b6b3f; } .note b:first-child, .note h3 { color: INK; }
+.key { padding: 6mm 7mm; background: DEEP; color: #fff; } .key h3, .key a, .key li::marker { color: #fff; } .key h3 { font-size: 12pt; margin-bottom: 2mm; } .key ul, .key ol { margin-bottom: 0; }
+.pull { margin: 9mm 0; padding: 0; border: 0; font-size: 17pt; line-height: 1.32; letter-spacing: -.012em; color: INK; break-inside: avoid; } .pull cite { display: block; margin-top: 2mm; font-size: 8.8pt; letter-spacing: 0; font-style: normal; color: #666e79; }
+.steps { padding: 0; list-style: none; counter-reset: step; } .steps > li { position: relative; margin-bottom: 4mm; padding-left: 11mm; break-inside: avoid; counter-increment: step; } .steps > li::before { content: counter(step); position: absolute; left: 0; top: -.4mm; width: 7mm; height: 7mm; border-radius: 3.5mm; background: ACCENT; color: OVER; font-size: 8.8pt; font-weight: 600; line-height: 7mm; text-align: center; }
+.checks, .crosses { padding: 0; list-style: none; } .checks > li, .crosses > li { position: relative; padding-left: 6.5mm; } .checks > li::before { content: "\2713"; position: absolute; left: 0; color: INK; font-weight: 600; } .crosses > li::before { content: "\2717"; position: absolute; left: 0; color: #b8443c; }
+dl { margin: 0 0 5mm; } dt { margin-top: 2.5mm; font-weight: 600; break-after: avoid; } dd { margin: 0; color: #434b56; }
+.source { margin: 1mm 0 0; font-size: 7.8pt; line-height: 1.4; color: #7b838d; }
+.sources { padding-left: 7mm; font-size: 8.8pt; line-height: 1.45; } .sources li { margin-bottom: 2mm; overflow-wrap: anywhere; break-inside: avoid; }
+
+/* Lines with a date at the left, as in a CV or a timeline. */
+.entry { display: table; width: 100%; table-layout: fixed; margin-bottom: 4.5mm; break-inside: avoid; } .entry > * { display: table-cell; vertical-align: top; }
+.entry > time, .entry > :first-child { width: 34mm; padding-right: 5mm; font-size: 8.8pt; line-height: 1.8; color: #666e79; } .entry h3 { margin: 0 0 .5mm; } .entry ul, .entry p:last-child { margin-bottom: 0; } .long .entry h3 { margin: 0 0 .5mm; font-size: 10.5pt; }
+.tags span { display: inline-block; margin: 0 1mm 1.6mm 0; padding: .7mm 2.6mm; border-radius: 3mm; background: TINT; font-size: 8.8pt; color: INK; }
+.break { break-before: page; } .keep { break-inside: avoid; }
+
+/* Long documents: a column that reads well, and everything wide begins further left. */
+.long h2 { margin: 12mm 0 4mm -18mm; font-size: 22pt; line-height: 1.2; letter-spacing: -.018em; } .long h3 { margin: 7mm 0 1.5mm; font-size: 12pt; line-height: 1.35; } .long h4 { margin-top: 5mm; font-size: 10.2pt; } .long .key h3, .long .note h3, .long .tip h3, .long .warn h3, .long .cards h3 { margin-top: 0; }
+.long > table + .source, .long section > table + .source { margin: -4mm 0 7mm -18mm; } .two + .source { margin: -5mm 0 7mm; } .long .two { width: BROAD; }
+.long > .two + .source, .long section > .two + .source { margin-left: -18mm; }
+.long > figure, .long > table, .long > .cards, .long > .two, .long > .key, .long > .wide, .long section > figure, .long section > table, .long section > .cards, .long section > .two, .long section > .key, .long section > .wide { margin-left: -18mm; } .long > table, .long section > table { width: BROAD; }
+.long .key { margin-top: 7mm; margin-bottom: 7mm; } .long p { margin-bottom: 3.4mm; } .long .lead { font-size: 13pt; line-height: 1.5; margin-bottom: 6mm; }
+.long figcaption, .long caption { margin: 0 0 3mm; font-size: 10pt; line-height: 1.4; font-weight: 600; color: #1c2128; } figcaption .no, caption .no { color: INK; margin-right: 1mm; }
+.long figure { margin-top: 8mm; margin-bottom: 8mm; padding-top: 3mm; border-top: .6pt solid #b9c0c9; } .long .two figure { margin: 0; } .long table { margin-top: 6mm; margin-bottom: 7mm; font-size: 9pt; } .long figure table { margin: 0; }
+h2 .no { color: INK; font-weight: 400; margin-right: 2mm; } h3 .no { color: INK; font-weight: 400; margin-right: 1mm; }
+.chapter { break-before: page; } .chapter > h2:first-child, .opener + h2 { margin-top: 0; }
+.side { float: left; width: 32mm; margin: 1mm 0 3mm -37mm; font-size: 8pt; line-height: 1.4; color: #666e79; }
+
+/* Contents */
+.toc { break-after: page; } .toc-title { margin: 0 0 9mm -18mm; font-size: 26pt; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
+.long .toc table.toc-list, table.toc-list { width: BROAD; margin: 0 0 0 -18mm; font-size: 10.5pt; } .toc-list td { padding: 2.4mm 0; border-bottom: .5pt solid #dfe3e8; } .toc-list a { color: #1c2128; }
+.toc-list .toc-no { width: 18mm; color: INK; } .toc-list.plain .toc-no { width: 0; } .toc-list .level-2 td { font-weight: 600; } .toc-list .level-3 td { padding: 1.2mm 0; border: 0; font-size: 9.2pt; } .toc-list .level-3 a { color: #59616c; } .toc-list .level-3 + .level-2 td { padding-top: 4mm; }
+.toc-list .toc-page { width: 12mm; text-align: right; } .toc-page a::after { content: target-counter(attr(href url), page); font-feature-settings: "tnum"; }
+
+/* A poster: one page up to the edges, read from two metres. Its sizes grow until the page is full. */
+.poster { page: cover; position: relative; min-height: PAGEH; background: DEEP; color: #fff; font-size: 12.5pt; line-height: 1.4; }
+.poster > .photo { position: absolute; left: 0; top: 0; width: PAGEW; height: 158mm; max-width: none; object-fit: cover; }
+.poster header { position: relative; height: 158mm; padding: 0 14mm 6mm; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to bottom, rgba(0,0,0,.12) 0, rgba(0,0,0,.38) 38%, DEEP 94%); }
+.poster.plain header { height: auto; padding-top: 20mm; background: none; }
+.poster h1 { margin: 0; font: 700 BIG/.94 AureoGrotesk, sans-serif; letter-spacing: -.035em; } .poster .kicker { margin: 0 0 3mm; font-size: 12pt; color: #fff; }
+.poster .lead { max-width: 160mm; margin: 4mm 0 0; font-size: 15pt; line-height: 1.35; color: #fff; }
+.poster .tips { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 0; padding: 5mm 14mm 2mm; list-style: none; }
+.poster .tips li { width: 47.5%; margin: 0 0 6mm; padding: 3mm 0 0; border-top: 1.2pt solid HALF; } .poster .tips b { display: block; margin: 0 0 1mm; font: 700 18pt/1.15 AureoGrotesk, sans-serif; letter-spacing: -.02em; }
+.poster .strip { padding: 7mm 14mm 5mm; background: ACCENT; color: OVER; } .poster .strip h2 { margin: 0 0 3mm; font: 700 18pt/1.15 AureoGrotesk, sans-serif; letter-spacing: -.02em; color: OVER; }
+.poster .strip ol, .poster .strip ul { display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.poster .strip li { flex: 1; margin: 0 5mm 2mm 0; font-size: 11.5pt; counter-increment: step; } .poster .strip b { display: block; } .poster .strip ol li::before { content: counter(step); display: block; margin: 0 0 1mm; font: 700 24pt/1 AureoGrotesk, sans-serif; }
+.poster .by { margin: 0; padding: 5mm 14mm 6mm; font-size: 10.5pt; color: #fff; }
+
+/* The cover: a page of its own, up to the edges. */
+.cover { page: cover; position: relative; height: PAGEH; margin: 0; padding: 26mm 24mm 20mm; break-after: page; overflow: hidden; background: DEEP; color: #fff; }
+.cover .art { position: absolute; left: 0; top: 0; width: PAGEW; height: PAGEH; max-width: none; } .cover > * { position: relative; }
+.cover .photo { position: absolute; left: 0; bottom: 0; width: PAGEW; height: 165mm; max-width: none; object-fit: cover; }
+.cover h1 { max-width: 158mm; margin: 0 0 6mm; font-size: 40pt; line-height: 1.08; letter-spacing: -.03em; } .cover .lead { max-width: 128mm; font-size: 14pt; line-height: 1.45; color: #fff; opacity: .86; }
+.cover .kicker { margin-bottom: 9mm; font-size: 10.5pt; color: #fff; } .cover .by { position: absolute; left: 0; bottom: 0; width: PAGEW; margin: 0; padding: 8mm 24mm 14mm; background: DEEP; font-size: 9.5pt; line-height: 1.5; color: #fff; }
+.back { page: cover; position: relative; height: PAGEH; padding: 60mm 24mm 20mm; break-before: page; background: DEEP; color: #fff; } .back h2, .back a { color: #fff; } .back h2 { margin-left: 0; font-size: 28pt; }

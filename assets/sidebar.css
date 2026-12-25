@@ -1,0 +1,48 @@
+/* ---- the sidebar's destinations: rows that become one row of icons (see sidebar.js) ---- */
+/* On phones the sidebar is glass: this is what it looks like, but nothing shows through. */
+.sidebar { --side-top: var(--surface); }
+@media (max-width: 760px) { .sidebar { --side-top: color-mix(in srgb, var(--card) 56%, var(--bg)); } }
+.side-home { --top: calc(var(--sat) + 28px); --rows: calc(var(--top) + 6 * 50px); --pad: 14px; }
+.sidebar .side-home { padding-top: 0; }
+/* The row of icons reaches up behind the status bar. */
+.sidebar:has(.side-home) { padding-top: 0 !important; }
+.sidebar:has(.side-home)::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 3; height: var(--sat); background: var(--side-top); pointer-events: none; }
+/* Without height of its own, so it stays in view while the chats pass beneath. */
+.side-pin { position: sticky; top: 0; height: 0; z-index: 2; }
+.side-pin.loose { position: relative; }
+.side-room { height: var(--rows); }
+.side-head { position: absolute; inset: 0 0 auto; height: calc(var(--sat) + 60px); background: var(--side-top); border-bottom: 1px solid var(--card-line); opacity: clamp(0, (var(--p, 0) - .86) * 8, 1); pointer-events: none; will-change: opacity; }
+.side-nav { position: absolute; inset: 0 0 auto; height: var(--rows); overflow: clip; pointer-events: none; }
+.side-go { --way: 1; position: absolute; top: var(--top); left: var(--pad); right: var(--pad); height: 50px; justify-content: flex-start; gap: 18px; padding: 0 12px; border-radius: 14px; font-size: 20px; font-weight: 500; pointer-events: auto; will-change: transform;
+  /* Each icon goes to the middle of its sixth of the width. 24.5px is where it is in the row. */
+  transform: translate(calc((100% * (2 * var(--i) + 1) / 12 - 24.5px) * var(--way) * var(--p, 0)), calc(var(--i) * 50px * (1 - var(--p, 0)) - 23px * var(--p, 0))); }
+[dir="rtl"] .side-go { --way: -1; }
+.side-nav .side-go, .side-nav .side-go:hover:not(:disabled), .side-nav .side-go:active:not(:disabled) { background: none; }
+.side-go::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: clamp(0, 1 - var(--p, 0) * 3, 1); }
+.side-ico { position: relative; flex: none; display: grid; place-items: center; width: 25px; height: 25px; }
+.side-ico::before { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 14px; opacity: clamp(0, var(--p, 0) * 3 - 2, 1); }
+.side-ico .ic { width: 25px; height: 25px; }
+.side-ico .sign { width: 26px; height: 26px; }
+.side-word { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: clamp(0, 1 - var(--p, 0) * 3, 1); }
+.side-go:active::before, .side-go:active .side-ico::before { background: var(--card); }
+.side-go[aria-current=page]::before, .side-go[aria-current=page] .side-ico::before { background: var(--picked); }
+@media (hover: hover) { .side-go:not([aria-current=page]):hover::before, .side-go:not([aria-current=page]):hover .side-ico::before { background: color-mix(in srgb, var(--fg) 6%, transparent); } }
+/* As icons only the icons take taps, and what is under the row takes none. */
+.tight .side-head { pointer-events: auto; }
+.tight .side-go { pointer-events: none; }
+.tight .side-ico { pointer-events: auto; cursor: pointer; }
+.tight .side-go:focus-visible { outline: none; }
+.tight .side-go:focus-visible .side-ico::before { opacity: 1; outline: 2px solid var(--accent); outline-offset: -2px; }
+.ease .side-go, .ease .side-word, .ease .side-head, .ease .side-go::before, .ease .side-ico::before { transition: transform .26s cubic-bezier(.2,.8,.2,1), opacity .26s ease; }
+
+/* ---- chats under their days ---- */
+.sidebar .group-label { margin: 0; line-height: 1.4; }
+.sidebar .row { text-align: start; }
+.chats-more { flex: none; align-self: center; min-height: 48px; color: var(--fg-muted); font-size: 15px; }
+
+/* ---- "Chat deleted", with the way back ---- */
+.undo-bar { position: fixed; left: 50%; bottom: calc(84px + var(--sab)); transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); min-height: 48px; padding: 0 6px 0 20px; border-radius: 24px; background: var(--ink); color: var(--ink-fg); font-size: 15px; box-shadow: var(--shadow-pop); animation: fade .15s ease-out; }
+.undo-bar button { min-height: 40px; padding: 0 14px; border-radius: 20px; font-weight: 650; color: color-mix(in srgb, var(--accent) 55%, var(--ink-fg)); }
+.undo-bar button:hover:not(:disabled), .undo-bar button:active:not(:disabled) { background: color-mix(in srgb, var(--ink-fg) 14%, transparent); }
+@media (min-width: 761px) { .undo-bar { left: 16px; transform: none; max-width: 256px; } }
+@media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }

@@ -1,0 +1,33 @@
+:root {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+  --fs-xs: 12px; --fs-sm: 13.5px; --fs-base: 17px; --fs-lg: 19px; --fs-xl: 28px;
+  --lh: 1.6;
+  --touch: 48px;
+  --col: 760px;
+  --fade-end: linear-gradient(#000 calc(100% - 26px), transparent);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --bg: #ffffff; --surface: #f9f9f9; --surface-2: #ececec; --card: #f4f4f4; --card-line: #e6e6e6; --fg: #0d0d0d; --fg-muted: #626262;
+  --picked: #e4e4e6; --line: #e6e6e6; --ink: #0d0d0d; --ink-fg: #ffffff; --accent: #3b82f6;
+  --danger: #c4372c; --danger-soft: #fdeceb;
+  --shadow: 0 1px 2px rgba(20,22,30,.06), 0 8px 24px rgba(20,22,30,.08); --shadow-pop: 0 2px 6px rgba(20,22,30,.08), 0 16px 48px rgba(20,22,30,.18);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  /* The accent dark enough under white words, and strong enough as words. */
+  --accent-fill: color-mix(in srgb, var(--accent) 84%, #000); --accent-ink: color-mix(in srgb, var(--accent) 76%, #000);
+  --well: #ffffff; --seg-on: #ffffff; --off: #8a8a8e; --good: #137a37; --warm: #a84b08;
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #212121; --surface-2: #303030; --card: #2f2f2f; --card-line: #3d3d3d; --fg: #ffffff; --fg-muted: #afafaf;
+  --picked: #414144; --well: #343436; --seg-on: color-mix(in srgb, var(--fg) 14%, var(--card)); --accent-soft: color-mix(in srgb, var(--accent) 24%, var(--surface)); --line: #3d3d3d; --ink: #ffffff; --ink-fg: #000000; --accent-ink: color-mix(in srgb, var(--accent) 62%, #fff); --off: #8e8e93; --good: #4ade80; --warm: #f5a524;
+  --danger: #ff8f85; --danger-soft: #3a1f1d;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5); --shadow-pop: 0 2px 6px rgba(0,0,0,.5), 0 18px 56px rgba(0,0,0,.72);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+  --bg: #000000; --surface: #212121; --surface-2: #303030; --card: #2f2f2f; --card-line: #3d3d3d; --fg: #ffffff; --fg-muted: #afafaf;
+  --picked: #414144; --well: #343436; --seg-on: color-mix(in srgb, var(--fg) 14%, var(--card)); --accent-soft: color-mix(in srgb, var(--accent) 24%, var(--surface)); --line: #3d3d3d; --ink: #ffffff; --ink-fg: #000000; --accent-ink: color-mix(in srgb, var(--accent) 62%, #fff); --off: #8e8e93; --good: #4ade80; --warm: #f5a524;
+  --danger: #ff8f85; --danger-soft: #3a1f1d;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5); --shadow-pop: 0 2px 6px rgba(0,0,0,.5), 0 18px 56px rgba(0,0,0,.72);
+  }
+}

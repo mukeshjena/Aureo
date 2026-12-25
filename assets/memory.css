@@ -1,0 +1,31 @@
+/* The memory page, and the note under a reply that changed the memory. */
+.page .column > .mem-title { display: flex; justify-content: space-between; margin: 22px 18px 8px; font-variant-numeric: tabular-nums; }
+.mem-row { display: flex; align-items: center; gap: 4px; padding: 12px 8px 12px 20px; }
+.mem-fact { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mem-fact > span { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.mem-fact > small { font-size: 13px; line-height: 1.35; }
+.mem-row .icon { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; color: var(--fg-muted); }
+.mem-row .icon .ic { width: 19px; height: 19px; color: inherit; }
+.mem-row:has(.confirm) { flex-wrap: wrap; }
+.mem-row:has(.confirm) .mem-fact { flex-basis: 100%; }
+.mem-row .confirm { margin: 6px 8px 0 auto; gap: 8px; }
+.mem-row .confirm button { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); }
+.mem-row:has(.confirm) > .icon { display: none; }
+.mem-row.editing { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px; }
+.mem-row textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--card-line); border-radius: 16px; background: var(--well); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.4; resize: none; }
+.mem-acts { display: flex; justify-content: flex-end; gap: 8px; }
+.mem-acts button { min-height: 44px; padding: 0 20px; border-radius: var(--r-pill); }
+.mem-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: min(9vh, 72px) 12px; text-align: center; }
+.mem-empty h2 { margin: 6px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.mem-empty p { margin: 0; max-width: 40ch; font-size: 15px; line-height: 1.5; }
+.mem-sure { padding: 18px 20px; border: 1px solid var(--card-line); border-radius: 24px; background: var(--card); }
+.mem-sure p { margin: 0 0 14px; line-height: 1.45; }
+.page .column > .mem-clear { display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 48px; margin: 0 auto; padding: 0 22px; }
+.mem-clear .ic { width: 18px; height: 18px; }
+
+.mem-note { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 2px 0 0; padding: 0 10px 0 4px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--fg-muted); font-size: 13.5px; font-weight: 500; animation: mem-in .3s ease; }
+.mem-note .ic { width: 16px; height: 16px; }
+.mem-note .ic:last-child { width: 12px; height: 12px; opacity: .7; }
+@media (hover: hover) { .mem-note:hover { color: var(--fg); } }
+@keyframes mem-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .mem-note { animation: none; } }

@@ -1,0 +1,46 @@
+name: Something does not work
+description: Report a fault
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out API keys, phone numbers and private chats, also in screenshots.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Aureo (chat), Swift (coding), Flora (phone control), Terminal, Source control, Voice, Models and providers, Settings, Building the app, Somewhere else]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Aureo
+      description: Settings > About
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Provider and model, if it matters

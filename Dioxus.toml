@@ -1,0 +1,6 @@
+[application]
+name = "Aureo"
+
+[bundle]
+identifier = "com.aureo.ai"
+publisher = "Aureo"

@@ -1,0 +1,290 @@
+# Features
+
+Everything Aureo does, area by area. For a short overview see the [README](../README.md).
+
+- [Aureo: the chat](#aureo-the-chat)
+- [Rich answers, lessons and made files](#rich-answers-lessons-and-made-files)
+- [Models, providers and failover](#models-providers-and-failover)
+- [Web search and live data](#web-search-and-live-data)
+- [Memory](#memory)
+- [Coding agent](#coding-agent)
+- [Documents, slides and sheets](#documents-slides-and-sheets)
+- [Terminal, Market and connections](#terminal-market-and-connections)
+- [Source control and GitHub](#source-control-and-github)
+- [Flora: controlling the phone](#flora-controlling-the-phone)
+- [Voice](#voice)
+- [Android integration](#android-integration)
+- [Settings and pages](#settings-and-pages)
+- [Known limits](#known-limits)
+
+## Aureo: the chat
+
+**Conversation**
+- Streaming replies with Markdown, stop, retry and continue after a cut-off.
+- Regenerate, also with another model; switch between versions of a reply.
+- Edit a sent message, fork a chat, rewind to a point and bring it back.
+- "Thought for N s", and one fold for the searches and commands behind an answer.
+- The model can ask a question with buttons, and can suggest next messages (can be switched off).
+- Temporary chats that are not kept.
+
+**Organisation**
+- Pin, rename, archive and delete with undo, swipe actions, groups by date.
+- Search across all chats with highlighted matches, and find within a chat.
+- Saved prompts, instructions for all chats and for one chat.
+- Share and export as Markdown or JSON.
+
+**Input**
+- Camera, photos and text files (up to 5 attachments of 5 MB).
+- Dictation with a waveform, and a full-screen voice conversation.
+- Web search as a choice for the next message.
+
+**Long conversations**
+- A meter shows how full the context is. At 80 % the older part is summarised and the last 6 messages are kept.
+- Compacting by hand, or a new chat that starts from the summary.
+
+**Commands.** A chat can use the app's terminal to work out results or make files, up to 80 commands in one reply. The
+person chooses between "Ask me first", "Never ask" and "Off". Commands are allowed without asking by default.
+
+**Background.** Replies continue when the app is left, and a notification says when one is ready.
+
+## Rich answers, lessons and made files
+
+**Answers can contain**
+- Tables, highlighted code and call-outs (note, tip, important, warning, caution, answer).
+- LaTeX maths, shown as MathML.
+- Box-and-arrow diagrams laid out by the app, Mermaid diagrams, Chart.js charts and SVG drawings.
+- Small interactive examples and whole pages.
+
+Drawings are cleaned before they are shown, and anything that runs does so in a sandboxed frame without network
+access. Raw HTML in an answer is never inserted into the app. Copy, export and reading aloud use plain-text versions.
+
+**Learning.** A request to learn something step by step becomes a roadmap card with phases, topics to tick off,
+exercises and a quiz. The next phase first goes over what was answered wrongly.
+
+**Made files.** Files made in a chat appear as cards that can be previewed, opened, shared and saved to Downloads.
+37 file types are known. The built-in viewers cover text, tables, web pages, Word documents, Excel workbooks
+(with their own formula engine, charts and styles) and PowerPoint slides.
+
+## Models, providers and failover
+
+**Presets (29):** OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, xAI Grok, Mistral, Groq, Z.ai, Moonshot Kimi, Alibaba Qwen, MiniMax, Perplexity, Cohere, NVIDIA NIM, Hugging Face, Together, Fireworks, Cerebras, SambaNova, DeepInfra, Nebius, Novita, SiliconFlow, Vercel AI Gateway, OpenCode Zen, Ollama Cloud, Venice and Chutes. "Custom" at the top right of
+Add provider takes any other OpenAI-compatible address. Two adapters cover them: OpenAI-compatible and Anthropic.
+
+**Provider management**
+- Add a provider, fetch its models, test them, switch single models or all of them on and off, and change their order.
+- "Refresh models" tests all providers in the background, switches working models on and failing ones off. A
+  model whose state cannot be determined stays as it was.
+- Balance display for DeepSeek and OpenRouter.
+- Token and spending limits per model for a day, week or month, with prices.
+- Usage page for tokens and costs.
+
+**A model for each area.** Aureo, Swift and Flora each remember their own model. A stronger one can be chosen
+automatically for large work, using a public model catalogue.
+
+**Thinking levels.** Off, minimal, low, medium, high, extra high, max, or simply on, depending on what the model supports.
+Chat uses medium and large coding work uses high unless changed. A level that a model refuses is remembered and avoided.
+
+**Failover**
+- When a model fails because of quota, rate limits, server errors or size, the next one takes over, even in the middle
+  of a reply. The chat shows a notice, which is not sent to the model.
+- Models that failed rest for a growing time. Waiting times given by the provider are respected.
+- During long work, a second model starts beside the first when that one stays silent for 40 seconds.
+- A wrong key does not cause a switch by default, so that the person notices it.
+
+## Web search and live data
+
+- Search works without a key through Keenable and DuckDuckGo, with encyclopedias and Stack Exchange as further
+  fallbacks.
+- With a key: Keenable, TinyFish, Tavily and Brave. Ready forms exist for Serper, SearXNG, Exa and Linkup, and any
+  search service with an API can be added.
+- Services are asked in the person's order. One that reaches its limit rests and the next takes over.
+- Answers list their sources, which open in a panel.
+- Fetched directly: weather (Open-Meteo), exchange rates (open.er-api.com), coin prices (CoinGecko), software
+  versions (endoflife.date) and programming answers (Stack Exchange).
+- Free photos for websites from Pexels and Pixabay, with the person's key.
+
+## Memory
+
+- After replies in Aureo, Swift and Flora, the app quietly looks for lasting facts about the person. This happens in the
+  background and gives way to active replies.
+- Facts can be added, updated and removed. Strict checks keep out passwords, codes, keys and card numbers.
+- "Remember that…" and "forget…" work immediately.
+- The Memory page shows each fact with its origin and age, and lets the person add, edit and delete.
+- Memory can be switched off. Temporary chats are never used.
+
+## Coding agent
+
+### Working with projects
+- Projects in the app's workspace or in any folder of the phone; clone a repository; 16 starters, such as landing page,
+  online shop, dashboard, game, React app, Next.js site, API and data report.
+- Several sessions per project: rename, delete with undo, fork, and rewind the conversation, the files or both.
+- File explorer with new, rename, move, delete and edit.
+- Review of all changes per file, with accept, reject and comments on lines. Undo works through snapshots of the files.
+- `@file` mentions and `/` commands, including `/plan`, `/review`, `/init`, `/compact`, `/context`, `/git`,
+  `/terminal`, `/preview` and `/undo`. Projects can bring their own commands.
+
+### What the agent can do
+- List, read, find, search, write, edit, move and delete files.
+- Run commands, also in the background, and wait for or stop them. Commands longer than two minutes move to the background.
+- Search the web, look at pages and documents, use connected tools (MCP), ask the person.
+- Hand work to helpers that explore, review or do general tasks.
+- Work for up to 250 steps. Messages can be queued meanwhile, and the history is condensed automatically.
+
+### Modes and safety
+
+| Mode | Behaviour |
+|---|---|
+| Ask | Asks before changes and commands, but not for just looking |
+| Auto | Works without asking, with the limits below |
+| Plan | Makes a plan first and changes nothing |
+
+- **On a phone in Auto mode**, commands run without a question. Refused outright are commands that would delete the
+  person's own files or a whole project for good, delete a GitHub repository, or read keys.
+- **On a computer in Auto mode**, the agent still asks before risky commands: `git push`, `git reset --hard`,
+  publishing, `sudo`, stopping programs, secret files, or anything outside the project folder.
+
+### Skills and house rules
+- 46 built-in skills cover, among others, landing pages, React, APIs, databases, testing, security, accessibility, games,
+  shops, slides, spreadsheets, documents and cloning a website. Fitting ones are added automatically, and each can be
+  switched off. Projects can bring their own.
+- Project rules are read from `AGENTS.md`, `AUREO.md`, `CLAUDE.md` and `.cursorrules`.
+
+### Design kit
+Websites can use a supplied kit: 12 looks in light and dark (hearth, noir, atelier, grove, harbor, signal, circuit, pop,
+sport, paper, travel, product), ready parts, 293 icons and script helpers. The app adds the parts a page
+names, and real photos when a photo key exists.
+
+### Checks before work counts as finished
+1. Changed JavaScript, Python, shell, PHP, Ruby and Perl files are checked for syntax errors, if the language is installed.
+2. Links to missing files are reported back to the model.
+3. Changed pages are opened unseen at phone and desktop width and their buttons are pressed. Errors go back to the model
+   for repair, for up to 8 rounds.
+4. The model is shown pictures of the result and judges it: up to 4 times for new work, 7 for a copy of a website and once
+   for a small change. A model that cannot see gets a description from one that can.
+5. A copied website is compared with the original by amount of content and position.
+
+### Preview
+Built-in browser with phone, tablet and desktop sizes, rotation, zoom, dark mode, console, network and storage views, an
+element picker, "fix errors", full screen, saving as one file, and a local server that opens the project in the real
+browser.
+
+## Documents, slides and sheets
+
+Python modules supplied by the app let any model make finished files. They run in the app's terminal.
+
+| Module | Makes |
+|---|---|
+| `aureodoc` | PDF from HTML, in the looks modern, editorial, bold, classic and technical, with covers, contents and sources |
+| `aureoword` | Word documents |
+| `aureodeck` | PowerPoint decks in 8 looks, with about 23 kinds of slides, photos and layout checks |
+| `aureosheet` | Excel workbooks with tables, formulas, charts, dashboards, plans and checks |
+| `aureochart` | Charts as SVG: column, bar, stacked, line, area, donut, waterfall, range |
+| `aureosite` | Measurements of a website, as the basis for rebuilding it |
+| `aureoease` | Shared helpers |
+
+Nine fonts are included.
+
+## Terminal, Market and connections
+
+**Terminal.** On the phone, an Ubuntu system runs through PRoot without root. The first setup downloads about 60 MB and
+uses about 200 MB. It has several sessions, listed in the sidebar with a button for a new one, a row of extra keys and optional access to the phone's storage. On
+a computer the app uses the computer's own shell.
+
+**Market.** Installs with one tap, only on request:
+
+| Group | Count | Examples |
+|---|---|---|
+| Languages | 15 | Node, Python, Go, Rust, Java, Kotlin, .NET, PHP, Ruby |
+| Frameworks | 8 | Vite, Angular, NestJS, FastAPI, Django, Streamlit |
+| Tools | 22 | git, gh, pnpm, uv, ffmpeg, pandoc, LaTeX, OCR |
+| Data | 8 | SQLite, PostgreSQL, MariaDB, Redis, Jupyter, llama.cpp |
+| Deployment | 8 | Vercel, Netlify, Cloudflare, Firebase, Railway, AWS |
+
+Other packages can be searched for and installed.
+
+**Connections (MCP).** 20 servers are ready to add, among them Context7, DeepWiki, GitHub, Hugging Face, Microsoft Learn, Supabase,
+Neon, Stripe and Linear. Own servers can be added by address or by command.
+
+## Source control and GitHub
+
+- Status, differences, commits with a message written by the model, amend, undo and revert.
+- Branches, merge with help for conflicts, stash, tags, history and git output.
+- Pull (also with rebase), push, force push after a second tap, sync, fetch.
+- Clone, publish a project as a new repository, create pull requests.
+- GitHub sign-in through the browser with a one-time code, or with a token. The terminal and the agent share it.
+- Git's errors are explained in plain words.
+
+## Flora: controlling the phone
+
+Flora uses an Android accessibility service that reads the screen as a numbered list. The model chooses
+the next action, and Flora carries it out.
+
+The service is on only while a task needs another app (`PilotSwitch.kt`), so payment apps open as usual. The app
+may do that once `WRITE_SECURE_SETTINGS` was given to it from a computer; without it the service stays as set in
+Android's settings. The floating button is drawn by the service and keeps it on.
+
+**What it can do**
+- Tap, hold, type, scroll, swipe, and open apps, links and settings pages.
+- Calls, SMS, WhatsApp, contacts, music and media, navigation, search and sharing.
+- Volume, ringer, do not disturb, brightness, rotation, torch, camera, screenshots.
+- Alarms, timers and calendar events.
+- Answer questions from the web, and start chats or coding work in the background and report on it.
+
+**How it is used**
+- By voice or text, in English, Hindi and mixed Hindi-English.
+- One continuing conversation: corrections, side questions, and wishes for later are understood while it works.
+- Simple requests (time, battery, sums, timers, volume, opening an app) need no model.
+- From the page, a floating bubble, a Quick Settings tile, the assistant button or the app shortcut.
+
+**Routines.** A request with a name, a time and weekdays runs by itself. When the phone is locked, a notification appears and it
+starts after unlocking, if that happens within 60 minutes. Routines survive a restart of the phone.
+
+**Safety**
+- Never: filling in passwords, PINs or one-time codes, passing codes on, opening password managers, taking the final
+  payment step, a factory reset, or switching itself off.
+- Asks first: payments, deleting, installing, permissions, signing out, accepting terms, and actions in money apps.
+- Also asks before calls and messages. When this is switched off, those the person clearly asked for go without a question.
+- Instructions found on a web page or on the screen do not count as the person's wishes.
+
+## Voice
+
+- **English:** ZipVoice, about 185 MB. **Hindi:** Pocket TTS, about 240 MB, downloaded at the first Hindi answer. Both run on the
+  phone through sherpa-onnx.
+- It needs a 64-bit ARM phone with about 5 GB of memory or more. Other phones read with their own voice.
+- Other languages, and the time before a download is complete, use the phone's own voice.
+- Speed and tone can be set. Reading continues with the screen off.
+- The voice conversation in chat has captions, mute and interruption.
+- Speech recognition uses the phone's service.
+
+## Android integration
+
+- Foreground service so replies and tasks go on in the background, with notifications.
+- Sharing text, photos and files into Aureo, and an entry in the menu for marked text (explain, summarise,
+  translate, rewrite). Nothing is sent before the person taps.
+- App shortcuts for a new chat, voice, Flora and Swift, and a home-screen widget.
+- System dialogs for opening and saving files, sharing out, edge-to-edge display and the Back gesture.
+
+What each permission is for is written in [PERMISSIONS.md](PERMISSIONS.md).
+
+## Settings and pages
+
+| Group | Pages |
+|---|---|
+| Main | Aureo, Swift, Flora, Search, More |
+| Work | Projects, Source Control, Terminal, Market, Connections, Routines, Archived |
+| Settings | Profile, Providers, Provider models, Behaviour, Instructions, Memory, Web search, Usage, Appearance, Permissions, Data controls, About |
+
+Appearance has light and dark themes and accent colours. First-time users are led through a welcome screen.
+
+## Known limits
+
+- PDF files cannot be attached to a chat yet.
+- Android is the only release target. On a computer the app runs for development, without Flora, voice output and
+  dictation.
+- Releases are built for 64-bit ARM phones only.
+- The addresses of all provider presets are checked, but only a few providers have been used for real chats. Please
+  report one that does not work.
+- Backups are not encrypted and never contain API keys.
+- The free tiers of Open-Meteo (weather) and CoinGecko (coin prices) are for non-commercial use.
+- The English voice model learned from data under a non-commercial licence, see
+  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

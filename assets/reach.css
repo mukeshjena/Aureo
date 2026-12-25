@@ -1,0 +1,11 @@
+/* ---- quick choices over the message box, for text from another app ---- */
+.brought { max-width: var(--col); margin: 0 auto; padding: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+.brought-row { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.brought-row::-webkit-scrollbar { display: none; }
+.brought button { min-height: 40px; border: 1px solid var(--card-line); background: var(--card); color: var(--fg); }
+.brought-row button { flex: 1 0 auto; max-width: 160px; min-width: 0; padding: 0 12px; border-radius: var(--r-pill); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.brought .icon { flex: none; width: 40px; min-width: 40px; color: var(--fg-muted); }
+.brought .icon svg.ic { width: 15px; height: 15px; }
+@media (hover: hover) { .brought button:hover:not(:disabled) { background: var(--picked); } }
+.brought button:active:not(:disabled) { background: var(--picked); }
+@media (max-width: 400px) { .brought, .brought-row { gap: 4px; } .brought-row button { padding: 0 8px; font-size: 13.5px; } }

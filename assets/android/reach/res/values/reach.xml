@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours are those of the message box in assets/tokens.css. -->
+<resources>
+    <color name="reach_card">#F4F4F4</color>
+    <color name="reach_line">#E6E6E6</color>
+    <color name="reach_fg">#0D0D0D</color>
+    <color name="reach_quiet">#626262</color>
+    <color name="reach_press">#1F000000</color>
+    <string name="reach_ask">Ask Aureo</string>
+    <string name="reach_new">New chat</string>
+    <string name="reach_voice">Voice</string>
+    <string name="reach_pilot">Flora</string>
+    <string name="reach_code">Swift</string>
+    <string name="reach_photo">Photo</string>
+    <string name="reach_widget_about">Ask Aureo from the home screen, by typing or by voice. Make it taller for Flora, Swift and Photo.</string>
+</resources>
