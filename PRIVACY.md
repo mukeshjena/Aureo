@@ -5,11 +5,12 @@ phone.
 
 ## What stays on your phone
 
-Chats, memory, projects, settings and usage figures are in the app's private storage. API keys are encrypted with a key
+Chats, memory, settings and usage figures are in the app's private storage. Projects of Swift are in
+`Documents/Aureo-Projects`, where you can reach them with other apps. API keys are encrypted with a key
 in the Android Keystore. The app shows a device id at the start; only a salted hash of it is kept, to tie the data to
 the phone.
 
-Deleting the app or clearing its data deletes all of this for good. Settings > Data controls writes a backup to a file you
+Deleting the app or clearing its data deletes all of this for good, except the projects in Documents. Settings > Data controls writes a backup to a file you
 choose. The file is not encrypted and never contains API keys.
 
 ## What leaves your phone

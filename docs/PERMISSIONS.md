@@ -9,7 +9,7 @@ Settings > Permissions shows the state of all of them.
 | Notifications | A reply or a task is ready | At the first long reply |
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
 | Microphone | Dictation and voice conversations | At the first use |
-| All files | Code projects outside the app's own folder | When you open such a folder |
+| All files | Code projects in any folder, also those from an earlier installation. New ones in `Documents/Aureo-Projects` work without it | When you open such a folder |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
 | Change system settings, do not disturb | Brightness, rotation, ringer | At the first such request |
 | Alarms, exact alarms, start after reboot | Alarms and timers; routines at their time | At the first such request |

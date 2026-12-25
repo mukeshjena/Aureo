@@ -49,6 +49,47 @@ pub fn workspace(ctx: &Ctx) -> Result<String, String> {
     Ok(id)
 }
 
+/// Where the files of that project are, or will be.
+pub fn workspace_dir(ctx: &Ctx) -> PathBuf {
+    let (db, me) = (&ctx.db, &ctx.owner_id);
+    let kept = settings::get(db, me, KEY_WORKSPACE).ok().flatten();
+    match kept.and_then(|id| code::get(db, me, &id)) {
+        Some(p) => PathBuf::from(p.root),
+        None => free_folder(&home(ctx), text::WORKSPACE, &[]),
+    }
+}
+
+/// The folder of this name, or with a number behind it when the first one cannot be used. After a new
+/// installation Android keeps an app away from the files it made before, but the folders are still there.
+fn free_folder(base: &Path, name: &str, known: &[Project]) -> PathBuf {
+    let first = base.join(name);
+    if !cfg!(any(target_os = "android", test)) {
+        return first;
+    }
+    let ours = |dir: &Path| {
+        let at = place(&dir.to_string_lossy());
+        known.iter().any(|p| place(&p.root) == at)
+    };
+    std::iter::once(first.clone())
+        .chain((2..100).map(|n| base.join(format!("{name} {n}"))))
+        .find(|dir| !dir.exists() || ours(dir) || can_change(dir))
+        .unwrap_or(first)
+}
+
+/// Whether the files in a folder can be written. Android leaves files of others out of the list, so a folder
+/// that looks empty is only believed when it can be taken away; it is made again right after.
+fn can_change(dir: &Path) -> bool {
+    let Ok(list) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    let all: Vec<PathBuf> = list.flatten().map(|e| e.path()).collect();
+    if all.is_empty() {
+        return std::fs::remove_dir(dir).is_ok() && std::fs::create_dir(dir).is_ok();
+    }
+    let write = |f: &PathBuf| std::fs::OpenOptions::new().append(true).open(f).is_ok();
+    all.iter().filter(|f| f.is_file()).all(write)
+}
+
 /// Whether this is the project behind `workspace`.
 pub fn is_workspace(ctx: &Ctx, id: &str) -> bool {
     let kept = settings::get(&ctx.db, &ctx.owner_id, KEY_WORKSPACE);
@@ -57,26 +98,30 @@ pub fn is_workspace(ctx: &Ctx, id: &str) -> bool {
 
 /// Makes the folder (when `new` is set) and records the project.
 pub fn create(ctx: &Ctx, base: &str, name: &str, new: bool) -> Result<String, String> {
+    let known = code::list(&ctx.db, &ctx.owner_id).unwrap_or_default();
+    let mut name = name.to_string();
     let root = if !new {
         base.to_string()
     } else if base.starts_with("content://") {
-        Workspace::open(base).mkdir(name)?;
+        Workspace::open(base).mkdir(&name)?;
         format!("{base}#{name}")
     } else {
-        let full = Path::new(base).join(name);
+        let full = free_folder(Path::new(base), &name, &known);
         std::fs::create_dir_all(&full).map_err(|e| e.to_string())?;
+        if let Some(own) = full.file_name() {
+            name = own.to_string_lossy().into_owned();
+        }
         full.to_string_lossy().into_owned()
     };
     // Proves the folder can be read before it is kept.
     Workspace::open(&root).list("")?;
     // A folder that is already a project opens as that project.
-    let known = code::list(&ctx.db, &ctx.owner_id).unwrap_or_default();
     if let Some(p) = known.into_iter().find(|p| place(&p.root) == place(&root)) {
         return Ok(p.id);
     }
     let project = Project {
         id: uuid::Uuid::new_v4().to_string(),
-        name: name.to_string(),
+        name,
         root,
         // Works by itself; Undo takes changes back.
         auto: true,
@@ -143,7 +188,32 @@ pub fn free_name(taken: &[String]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{folder_name, free_name, listed, place, split_place, Project};
+    use super::{folder_name, free_folder, free_name, listed, place, split_place, Project};
+
+    #[test]
+    fn a_locked_folder_of_an_earlier_installation_is_left_alone() {
+        let base = std::env::temp_dir().join(format!("aureo-free-{}", uuid::Uuid::new_v4()));
+        let dir = base.join("Workspace");
+        assert_eq!(free_folder(&base, "Workspace", &[]), dir);
+        // Empty, or with files that can be written: the same folder is used again.
+        std::fs::create_dir_all(&dir).expect("dir");
+        assert_eq!(free_folder(&base, "Workspace", &[]), dir);
+        assert!(dir.is_dir());
+        let file = dir.join("index.html");
+        std::fs::write(&file, "mine").expect("file");
+        assert_eq!(free_folder(&base, "Workspace", &[]), dir);
+        let lock = |on: bool| {
+            let mut may = std::fs::metadata(&file).expect("file").permissions();
+            may.set_readonly(on);
+            std::fs::set_permissions(&file, may).expect("lock");
+        };
+        lock(true);
+        let next = free_folder(&base, "Workspace", &[]);
+        lock(false);
+        assert_eq!(next, base.join("Workspace 2"));
+        assert_eq!(std::fs::read_to_string(&file).expect("kept"), "mine");
+        std::fs::remove_dir_all(&base).expect("clean");
+    }
 
     #[test]
     fn a_folder_is_listed_once_unless_it_holds_work() {

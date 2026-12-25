@@ -15,7 +15,7 @@ use crate::online::ran::{self, Ran};
 use crate::state::Ctx;
 use crate::storage::repos::{code, settings};
 use crate::terminal::{machine, setup};
-use crate::ui::code::projects::create::{home, workspace};
+use crate::ui::code::projects::create::{workspace, workspace_dir};
 
 /// Setting: whether chats may run commands.
 pub const KEY_COMMANDS: &str = "chat.commands";
@@ -74,7 +74,7 @@ pub fn told(ctx: &Ctx) -> Option<String> {
     if leave == Leave::Off || !shell::possible() {
         return None;
     }
-    let dir = home(ctx).join(text::WORKSPACE);
+    let dir = workspace_dir(ctx);
     Some(prompt::chat_commands(
         leave == Leave::Free,
         &dir.to_string_lossy(),
