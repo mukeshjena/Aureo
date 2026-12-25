@@ -25,7 +25,7 @@ portable-pty = "0.9"
 flate2 = "1"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
-directories = "5"
+directories = "6"
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
 
 [target.'cfg(windows)'.dependencies]
