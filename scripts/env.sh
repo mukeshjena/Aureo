@@ -41,6 +41,12 @@ sdk_tool() {
     echo "error: $name is not in $TOOLS" >&2; return 1
 }
 
+# dx 0.7.12 calls Dioxus 0.7.10 incompatible, although no newer 0.7 of the library exists and the two
+# work together. This leaves that one message out; everything else is shown, and errors still count.
+run_dx() {
+    (set -o pipefail; dx "$@" 2>&1 | sed -u '/dx and dioxus versions are incompatible/,/dioxus versions:/d')
+}
+
 # Runs Gradle in the Android project given first.
 gradle() {
     local dir=$1; shift

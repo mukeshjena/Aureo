@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 TARGET=${CARGO_TARGET_DIR:-target}
 BASE="$TARGET/dx/aureo/debug/android/app"
 rm -f "$BASE/app/src/main/res/drawable-v24/ic_launcher_foreground.png"
-dx build --android --target aarch64-linux-android --no-default-features --features mobile
+run_dx build --android --target aarch64-linux-android --no-default-features --features mobile
 bash scripts/patch_android.sh "$BASE"
 gradle "$BASE" --no-daemon -q assembleDebug
 APK="$BASE/app/build/outputs/apk/debug/app-debug.apk"

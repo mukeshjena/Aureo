@@ -21,7 +21,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
     # dx leaves files of earlier builds here, and they would end up in the APK.
     rm -rf "$BASE/app/src/main/assets" "$BASE/app/src/main/jniLibs" "$BASE/app/build/outputs"
     # dx may fail in its own packing, which is done again below, but not in compiling.
-    dx bundle --android --release --target aarch64-linux-android --no-default-features --features mobile || true
+    run_dx bundle --android --release --target aarch64-linux-android --no-default-features --features mobile || true
     [ -n "$(find "$BASE/app/src/main/jniLibs" -name libmain.so 2>/dev/null)" ] || { echo "error: the app was not compiled" >&2; exit 1; }
     bash scripts/patch_android.sh "$BASE"
     gradle "$BASE" --no-daemon -q assembleRelease bundleRelease \

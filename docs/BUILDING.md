@@ -16,7 +16,8 @@ The scripts run on Linux, macOS and Windows (in Git Bash).
 The tools are found by themselves in their usual places. Otherwise set `ANDROID_HOME`, `ANDROID_NDK_HOME` and
 `JAVA_HOME`.
 
-`dx` says that its version and that of Dioxus are incompatible. This pair works; the message can be ignored.
+If you call `dx` yourself, it says that its version and that of Dioxus are incompatible. This pair works, and there is no
+newer 0.7 of the library; the message can be ignored. The scripts leave it out.
 
 ## On a computer
 
