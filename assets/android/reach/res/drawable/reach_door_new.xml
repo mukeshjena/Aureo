@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For Android without adaptive icons. The pictures come from scripts/make_icons.py. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:gravity="center" android:src="@drawable/chat_icon" />

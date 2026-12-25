@@ -1,0 +1,52 @@
+/* ---- where coding starts ---- */
+.begin { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 26px; }
+.begin > button { width: 100%; min-height: 52px; gap: 10px; border-radius: 16px; font-size: 16px; font-weight: 600; }
+.begin > button .ic { width: 20px; height: 20px; }
+.begin-main, .begin-main:hover:not(:disabled) { background: var(--accent-fill); color: #fff; }
+.begin-main:active:not(:disabled) { background: var(--accent-fill); filter: brightness(.9); }
+.begin-next, .begin-next:hover:not(:disabled) { background: var(--card); border: 1px solid var(--card-line); }
+.begin-next:active:not(:disabled) { background: var(--card-line); }
+.begin-small { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+.begin-small button { min-height: 44px; gap: 7px; padding: 0 12px; font-size: 14.5px; font-weight: 550; color: var(--fg-muted); border-radius: 14px; }
+.begin-small .ic { width: 16px; height: 16px; }
+.start-title { margin: 0 4px 10px; font-size: 17px; font-weight: 650; line-height: 1.4; }
+.work-card + .start-title { margin-top: 24px; }
+.work-card { margin-bottom: 12px; border: 1px solid var(--card-line); border-radius: 20px; background: var(--card); overflow: hidden; }
+.work-head { display: flex; align-items: flex-start; }
+.work-open { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 2px; min-height: 64px; padding: 12px 4px 11px 16px; border-radius: 0; text-align: start; line-height: 1.4; }
+.work-open strong { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 650; }
+.work-head > .icon { flex: none; width: 44px; height: 44px; margin: 8px 4px 0 0; color: var(--fg-muted); }
+.work-branch { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; } .work-branch .ic { flex: none; width: 13px; height: 13px; } .work-branch span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-row { width: 100%; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 0; font-size: 15px; font-weight: 450; text-align: start; }
+.work-head ~ .card-row { border-top: 1px solid var(--card-line); }
+.card-row > .ic, .card-mark { flex: none; width: 17px; height: 17px; color: var(--fg-muted); } .card-mark { display: grid; place-items: center; }
+.card-row .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-row small { flex: none; font-size: 13px; } .card-row .needs { font-weight: 600; color: var(--warm); }
+.work-card button:active:not(:disabled) { background: var(--card-line); }
+@media (hover: hover) { .work-card button:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 5%, transparent); } }
+.start-more { display: flex; min-height: 48px; margin: 8px auto 4px; padding: 0 24px; border-radius: 16px; color: var(--fg-muted); font-size: 15px; font-weight: 550; }
+
+/* A path that is cut before its last folder; it reads from left to right in every language. */
+.proj-path { display: flex; min-width: 0; direction: ltr; white-space: nowrap; font-size: 13px; }
+.proj-path span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.proj-path .path-when { flex: none; } .proj-path .path-front { flex: 0 99999 auto; } .proj-path .path-last { flex: 0 1 auto; }
+[dir="rtl"] .proj-path { justify-content: flex-end; }
+
+/* ---- every project ---- */
+.proj-item, .proj-list .swipe { min-width: 0; }
+.proj-list .swipe { display: flex; overflow: hidden; touch-action: pan-y; border-radius: 16px; }
+.proj-list .swipe > :first-child { flex: 0 0 100%; min-width: 0; }
+.proj-list .swipe-actions { flex: none; display: flex; align-items: center; gap: 2px; border-radius: 0; }
+.proj-item > .swipe > .swipe-actions { align-items: stretch; }
+.proj-item > .swipe .act { flex-direction: column; gap: 4px; min-width: 92px; min-height: 0; border-radius: 0; background: #d93a2f; color: #fff; font-size: 12.5px; font-weight: 600; } .proj-item > .swipe .act .ic { width: 20px; height: 20px; }
+.talk-list .swipe-actions { min-width: 132px; justify-content: center; } .talk-list .swipe-actions .trash { color: var(--danger); } .proj-list .swipe-actions.talk:hover { background: none; }
+/* With a mouse nothing is swiped: a session has its buttons beside it, a project its menu. */
+@media (hover: hover) {
+  .proj-list .swipe > :first-child { flex: 1 1 0; }
+  .proj-item > .swipe > .swipe-actions { display: none; }
+  .talk-list .swipe-actions { min-width: 0; }
+}
+.proj-list.loose { margin-top: 24px; }
+.drop-ask { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px; } .drop-ask strong { font-size: 16.5px; overflow-wrap: anywhere; } .drop-ask p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
+.drop-ask > div { display: flex; gap: 8px; } .drop-ask button { flex: 1; min-height: 48px; border-radius: var(--r-pill); font-size: 15px; font-weight: 600; }
+@media (max-width: 380px) { .proj-item .run-pill { padding: 5px; } .proj-item .run-pill span + span { display: none; } }

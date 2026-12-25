@@ -1,0 +1,455 @@
+# Provider presets are data. Verify against each provider's current docs before release.
+
+[[preset]]
+id = "openai"
+hosted = true
+name = "OpenAI"
+adapter = "openai_compatible"
+base_url = "https://api.openai.com/v1"
+auth = "bearer"
+models_path = "/models"
+send_stream_usage = true
+effort_param = "reasoning_effort"
+reasoning_fields = []
+quota_statuses = []
+quota_body_patterns = ["insufficient_quota", "exceeded your current quota"]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "anthropic"
+hosted = true
+name = "Anthropic"
+adapter = "anthropic"
+base_url = "https://api.anthropic.com/v1"
+auth = "x-api-key"
+models_path = "/models"
+max_tokens = 32000
+effort_param = "thinking.budget"
+effort_steps = ["low", "medium", "high"]
+effort_budgets = { low = 2048, medium = 8192, high = 16384 }
+quota_body_patterns = ["credit balance is too low"]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504, 529]
+
+[[preset]]
+id = "gemini"
+hosted = true
+name = "Google Gemini"
+adapter = "openai_compatible"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+auth = "bearer"
+models_path = "/models"
+send_stream_usage = true
+effort_param = "reasoning_effort"
+effort_steps = ["low", "medium", "high"]
+reasoning_fields = []
+# "Check your plan and billing" stands in the answer to a full minute too, so it says nothing.
+quota_body_patterns = ["PerDay", "limit: 0"]
+rate_limit_statuses = [429]
+auth_statuses = [400, 401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "openrouter"
+hosted = true
+name = "OpenRouter"
+adapter = "openai_compatible"
+base_url = "https://openrouter.ai/api/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning.effort"
+reasoning_fields = ["reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503]
+balance_path = "/key"
+
+[[preset]]
+id = "deepseek"
+hosted = true
+name = "DeepSeek"
+adapter = "openai_compatible"
+base_url = "https://api.deepseek.com"
+auth = "bearer"
+models_path = "/models"
+effort_param = "thinking.type"
+reasoning_fields = ["reasoning_content"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401]
+server_statuses = [404, 410, 500, 502, 503]
+balance_path = "/user/balance"
+
+[[preset]]
+id = "xai"
+hosted = true
+name = "xAI Grok"
+adapter = "openai_compatible"
+base_url = "https://api.x.ai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "mistral"
+hosted = true
+name = "Mistral AI"
+adapter = "openai_compatible"
+base_url = "https://api.mistral.ai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "groq"
+hosted = true
+name = "Groq"
+adapter = "openai_compatible"
+base_url = "https://api.groq.com/openai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "zai"
+hosted = true
+name = "Z.ai GLM"
+adapter = "openai_compatible"
+base_url = "https://api.z.ai/api/paas/v4"
+auth = "bearer"
+models_path = "/models"
+effort_param = "thinking.type"
+reasoning_fields = ["reasoning_content"]
+quota_body_patterns = ["insufficient balance"]
+rate_limit_statuses = [429]
+auth_statuses = [401]
+server_statuses = [404, 410, 500, 502, 503]
+
+[[preset]]
+id = "moonshot"
+hosted = true
+name = "Moonshot Kimi"
+adapter = "openai_compatible"
+base_url = "https://api.moonshot.ai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "thinking.type"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "alibaba"
+hosted = true
+name = "Alibaba Qwen"
+adapter = "openai_compatible"
+base_url = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+auth = "bearer"
+models_path = "/models"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "minimax"
+hosted = true
+name = "MiniMax"
+adapter = "openai_compatible"
+base_url = "https://api.minimax.io/v1"
+auth = "bearer"
+models_path = "/models"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "perplexity"
+hosted = true
+name = "Perplexity"
+adapter = "openai_compatible"
+base_url = "https://api.perplexity.ai"
+auth = "bearer"
+# Its list of models is under /v1, the chat is not.
+models_path = "/v1/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "cohere"
+hosted = true
+name = "Cohere"
+adapter = "openai_compatible"
+base_url = "https://api.cohere.ai/compatibility/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "nvidia"
+hosted = true
+name = "NVIDIA NIM"
+adapter = "openai_compatible"
+base_url = "https://integrate.api.nvidia.com/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "huggingface"
+hosted = true
+name = "Hugging Face"
+adapter = "openai_compatible"
+base_url = "https://router.huggingface.co/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "together"
+hosted = true
+name = "Together AI"
+adapter = "openai_compatible"
+base_url = "https://api.together.xyz/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "fireworks"
+hosted = true
+name = "Fireworks AI"
+adapter = "openai_compatible"
+base_url = "https://api.fireworks.ai/inference/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "cerebras"
+hosted = true
+name = "Cerebras"
+adapter = "openai_compatible"
+base_url = "https://api.cerebras.ai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "sambanova"
+hosted = true
+name = "SambaNova"
+adapter = "openai_compatible"
+base_url = "https://api.sambanova.ai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "deepinfra"
+hosted = true
+name = "DeepInfra"
+adapter = "openai_compatible"
+base_url = "https://api.deepinfra.com/v1/openai"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "nebius"
+hosted = true
+name = "Nebius Token Factory"
+adapter = "openai_compatible"
+base_url = "https://api.tokenfactory.nebius.com/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "novita"
+hosted = true
+name = "Novita AI"
+adapter = "openai_compatible"
+base_url = "https://api.novita.ai/openai/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "siliconflow"
+hosted = true
+name = "SiliconFlow"
+adapter = "openai_compatible"
+base_url = "https://api.siliconflow.com/v1"
+auth = "bearer"
+models_path = "/models"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "vercel"
+hosted = true
+name = "Vercel AI Gateway"
+adapter = "openai_compatible"
+base_url = "https://ai-gateway.vercel.sh/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "opencode"
+hosted = true
+name = "OpenCode Zen"
+adapter = "openai_compatible"
+base_url = "https://opencode.ai/zen/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "ollama"
+hosted = true
+name = "Ollama Cloud"
+adapter = "openai_compatible"
+base_url = "https://ollama.com/v1"
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "venice"
+hosted = true
+name = "Venice AI"
+adapter = "openai_compatible"
+base_url = "https://api.venice.ai/api/v1"
+auth = "bearer"
+models_path = "/models"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "chutes"
+hosted = true
+name = "Chutes"
+adapter = "openai_compatible"
+base_url = "https://llm.chutes.ai/v1"
+auth = "bearer"
+models_path = "/models"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]
+
+[[preset]]
+id = "custom"
+name = "Custom OpenAI-compatible"
+adapter = "openai_compatible"
+base_url = ""
+auth = "bearer"
+models_path = "/models"
+effort_param = "reasoning_effort"
+reasoning_fields = ["reasoning_content", "reasoning"]
+quota_statuses = [402]
+rate_limit_statuses = [429]
+auth_statuses = [401, 403]
+server_statuses = [404, 410, 500, 502, 503, 504]

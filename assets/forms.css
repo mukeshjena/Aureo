@@ -1,0 +1,48 @@
+/* ---- forms: a field and the buttons that belong to it have one height, everywhere ---- */
+.rename-row { display: flex; gap: 8px; align-items: stretch; margin: 0 0 8px; }
+.rename-row > input, .rename-row > .secret { flex: 1; min-width: 0; }
+.rename-row > button { flex: none; min-width: 84px; white-space: nowrap; }
+.shell :is(.form, .rename-row, .shelf-form, .center-col, .keybox, .git, .git-form, .pull-form, .limit-editor, .key-limit, .pop-form, .form-line, .secret) > input { box-sizing: border-box; height: var(--touch); min-height: 0; padding: 0 16px; border-radius: var(--r-field); font-size: 16px; line-height: normal; }
+.shell :is(.form, .rename-row, .shelf-form, .center-col, .keybox, .git, .git-form, .pull-form, .limit-editor, .key-limit, .form-acts) > button:is(.primary, .solid, .outline, .on, .wide) { box-sizing: border-box; min-height: var(--touch); margin: 0; padding: 0 18px; border-radius: var(--r-field); font-size: 16px; font-weight: 600; }
+.shell :is(.rename-row, .form-acts, .form, .shelf-form, .center-col) > button:is(.solid, .primary):disabled { opacity: 1; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg-muted); }
+/* A long key gets the whole line where the button would leave it little room. */
+.rename-row.fits { flex-wrap: wrap; }
+.rename-row.fits > :is(input, .secret) { flex: 999 1 232px; } .rename-row.fits > button { flex: 1 0 auto; min-width: 104px; }
+
+/* A key with the eye that shows it. */
+.secret { position: relative; display: block; width: 100%; min-width: 0; }
+.shell .secret > input { width: 100%; padding-right: 50px; text-overflow: ellipsis; }
+.secret > input:not(:placeholder-shown) { font-family: var(--mono); }
+.secret input::-ms-reveal, .secret input::-ms-clear { display: none; }
+.shell .secret > .secret-eye { position: absolute; top: 0; right: 0; width: 48px; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: var(--r-field); background: none; color: var(--fg-muted); }
+.shell .secret > .secret-eye:hover { color: var(--fg); } .secret-eye .ic { width: 20px; height: 20px; }
+
+/* ---- a form in a popup ---- */
+.pop-form { display: flex; flex-direction: column; gap: 14px; padding: 2px 12px 12px; }
+.pop-form p { margin: 0; line-height: 1.45; } .pop-form p.muted { font-size: 14px; }
+.form-line { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form-line > label, .form-name { font-size: 14px; font-weight: 550; line-height: 1.35; color: var(--fg); }
+.form-line > small { font-size: 13px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
+.pop-form textarea { width: 100%; min-height: 84px; padding: 11px 16px; border-radius: var(--r-field); font-size: 14px; line-height: 1.5; resize: none; field-sizing: content; }
+.shell .form-line > input.mono-field { font-family: var(--mono); font-size: 14px; } .pop-form .mono-field { font-family: var(--mono); }
+.pop-form ::placeholder { color: var(--fg-muted); opacity: .75; }
+.pop-form .form-drop { width: 100%; min-height: var(--touch); padding: 0 14px 0 16px; border-radius: var(--r-field); background: var(--well); font-size: 16px; }
+.pop-form .toggle-row { min-height: var(--touch); padding: 6px 2px; }
+.form-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: var(--touch); padding: 4px; border-radius: var(--r-field); background: var(--well); border: 1px solid var(--card-line); }
+.form-seg > button { min-width: 0; min-height: 0; border-radius: 10px; color: var(--fg-muted); font-size: 15px; font-weight: 550; }
+.form-seg > button[aria-pressed="true"] { background: color-mix(in srgb, var(--fg) 13%, transparent); color: var(--fg); }
+.form-chips { display: flex; flex-wrap: wrap; gap: 8px; } .form-chips .chip { min-height: 44px; padding: 0 14px; }
+.form-link { align-self: flex-start; max-width: 100%; margin: -4px 0; padding: 0 2px; gap: 7px; font-size: 15px; text-align: left; } .form-link .ic { flex: none; width: 16px; height: 16px; }
+.form-fold { justify-content: space-between; width: 100%; min-height: var(--touch); padding: 0 2px; font-size: 15px; font-weight: 550; text-align: left; }
+.form-fold .ic { flex: none; width: 17px; height: 17px; color: var(--fg-muted); transition: transform .16s ease; } .form-fold[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.form-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .form-acts.three { grid-template-columns: repeat(3, 1fr); }
+.shell .form-acts > button { min-width: 0; padding: 0 8px; }
+/* Test, Cancel and Save stay in reach while the fields scroll. */
+.form-foot { position: sticky; bottom: -6px; z-index: 2; display: flex; flex-direction: column; gap: 10px; margin: 0 -12px -12px; padding: 10px 12px 12px; border-top: 1px solid var(--card-line); background: var(--surface); }
+.form-bad, .form-good { max-height: 30dvh; overflow-y: auto; padding: 10px 14px; border-radius: var(--r-field); font-size: 14px; overflow-wrap: anywhere; }
+.form-bad { background: var(--danger-soft); color: var(--danger); }
+.form-good { display: flex; flex-direction: column; gap: 3px; background: color-mix(in srgb, var(--good) 12%, transparent); } .form-good strong { font-weight: 600; color: var(--good); }
+.form-good p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .form-good small { color: var(--fg-muted); }
+@media (max-height: 460px) { .form-foot { position: static; } }
+@media (prefers-reduced-motion: reduce) { .form-fold .ic { transition: none; } }
