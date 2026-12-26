@@ -32,13 +32,13 @@ pub fn AskFiles(root: Option<String>) -> Element {
     if !open() {
         return rsx! {};
     }
-    let close = move |()| {
+    let mut close = move |()| {
         LATER.store(true, Ordering::Relaxed);
         open.set(false);
     };
     rsx! {
-        Popup { title: text::FILES_TITLE.to_string(), wide: false, on_close: close,
-            div { class: "form",
+        Popup { title: text::FILES_TITLE.to_string(), wide: true, on_close: close,
+            div { class: "form ask-files",
                 p { if stuck { "{text::FILES_STUCK}" } else { "{text::FILES_WHY}" } }
                 p { class: "muted", "{text::FILES_HOW}" }
                 div { class: "form-acts",

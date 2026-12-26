@@ -65,3 +65,5 @@
 .own-steps p { margin: 0 12px; }
 .side-block:not(:has(> :not([hidden]))) { display: none; }
 .explorer-find { width: calc(100% - 28px); box-sizing: border-box; }
+.ask-files { padding: 0 14px 12px; }
+.ask-files p { margin: 0 0 12px; }
