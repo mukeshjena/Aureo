@@ -1,6 +1,6 @@
 [package]
 name = "aureo"
-version = "1.2.0"
+version = "1.2.1"
 edition = "2021"
 description = "Aureo: chat, coding agent and phone assistant for Android that works with your own AI provider"
 license = "GPL-3.0-or-later"

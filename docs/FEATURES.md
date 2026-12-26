@@ -313,7 +313,7 @@ Android's settings. The floating button is drawn by the service and keeps it on.
 - Calls, SMS, WhatsApp, contacts, music and media, navigation, search and sharing.
 - Volume, ringer, do not disturb, brightness, rotation, torch, camera, screenshots.
 - Alarms, timers and calendar events.
-- Read notifications ("What did I miss?") and answer a message from its notification, after you agree.
+- Read notifications ("What did I miss?") by opening the notification panel, and answer a message in its app, after you agree.
 - Answer questions from the web, and start chats or coding work in the background and report on it.
 
 **How it is used**

@@ -55,14 +55,6 @@ pub enum App {
         request: String,
     },
     DropRoutine(String),
-    /// Read the notifications that are there.
-    Inbox,
-    /// Answer one of them, by its number and the name on it.
-    Answer {
-        n: usize,
-        who: String,
-        text: String,
-    },
     /// Begin a chat with a question.
     Chat(String),
     /// Open a page of the app.

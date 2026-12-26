@@ -75,7 +75,6 @@ impl Task {
         match app {
             App::Find(what) | App::Read(what) => return self.begin_look(pilot, what),
             App::ReadScreen => return self.read_page(pilot),
-            App::Inbox => return self.read_inbox(pilot),
             App::Later(_) | App::Beside(_) | App::Forward => return self.put_off(pilot, app),
             _ => {}
         }
@@ -91,7 +90,6 @@ impl Task {
             App::Halt => Ok(self.halt(pilot)),
             App::Show => self.show_work(pilot),
             App::Routines => Ok(self.routines(pilot)),
-            App::Answer { n, who, text } => self.answer_note(pilot, *n, who, text),
             App::Routine { .. } => self.add_routine(pilot, app),
             App::DropRoutine(name) => self.drop_routine(pilot, name),
             App::Chat(question) => pilot.desk.chat(question).and_then(|id| {

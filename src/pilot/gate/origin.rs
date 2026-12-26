@@ -95,12 +95,6 @@ fn app_verdict(app: &App, facts: &Facts) -> Verdict {
         {
             no(text::NO_SECRET_WORDS)
         }
-        App::Answer { text: t, .. } if leaks(t, facts) => no(text::NO_SECRET_WORDS),
-        App::Answer { who, .. } if super::may_reach(facts, who) => Verdict::Go,
-        App::Answer { who, text: t, .. } => {
-            let q = text::ASK_ANSWER.replace("{who}", who).replace("{text}", t);
-            yes_or_no(q)
-        }
         App::Routine { request, .. } if !said(facts, LATER) => start(text::ASK_ROUTINE, request),
         App::DropRoutine(name) if !said(facts, LATER) => {
             no(&format!("{} ({name})", text::NOT_ASKED))

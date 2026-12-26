@@ -61,13 +61,6 @@ fn groups(a: &Access) -> [(&'static str, Vec<Row>); 2] {
             "dnd",
         ),
         (
-            Glyph::Bell,
-            care::INBOX_ACCESS,
-            care::INBOX_WHY,
-            a.inbox,
-            "inbox",
-        ),
-        (
             Glyph::Map,
             care::PLACE_ACCESS,
             care::PLACE_WHY,
@@ -201,7 +194,7 @@ mod tests {
             files: true,
             ..Access::default()
         };
-        assert_eq!(tally(&a), (2, 11));
+        assert_eq!(tally(&a), (2, 10));
         let names: Vec<&str> = groups(&a)
             .iter()
             .flat_map(|g| g.1.iter().map(|r| r.4))

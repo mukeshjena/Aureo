@@ -9,7 +9,6 @@ Settings > Permissions shows the state of all of them.
 | Notifications | A reply or a task is ready | At the first long reply |
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
 | Microphone | Dictation and voice conversations; "Hey Flora", if you switch it on. A notification stays while it listens | At the first use |
-| Notification access | "What did I miss?" and answering a message from its notification | You turn it on in Android's settings |
 | Location, also in the background | Routines that start when you arrive or leave, or in a Wi-Fi network | When you make such a routine |
 | All files | Code projects in any folder, also those from an earlier installation. New ones in `Documents/Aureo-Projects` work without it | When you open such a folder |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
@@ -46,3 +45,10 @@ This stays through updates. The floating button of Flora is drawn by the service
 It asks before payments, deleting, installing, granting permissions, signing out, accepting terms and actions in money
 apps. It also asks before calls and messages; this can be switched off. Text on a web page or on the screen does not
 count as your wish.
+
+## When Play Protect blocks the installation
+
+Google Play Protect blocks apps that were downloaded with a browser, a messenger or a file manager when they ask for text messages,
+notification access or the accessibility service. Aureo asks for no text messages and no notification access. It needs the accessibility
+service for Flora, so a phone may still block it. An installation from a computer with `adb install -r Aureo-x.y.z.apk` does not
+count as such a download.

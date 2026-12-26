@@ -63,7 +63,7 @@ nothing is lost.
 `pilot` checks it against the rules in [PERMISSIONS.md](PERMISSIONS.md#what-flora-never-does), and Kotlin carries it out.
 
 **What starts Flora by itself** is Kotlin in `assets/android/pilot`: `PilotWatch.kt` for power, headphones, Wi-Fi and places,
-`PilotCall.kt` for "Hey Flora", `PilotInbox.kt` for notifications and `PilotLesson.kt` for watching.
+`PilotCall.kt` for "Hey Flora", `PilotLesson.kt` for watching.
 
 **The terminal** is an Ubuntu base system that runs through [PRoot](https://github.com/termux/proot), without root.
 Android only starts programs that came with an app, so PRoot is packed as `lib*.so` files.

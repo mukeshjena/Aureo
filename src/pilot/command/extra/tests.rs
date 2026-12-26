@@ -71,15 +71,6 @@ fn work_in_the_app_is_understood() {
     };
     let when = "routine \"A\" when charging \"silence the phone\"";
     assert_eq!(cue(when), (None, "charging"));
-    assert_eq!(app("inbox"), App::Inbox);
-    assert_eq!(
-        app("answer 2 \"Ravi\" \"on my way\""),
-        App::Answer {
-            n: 2,
-            who: "Ravi".into(),
-            text: "on my way".into()
-        }
-    );
     assert_eq!(app("routine list"), App::Routines);
     assert_eq!(
         app("routine delete \"News\""),

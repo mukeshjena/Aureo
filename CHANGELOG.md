@@ -5,6 +5,17 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
+### Fixed
+
+- Google Play Protect blocked the installation, because Aureo 1.2.0 asked for access to notifications. This permission is gone, and
+  the build stops if it ever comes back. Flora reads notifications by opening the notification panel, as before 1.2.0.
+
+### Removed
+
+- Answering a message straight from its notification. Flora answers in the app of the message instead.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
@@ -80,7 +91,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mukeshjena/Aureo/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mukeshjena/Aureo/releases/tag/v1.0.0
