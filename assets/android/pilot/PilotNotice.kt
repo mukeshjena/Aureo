@@ -32,6 +32,23 @@ object PilotNotice {
         0, "Stop", PendingIntent.getBroadcast(c, 0, intent(c, "halt", go), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     ).build()
 
+    /** Ends listening for "Hey Flora" without opening the app. */
+    @Suppress("DEPRECATION")
+    fun deaf(c: Context): Notification.Action = Notification.Action.Builder(
+        0, "Turn off", PendingIntent.getBroadcast(c, 0, intent(c, "deaf", ""), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    ).build()
+
+    /** She was called, but cannot come. */
+    fun needs(c: Context) {
+        val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.putExtra("go", "pilot") ?: return
+        val tap = PendingIntent.getActivity(c, 78, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = builder(c, "aureo_called", "Flora was called", NotificationManager.IMPORTANCE_HIGH)
+            .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora heard you")
+            .setContentText("She needs the accessibility service to help. Tap to turn it on.")
+            .setContentIntent(tap).setAutoCancel(true).build()
+        c.getSystemService(NotificationManager::class.java).notify("called", 1, n)
+    }
+
     /** Nothing for pages that are no conversation. */
     @Suppress("DEPRECATION")
     fun reply(c: Context, go: String): Notification.Action? {
@@ -48,6 +65,7 @@ object PilotNotice {
         val go = i.getStringExtra("go") ?: return
         when (i.getStringExtra("what")) {
             "halt" -> Pilot.push("halt", "go", go)
+            "deaf" -> PilotWatch.deafen(c)
             "reply" -> {
                 val words = RemoteInput.getResultsFromIntent(i)?.getCharSequence(WORDS)?.toString()?.trim().orEmpty()
                 if (words.isEmpty()) return

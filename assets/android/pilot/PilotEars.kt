@@ -19,12 +19,16 @@ object PilotEars {
     private const val BESIDE_SILENCE_MS = 25_000L
     /** It was only a noise that cut the pilot off, so it soon goes on. */
     private const val CUT_SILENCE_MS = 4_000L
+    /** After its name: then it listens anew, straight from the microphone. */
+    private const val CALL_SILENCE_MS = 5_000L
+    /** Rounds in which only the name was heard. */
+    private const val CALL_ROUNDS = 2
 
     // One recogniser is kept: creating a new one for each round makes it fail at once.
     private var recognizer: SpeechRecognizer? = null
     private var owner: Context? = null
     private var turn = 0
-    private var listening = false
+    @Volatile private var listening = false
     private var partial = ""
     private var watchdog: Runnable? = null
     /** A song was on when listening began; it goes on afterwards. */
@@ -35,7 +39,10 @@ object PilotEars {
     /** A task goes on meanwhile, and the bar shows it until something is said. */
     private var beside = false
     /** The first words, heard before listening began. */
-    private var before: ByteArray? = null
+    private var before: (() -> ByteArray?)? = null
+    /** It was called by its name, which is not part of the request. */
+    private var called = false
+    private var rounds = 0
 
     /** Something of another app can be heard. */
     fun playing() = !PilotVoice.busy() && Pilot.app.getSystemService(AudioManager::class.java).isMusicActive
@@ -45,14 +52,16 @@ object PilotEars {
         song = false
     }
 
-    fun listen(soft: Boolean = false, beside: Boolean = false, before: ByteArray? = null) {
+    fun listen(soft: Boolean = false, beside: Boolean = false, before: ByteArray? = null, called: Boolean = false) {
         if (!Pilot.mayListen()) {
+            PilotCall.take()
             Pilot.push("denied", "what", "mic")
             Pilot.main.post { PilotPill.show("failed", Pilot.app.getString(R.string.pilot_no_mic)) }
             return
         }
         Pilot.main.post {
             if (listening) {
+                if (called) PilotCall.take()
                 // It is open already; now the person wants to see it too.
                 if (this.beside && !beside) {
                     this.beside = false
@@ -67,7 +76,9 @@ object PilotEars {
             listening = true
             this.soft = soft
             this.beside = beside
-            this.before = before
+            this.called = called
+            rounds = if (called) CALL_ROUNDS else 0
+            this.before = if (called) PilotCall::take else before?.let { { it } }
             partial = ""
             Pilot.push("listening")
             if (!beside) PilotPill.show("listening", "")
@@ -152,7 +163,9 @@ object PilotEars {
             // The recogniser would stop the song to use the microphone; ours only turns it down.
             // Beside a task it also spares the sound that each new round begins with.
             tape = if ((song || beside || before != null) && mayRetry) PilotTape.start(intent, before) else null
-            val patience = if (beside) BESIDE_SILENCE_MS else if (before != null) CUT_SILENCE_MS else TAPE_SILENCE_MS
+            // Where the sound cannot be handed over, it is let go.
+            if (called) PilotCall.take()
+            val patience = if (called) CALL_SILENCE_MS else if (beside) BESIDE_SILENCE_MS else if (before != null) CUT_SILENCE_MS else TAPE_SILENCE_MS
             before = null
             Pilot.main.postDelayed({
                 if (mine == turn) {
@@ -168,7 +181,7 @@ object PilotEars {
             watchdog = Runnable { if (mine == turn && listening) finish(partial) }
             Pilot.main.postDelayed(watchdog!!, LONGEST_MS)
             if (tape != null) Pilot.main.postDelayed({
-                if (mine == turn && listening && partial.isBlank()) finish("")
+                if (mine == turn && listening && asked(partial).isBlank()) finish("")
             }, patience)
         } catch (e: Exception) {
             nothing(R.string.pilot_no_speech)
@@ -185,7 +198,23 @@ object PilotEars {
         if (soft && why == R.string.pilot_nothing) PilotPill.remove() else PilotPill.show("failed", Pilot.app.getString(why))
     }
 
-    private fun finish(said: String) {
+    /** What was asked for, without the name. */
+    private fun asked(said: String) = if (called) PilotCall.without(said) else said
+
+    /** After the name alone it goes on listening, first from where it was, then from the microphone itself. */
+    private fun again(): Boolean {
+        if (rounds <= 0) return false
+        rounds--
+        val rest = if (rounds > 0) tape?.tail() else null
+        before = rest?.let { { it } }
+        partial = ""
+        start(rest != null)
+        return true
+    }
+
+    private fun finish(heard: String) {
+        val said = asked(heard)
+        if (said.isBlank() && again()) return
         if (said.isBlank()) {
             nothing(R.string.pilot_nothing)
             return
@@ -206,9 +235,9 @@ object PilotEars {
 
         override fun onPartialResults(partialResults: Bundle?) {
             if (mine != turn) return
-            val part = words(partialResults)
+            partial = words(partialResults).ifBlank { return }
+            val part = asked(partial)
             if (part.isBlank()) return
-            partial = part
             Pilot.push("partial", "text", part)
             // The buttons of a question stay where they are.
             if (beside && !PilotPill.asks() && !PilotPill.listens()) PilotPill.show("listening", part)
@@ -218,6 +247,8 @@ object PilotEars {
         override fun onError(error: Int) {
             if (mine != turn) return
             // 11 is "the recognition service went away", named only from Android 12 on.
+            val unheard = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+            if (unheard && asked(partial).isBlank() && again()) return
             val taped = tape != null && partial.isBlank() && error != SpeechRecognizer.ERROR_NO_MATCH &&
                 error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT
             val stuck = taped || error == SpeechRecognizer.ERROR_CLIENT ||

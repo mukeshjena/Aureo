@@ -252,6 +252,10 @@ object Pilot {
         try {
             resumeWake()
             resumeRoutine()
+            if (prefs().getBoolean("deaf", false)) {
+                prefs().edit().remove("deaf").apply()
+                push("deaf")
+            }
             val wait = if (Looper.myLooper() == Looper.getMainLooper()) 0L else ms.coerceIn(0L, 60_000L)
             val end = SystemClock.elapsedRealtime() + wait
             while (true) {
@@ -272,30 +276,39 @@ object Pilot {
     fun hears() = brainAlive()
 
     /** The bubble, the tile and the assistant button all end here. */
-    fun wake(c: Context) {
+    fun wake(c: Context, called: Boolean = false) {
         init(c)
         if (PilotService.instance == null || PilotSwitch.leaving) {
-            if (!PilotSwitch.may()) return openApp()
+            if (!PilotSwitch.may()) return cannot(called)
             // Waiting for it would hold up the screen.
             Thread {
                 try {
                     needService()
-                    main.post { awake() }
+                    main.post { awake(called) }
                 } catch (e: Throwable) {
-                    openApp()
+                    cannot(called)
                 }
             }.start()
             return
         }
-        awake()
+        awake(called)
     }
 
-    private fun awake() {
+    /** Without the service nothing can be shown over other apps, and Android may not let the app come to the front. */
+    private fun cannot(called: Boolean) {
+        if (called) {
+            PilotCall.take()
+            if (!inFront || screen.get() == null) PilotNotice.needs(app)
+        }
+        openApp()
+    }
+
+    private fun awake(called: Boolean) {
         PilotSwitch.working()
         val alone = !brainAlive()
         if (mayListen()) {
             push("wake")
-            PilotEars.listen()
+            PilotEars.listen(called = called)
         } else {
             push("denied", "what", "mic")
             onMain { PilotPill.show("failed", app.getString(com.aureo.ai.R.string.pilot_no_mic)) }

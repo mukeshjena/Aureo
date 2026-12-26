@@ -247,7 +247,7 @@ impl Pilot {
                 }
             }
             // Taken by whoever listens, before it gets here.
-            Event::Halt(_) | Event::Reply => {}
+            Event::Halt(_) | Event::Reply | Event::Deaf => {}
             Event::Spoke => {
                 let mut s = lock(&self.shared);
                 s.speaking = s.speaking.saturating_sub(1);

@@ -124,7 +124,7 @@ pub const LESSON_HINT: &str = "Go to the app and do it once, slowly. Then come b
 pub const LESSON_DONE: &str = "Done";
 pub const NOTHING_SHOWN: &str = "No steps were seen. Start in the app where it is done.";
 pub const HEY: &str = "\u{201c}Hey Flora\u{201d}";
-pub const HEY_HINT: &str = "Flora answers to her name while the phone is unlocked. The phone listens for these two words by itself; nothing is kept or sent. It takes some battery.";
+pub const HEY_HINT: &str = "Flora answers to her name while the phone is unlocked. The phone listens for these two words by itself; nothing is kept or sent. Its microphone sign stays on for that. You can say your request in the same breath. It takes some battery.";
 pub const PLACE_ACCESS: &str = "Location, all the time";
 pub const PLACE_WHY: &str = "For routines that start at a place or in a Wi-Fi network";
 

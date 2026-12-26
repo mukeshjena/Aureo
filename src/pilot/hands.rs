@@ -105,6 +105,8 @@ pub enum Event {
     Service(bool),
     /// Stop was pressed on the notice about this page.
     Halt(String),
+    /// "Hey Flora" was turned off on its notice.
+    Deaf,
     /// Something was typed into a notice; the phone keeps it until it is fetched.
     Reply,
     /// A saved request is to be run.
@@ -129,6 +131,7 @@ impl Event {
             "routine" => Self::Routine(text("id")),
             "halt" => Self::Halt(text("go")),
             "reply" => Self::Reply,
+            "deaf" => Self::Deaf,
             "service" => Self::Service(v["on"].as_bool().unwrap_or(false)),
             _ => Self::None,
         }

@@ -74,6 +74,9 @@ pub fn start(ctx: &Ctx) {
                 Ok(event) => match Event::read(&event) {
                     Event::Halt(go) => taps::halt(&own, &go),
                     Event::Reply => fetch_replies(&own),
+                    Event::Deaf => {
+                        let _ = settings::set_bool(&own.db, &own.owner_id, KEY_WAKE, false);
+                    }
                     event => pilot.on_event(event),
                 },
                 Err(_) => std::thread::sleep(Duration::from_secs(1)),

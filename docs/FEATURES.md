@@ -323,6 +323,7 @@ Android's settings. The floating button is drawn by the service and keeps it on.
 - From the page, a floating bubble, a Quick Settings tile, the assistant button, the app shortcut
   or a widget.
 - "Hey Flora", off by default: a small model on the phone listens for these two words while the phone is unlocked.
+  Say the request in the same breath: "Hey Flora, open YouTube". Android shows the microphone sign all the while.
 
 **Routines.** A request with a name runs by itself at a time on chosen weekdays, or when charging begins or ends, the battery is low,
 headphones connect, Wi-Fi connects or disconnects, or you arrive at or leave a place. When the phone is locked, a notification appears and it

@@ -58,6 +58,13 @@ class PilotWatch : Service() {
             begin(c)
         }
 
+        /** "Hey Flora" was turned off on the notification; the app takes it into its settings when it asks. */
+        fun deafen(c: Context) {
+            Pilot.prefs().edit().putBoolean("deaf", true).commit()
+            prefs(c).edit().putBoolean("wake", false).commit()
+            begin(c)
+        }
+
         /** Starts or ends the watching, by what is wanted now. */
         fun begin(c: Context) {
             val all = cues(c)
@@ -263,7 +270,7 @@ class PilotWatch : Service() {
         val open = packageManager.getLaunchIntentForPackage(packageName)?.putExtra("go", "pilot")
         val n = PilotNotice.builder(this, CHANNEL, "Routines and Hey Flora", NotificationManager.IMPORTANCE_MIN)
             .setSmallIcon(com.aureo.ai.R.drawable.ic_stat_pilot).setContentTitle("Flora").setContentText(text).setOngoing(true)
-            .setContentIntent(PendingIntent.getActivity(this, NUMBER, open, PendingIntent.FLAG_IMMUTABLE)).build()
+            .setContentIntent(PendingIntent.getActivity(this, NUMBER, open, PendingIntent.FLAG_IMMUTABLE)).apply { if (hears) addAction(PilotNotice.deaf(this@PilotWatch)) }.build()
         if (Build.VERSION.SDK_INT >= 34) {
             var kind = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             if (hears) kind = kind or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
