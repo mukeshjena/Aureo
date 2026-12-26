@@ -1,5 +1,6 @@
 //! The Code section: projects, and the agent working inside the open one.
 
+mod access;
 pub mod compose;
 pub mod desk;
 pub mod explorer;
@@ -26,11 +27,15 @@ pub fn CodePage(ctx: Ctx, view: Signal<PhoneView>, page: Nav) -> Element {
         Some(p) => {
             // A key only makes a component anew when it is one of a list.
             rsx! {
+                for id in [p.id.clone()] { access::AskFiles { key: "{id}", root: p.root.clone() } }
                 for talk in [p.session] {
                     session::Session { key: "{p.id}-{talk}", ctx: ctx.clone(), view, page, id: p.id.clone(), talk }
                 }
             }
         }
-        None => rsx! { projects::Projects { ctx: ctx.clone(), view, page } },
+        None => rsx! {
+            access::AskFiles {}
+            projects::Projects { ctx: ctx.clone(), view, page }
+        },
     }
 }

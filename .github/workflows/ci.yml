@@ -122,4 +122,5 @@ jobs:
             ~/.gradle/caches
             target
           key: app-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: app-${{ env.RUST_VERSION }}-
       - run: bash scripts/build_android.sh

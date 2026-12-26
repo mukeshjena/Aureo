@@ -5,6 +5,21 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-26
+
+### Fixed
+
+- "Hey Flora" lost what was said right after it, so "Hey Flora, open YouTube" did nothing. The words are now held until Flora
+  listens, and after the name alone she goes on listening.
+- Swift asks for access to your files when it is opened. It believed to have it already, so Android refused each file it wrote.
+- A project whose name holds a character such as "?" gets a folder that Android accepts.
+- When Android refuses a file, Swift says what to allow instead of trying other ways.
+- When Flora is called but her accessibility service is off, a notification says so.
+
+### Added
+
+- "Turn off" on the notification that shows while the phone listens for "Hey Flora".
+
 ## [1.2.1] - 2026-12-26
 
 ### Fixed
@@ -91,7 +106,8 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/mukeshjena/Aureo/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mukeshjena/Aureo/compare/v1.0.0...v1.1.0
