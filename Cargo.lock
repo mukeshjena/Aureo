@@ -143,6 +143,7 @@ dependencies = [
  "pulldown-cmark",
  "pulldown-latex",
  "reqwest",
+ "ring",
  "rusqlite",
  "serde",
  "serde_json",

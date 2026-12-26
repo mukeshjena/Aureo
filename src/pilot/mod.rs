@@ -17,6 +17,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
+use crate::state::session::taps;
 use crate::state::Ctx;
 use crate::storage::repos::code::Place;
 use crate::storage::repos::routines;
@@ -64,18 +65,30 @@ pub fn start(ctx: &Ctx) {
     }
     // Again at each start, so a restored backup gets its reminders.
     schedule(ctx);
-    let pilot = of(ctx);
+    fetch_replies(ctx);
+    let (pilot, own) = (of(ctx), ctx.clone());
     let spawned = std::thread::Builder::new()
         .name("pilot-voice".into())
         .spawn(move || loop {
             match Phone.call("next", json!({ "ms": WAIT_MS })) {
-                Ok(event) => pilot.on_event(Event::read(&event)),
+                Ok(event) => match Event::read(&event) {
+                    Event::Halt(go) => taps::halt(&own, &go),
+                    Event::Reply => fetch_replies(&own),
+                    event => pilot.on_event(event),
+                },
                 Err(_) => std::thread::sleep(Duration::from_secs(1)),
             }
             pilot.tick();
         });
     if spawned.is_err() {
         PUMPING.store(false, Ordering::SeqCst);
+    }
+}
+
+/// What was answered on notifications, also while the app was not there.
+fn fetch_replies(ctx: &Ctx) {
+    if let Ok(kept) = Phone.call("replies", json!({})) {
+        taps::replies(ctx, &kept);
     }
 }
 

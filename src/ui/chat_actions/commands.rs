@@ -25,7 +25,7 @@ pub const ROUNDS: usize = 80;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Leave {
     Off,
-    /// Only when the person chose to be asked.
+    /// The usual way: what changes something waits for a yes, looking does not.
     Ask,
     Free,
 }
@@ -35,15 +35,19 @@ impl Leave {
         let kept = settings::get(&ctx.db, &ctx.owner_id, KEY_COMMANDS);
         match kept.ok().flatten().as_deref() {
             Some("off") => Self::Off,
-            Some("ask") => Self::Ask,
-            _ => Self::Free,
+            Some("free") => Self::Free,
+            _ => Self::Ask,
         }
     }
 
     /// Whether a command has to wait for a yes. `known`: the person allowed exactly this one for
     /// good. What installs something is no exception.
     pub fn asks(self, line: &str, root: &str, known: bool) -> bool {
-        let free = self == Self::Free && !allowed::grave(line, root);
+        let free = match self {
+            Self::Off => false,
+            Self::Ask => allowed::only_looks(line) && !allowed::grave(line, root),
+            Self::Free => !allowed::grave(line, root),
+        };
         !free && !known
     }
 

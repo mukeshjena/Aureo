@@ -131,7 +131,9 @@ pub const PLACE: &str = if cfg!(target_os = "android") {
 `aureo add NAME`, which knows {tools}. Anything else comes with apt-get install -y, pip install or npm \
 install. Only curl is there at first: add git, python, node and everything else when the work needs it. \
 There is no systemd, no Docker and no desktop, so start servers directly. Each command starts in the project folder; cd does not carry over. Several lines and \
-here-documents work, and the lines stop at the first that fails. The phone's storage is /sdcard."
+here-documents work, and the lines stop at the first that fails. The phone's own files are in /sdcard, but a command \
+sees only the project unless it names a path there itself, and the person is asked about those: name /sdcard/... in the command, \
+not inside of a script, and only when the work needs it."
 } else if cfg!(windows) {
     "It is the Windows command line (cmd), not a Linux shell: use its commands and quoting. Lines are \
 joined with &&. Each command starts in the project folder; cd does not carry over."

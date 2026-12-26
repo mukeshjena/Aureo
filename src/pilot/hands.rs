@@ -99,6 +99,10 @@ pub enum Event {
     Spoke,
     Denied(String),
     Service(bool),
+    /// Stop was pressed on the notice about this page.
+    Halt(String),
+    /// Something was typed into a notice; the phone keeps it until it is fetched.
+    Reply,
     /// A saved request is to be run.
     Routine(String),
     None,
@@ -119,6 +123,8 @@ impl Event {
             "spoke" => Self::Spoke,
             "denied" => Self::Denied(text("what")),
             "routine" => Self::Routine(text("id")),
+            "halt" => Self::Halt(text("go")),
+            "reply" => Self::Reply,
             "service" => Self::Service(v["on"].as_bool().unwrap_or(false)),
             _ => Self::None,
         }

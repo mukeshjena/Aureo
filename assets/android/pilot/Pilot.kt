@@ -118,6 +118,7 @@ object Pilot {
             "listen" -> { PilotSwitch.working(); PilotEars.listen(d.optBoolean("soft"), d.optBoolean("beside")); none }
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
+            "replies" -> PilotNotice.replies()
             "hush" -> {
                 // Without `only` both fall silent.
                 val only = d.optString("only")
@@ -249,6 +250,8 @@ object Pilot {
 
     private fun brainAlive() =
         listening.get() > 0 || (lastNext != 0L && SystemClock.elapsedRealtime() - lastNext < BRAIN_MS)
+
+    fun hears() = brainAlive()
 
     /** The bubble, the tile and the assistant button all end here. */
     fun wake(c: Context) {

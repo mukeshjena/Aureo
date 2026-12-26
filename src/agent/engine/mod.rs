@@ -7,6 +7,7 @@ mod condense;
 mod part;
 mod report;
 mod whole;
+pub mod wipe;
 
 use std::path::PathBuf;
 use std::time::Instant;

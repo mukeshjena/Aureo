@@ -30,6 +30,8 @@ pub fn DataControlsPage(
             div { class: "page", div { class: "column",
                 div { class: "card-list",
                     BackupRows { ctx: ctx.clone(), reload }
+                    super::backup_care::BackupCare { ctx: ctx.clone() }
+                    super::space::SpaceRow {}
                     button { class: "item data-row link",
                         onclick: { let ctx = ctx.clone(); move |_| { if let Ok(md) = export::markdown(&ctx.db, &ctx.owner_id) { copy_to_clipboard(&md); copied.set(true); } } },
                         span { class: "grow",

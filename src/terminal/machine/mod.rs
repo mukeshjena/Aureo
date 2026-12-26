@@ -312,7 +312,13 @@ pub mod phone {
             two("-b", place.shared.clone().into());
             two("-b", bind(&place.shared, "/sdcard"));
         }
-        if !cwd.starts_with(&place.shared) && cwd == dir {
+        if !shared && cwd.starts_with(&place.shared) {
+            // Only the project itself, by both of its names.
+            two("-b", dir.into());
+            if let Ok(rest) = dir.strip_prefix(&place.shared) {
+                two("-b", bind(dir, &format!("/sdcard/{}", rest.display())));
+            }
+        } else if !cwd.starts_with(&place.shared) && cwd == dir {
             // A folder outside of Linux and of shared storage keeps its own path.
             two("-b", dir.into());
         }
@@ -418,7 +424,16 @@ pub mod phone {
         if place.root.join("usr/bin/python3").exists() && python.symlink_metadata().is_err() {
             let _ = std::os::unix::fs::symlink("/usr/bin/python3", python);
         }
-        Ok(plan(place, dir, what, &hidden, sees_files()))
+        // A command of a model sees the files of the phone only when it names them, and those are
+        // asked about. The person's own terminal sees them always.
+        let named = match what {
+            What::Quiet(line) => {
+                crate::agent::engine::wipe::leaves(line, &dir.to_string_lossy())
+                    || !dir.starts_with(&place.shared) && !dir.starts_with(&place.root)
+            }
+            _ => true,
+        };
+        Ok(plan(place, dir, what, &hidden, sees_files() && named))
     }
 
     #[cfg(test)]
@@ -461,6 +476,16 @@ pub mod phone {
             );
             assert!(w.iter().any(|a| a.ends_with("stat:/proc/stat")));
             assert!(!w.iter().any(|a| a.contains("/sdcard")));
+        }
+
+        #[test]
+        fn a_command_sees_only_its_project() {
+            let p = place();
+            let dir = Path::new("/storage/emulated/0/Code/app");
+            let w = words(&plan(&p, dir, What::Quiet("ls"), &[], false));
+            assert!(w.contains(&"/storage/emulated/0/Code/app".to_string()));
+            assert!(w.contains(&"/storage/emulated/0/Code/app:/sdcard/Code/app".to_string()));
+            assert!(!w.contains(&"/storage/emulated/0".to_string()));
         }
 
         #[test]

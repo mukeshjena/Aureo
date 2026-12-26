@@ -5,6 +5,7 @@ pub mod errand;
 pub mod nav;
 pub mod outside;
 pub mod profile;
+pub mod taps;
 pub mod target;
 
 pub use nav::{Cover, Nav, Page, Sheet, Tool};

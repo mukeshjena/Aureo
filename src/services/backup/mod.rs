@@ -1,7 +1,9 @@
 //! Export of a chat, full backup and restore.
 
+pub mod auto;
 pub mod chat_export;
 pub mod format;
+pub mod sealed;
 
 pub use chat_export::ChatFormat;
 pub use format::BackupError;

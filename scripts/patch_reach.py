@@ -79,7 +79,7 @@ body = """
                 it.putExtra("go", go)
                 android.app.PendingIntent.getActivity(this, 2, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
             }
-            val n = android.app.Notification.Builder(this, "running").setSmallIcon(applicationContext.resources.getIdentifier("ic_stat_aureo", "drawable", packageName))
+            val n = PilotNotice.builder(this, "running", "Running", 2).addAction(PilotNotice.stop(this, go)).setSmallIcon(applicationContext.resources.getIdentifier("ic_stat_aureo", "drawable", packageName))
                 .setContentTitle(title).setContentText(text).setProgress(all, done, all == 0).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).build()
             getSystemService(android.app.NotificationManager::class.java).notify(2, n)
         } catch (e: Exception) { }

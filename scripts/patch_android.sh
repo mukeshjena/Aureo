@@ -42,7 +42,7 @@ WA=$(find "$1/app/src/main/kotlin" -name WryActivity.kt)
 grep -q aureoDrawn "$WA" || python - "$WA" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p,encoding='utf-8').read()
-for old,new in [("        create(this)\n","        if (aureoDrawn) { AureoEnd.again(this); return }\n        aureoDrawn = true\n        create(this)\n"),
+for old,new in [("        create(this)\n","        PilotCrash.watch(this)\n        if (aureoDrawn) { AureoEnd.again(this); return }\n        aureoDrawn = true\n        create(this)\n"),
                 ("    companion object {\n","    companion object {\n        private var aureoDrawn = false\n\n")]:
     assert s.count(old)==1, old
     s=s.replace(old,new)
@@ -114,10 +114,9 @@ add = """
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val nm = getSystemService(android.app.NotificationManager::class.java)
-        nm.createNotificationChannel(android.app.NotificationChannel("replies", "Replies", android.app.NotificationManager.IMPORTANCE_DEFAULT))
         val open = android.content.Intent(this, javaClass).putExtra("go", go).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
         val pi = android.app.PendingIntent.getActivity(this, 100 + (go.hashCode() and 0xffffff), open, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = android.app.Notification.Builder(this, "replies").setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).build()
+        val n = PilotNotice.builder(this, "replies", "Replies", 3).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).apply { PilotNotice.reply(this@WryActivity, go)?.let { addAction(it) } }.build()
         // One notice for each page: a second finished chat does not replace the first.
         nm.notify(go, 1, n)
     }
@@ -319,9 +318,7 @@ class ReplyService : android.app.Service() {
             it.putExtra("go", intent?.getStringExtra("go") ?: "")
             android.app.PendingIntent.getActivity(this, 2, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val nm = getSystemService(android.app.NotificationManager::class.java)
-        nm.createNotificationChannel(android.app.NotificationChannel("running", "Running", android.app.NotificationManager.IMPORTANCE_LOW))
-        val n = android.app.Notification.Builder(this, "running").setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).build()
+        val n = PilotNotice.builder(this, "running", "Running", 2).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).addAction(PilotNotice.stop(this, intent?.getStringExtra("go") ?: "")).build()
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             startForeground(2, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -833,6 +830,17 @@ s=s.replace("""    fun loadUrlMainThread(url: String) {""","""    override fun o
 open(p,'w',encoding='utf-8').write(s)
 PY
 MF="$1/app/src/main/AndroidManifest.xml"
+# Chats and settings stay on the phone: neither Google's backup nor a move to a new phone takes them along.
+# Keys could not be opened there anyway. Aureo's own backup is for that.
+cat > "$RES/xml/aureo_no_backup.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /><exclude domain="external" /></cloud-backup>
+    <device-transfer><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /><exclude domain="external" /></device-transfer>
+</data-extraction-rules>
+XML
+grep -q allowBackup "$MF" || sed -i 's#<application #<application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/aureo_no_backup" #' "$MF"
+grep -q 'allowBackup="false"' "$MF" || { echo "error: the manifest still allows a backup" >&2; exit 1; }
 grep -q WAKE_LOCK "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.WAKE_LOCK" />#' "$MF"
 grep -q MANAGE_EXTERNAL_STORAGE "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />#' "$MF"
 grep -q RECORD_AUDIO "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />#' "$MF"
@@ -1010,6 +1018,7 @@ parts = """
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <receiver android:name="PKG.PilotNoticeTap" android:exported="false" />
         <receiver android:name="PKG.PilotRoutine" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -1022,7 +1031,7 @@ m = block(m, '<!-- pilot -->', '<!-- /pilot -->', parts, before='</application>'
 write(manifest, m)
 
 keep = '\n# pilot\n-keep class %s.WryActivity { public java.lang.String pilot(java.lang.String, java.lang.String); }\n' % pkg + \
-    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine'))
+    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap'))
 r = read(rules)
 if '# pilot\n' not in r:
     write(rules, r + keep)

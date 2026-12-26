@@ -2,9 +2,10 @@
 
 use dioxus::prelude::*;
 
+use super::backup_care::Unlock;
 use crate::config::strings;
 use crate::platform::{self, OpenOutcome, SaveOutcome};
-use crate::services::backup::{self, ChatFormat};
+use crate::services::backup::{self, auto, sealed, ChatFormat};
 use crate::state::{now_secs, Ctx};
 use crate::storage::repos::chats;
 use crate::ui::components::icon::{Glyph, Icon};
@@ -56,6 +57,8 @@ fn restore(ctx: &Ctx, text: &str) -> String {
 pub fn BackupRows(ctx: Ctx, mut reload: Signal<u32>) -> Element {
     let mut status = use_signal(|| None::<String>);
     let mut picking = use_signal(|| false);
+    // A locked file that waits for its password.
+    let mut closed = use_signal(|| None::<String>);
     use_hook({
         let ctx = ctx.clone();
         move || {
@@ -75,6 +78,10 @@ pub fn BackupRows(ctx: Ctx, mut reload: Signal<u32>) -> Element {
                             status.set(Some(strings::BACKUP_SAVE_FAILED.to_string()))
                         }
                         (Some("restore"), Some(t)) => {
+                            if sealed::is_sealed(t) {
+                                closed.set(Some(t.to_string()));
+                                continue;
+                            }
                             status.set(Some(restore(&ctx, t)));
                             reload += 1;
                         }
@@ -124,9 +131,9 @@ pub fn BackupRows(ctx: Ctx, mut reload: Signal<u32>) -> Element {
         }
         button { class: "item data-row link",
             onclick: { let ctx = ctx.clone(); move |_| {
-                status.set(match backup::create(&ctx.db, &ctx.owner_id, now_secs()) {
-                    Ok(text) => save(backup::BACKUP_FILE_NAME, &text),
-                    Err(_) => Some(strings::BACKUP_SAVE_FAILED.to_string()),
+                status.set(match auto::text(&ctx) {
+                    Some(text) => save(backup::BACKUP_FILE_NAME, &text),
+                    None => Some(strings::BACKUP_SAVE_FAILED.to_string()),
                 });
             } },
             span { class: "grow",
@@ -139,6 +146,7 @@ pub fn BackupRows(ctx: Ctx, mut reload: Signal<u32>) -> Element {
             onclick: { let ctx = ctx.clone(); move |_| {
                 match platform::open_document(backup::BACKUP_FILE_NAME) {
                     OpenOutcome::Started => status.set(None),
+                    OpenOutcome::Loaded(text) if sealed::is_sealed(&text) => closed.set(Some(text)),
                     OpenOutcome::Loaded(text) => { status.set(Some(restore(&ctx, &text))); reload += 1; }
                     OpenOutcome::Failed => status.set(Some(strings::RESTORE_FAILED.to_string())),
                 }
@@ -148,6 +156,12 @@ pub fn BackupRows(ctx: Ctx, mut reload: Signal<u32>) -> Element {
                 span { class: "muted", "{strings::RESTORE_HINT}" }
             }
             Icon { glyph: Glyph::ArrowUp }
+        }
+        if let Some(file) = closed() {
+            Unlock { sealed: file, on_close: move |()| closed.set(None), on_open: {
+                let ctx = ctx.clone();
+                move |text: String| { closed.set(None); status.set(Some(restore(&ctx, &text))); reload += 1; }
+            } }
         }
         if let Some(msg) = status() { p { class: "muted small pad", "{msg}" } }
     }

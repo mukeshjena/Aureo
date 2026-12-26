@@ -17,6 +17,8 @@ sha2 = "0.10"
 rusqlite = { version = "0.32", features = ["bundled"] }
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "process", "io-util", "net"] }
 futures-util = "0.3"
+# Locks backups; comes with rustls already.
+ring = "0.17"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
 pulldown-cmark = { version = "0.12", default-features = false }
 base64 = "0.22"

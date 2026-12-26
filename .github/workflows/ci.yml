@@ -82,3 +82,44 @@ jobs:
             target
           key: android-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo clippy --locked --target aarch64-linux-android --no-default-features --features mobile -- -D warnings
+
+  app:
+    name: Build the Android app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # A release builds and signs it anyway.
+    if: github.workflow != 'Release'
+    env:
+      DX_VERSION: "0.7.12"
+      DX_SHA256: 3b69ca89fee16282f3486a87e5f0fa6e2eb3e44f4fc72f0ac38dae5b86a20dcb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Rust, the NDK and dx
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-linux-android
+          rustup default "$RUST_VERSION"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" "platforms;android-34" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          curl -fsSL -o "$RUNNER_TEMP/dx.tar.gz" \
+            "https://github.com/DioxusLabs/dioxus/releases/download/v$DX_VERSION/dx-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$DX_SHA256  $RUNNER_TEMP/dx.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/dx" && tar -xzf "$RUNNER_TEMP/dx.tar.gz" -C "$RUNNER_TEMP/dx"
+          echo "$RUNNER_TEMP/dx" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install -q -r scripts/requirements.txt
+          echo "$RUNNER_TEMP/python/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.gradle/caches
+            target
+          key: app-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+      - run: bash scripts/build_android.sh
