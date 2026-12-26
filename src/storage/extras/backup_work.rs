@@ -16,7 +16,7 @@ const MOST_ROWS: usize = 500_000;
 
 /// Projects come before what belongs to them. Whether a project may change files without
 /// asking is left out on purpose: a file must not grant that.
-pub const TABLES: [(&str, &[&str]); 7] = [
+pub const TABLES: [(&str, &[&str]); 8] = [
     (
         "code_projects",
         &[
@@ -61,6 +61,7 @@ pub const TABLES: [(&str, &[&str]); 7] = [
     ),
     ("archived_chats", &["chat_id"]),
     ("message_marks", &["message_id", "chat_id", "slot", "value"]),
+    ("chat_folders", &["chat_id", "folder"]),
 ];
 
 /// What the rest of a restore added.
@@ -171,7 +172,7 @@ pub fn import(
             let text = |key: &str| row.get(key).and_then(Value::as_str).unwrap_or_default();
             let wanted = match table {
                 "code_entries" | "code_titles" => fresh.contains(text("project_id")),
-                "archived_chats" => fresh_chats.contains(text("chat_id")),
+                "archived_chats" | "chat_folders" => fresh_chats.contains(text("chat_id")),
                 // A message that did not fit is not there to be ticked.
                 "message_marks" => {
                     fresh_chats.contains(text("chat_id"))

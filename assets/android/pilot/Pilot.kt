@@ -56,7 +56,12 @@ object Pilot {
     /** The app itself is on the screen, on whatever page. */
     fun atHome() = inFront
 
+    /** The app's own screen, as long as it is there. */
+    private var screen = java.lang.ref.WeakReference<Activity>(null)
+    fun front(): Activity = screen.get() ?: throw PilotFail("Aureo is not on the screen")
+
     fun init(c: Context) {
+        if (c is WryActivity) screen = java.lang.ref.WeakReference(c)
         if (context != null) return
         context = c.applicationContext
         (c.applicationContext as? Application)?.registerActivityLifecycleCallbacks(FrontWatch)
@@ -66,6 +71,7 @@ object Pilot {
         private fun turn(a: Activity, front: Boolean) {
             if (a !is WryActivity) return
             inFront = front
+            if (front) screen = java.lang.ref.WeakReference(a)
             PilotPill.veil()
         }
 
@@ -119,6 +125,8 @@ object Pilot {
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
             "replies" -> PilotNotice.replies()
+            "pdf_words" -> PilotPaper.words(d.getString("path"))
+            "print" -> { PilotPaper.print(front(), d.getString("name"), d.getString("html")); none }
             "hush" -> {
                 // Without `only` both fall silent.
                 val only = d.optString("only")

@@ -5,6 +5,7 @@ mod kinds;
 pub mod peek;
 mod place;
 mod tag;
+pub mod words;
 
 use std::path::{Path, PathBuf};
 

@@ -2,6 +2,7 @@
 //! how messages carry it.
 
 pub mod content;
+pub mod draw;
 pub mod photos;
 pub mod ran;
 pub mod tools;

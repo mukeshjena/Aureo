@@ -3,6 +3,7 @@
 pub mod auto;
 pub mod chat_export;
 pub mod format;
+pub mod paper;
 pub mod sealed;
 
 pub use chat_export::ChatFormat;

@@ -55,6 +55,10 @@ pub enum Sheet {
     Prompts,
     /// Actions for one message.
     Message(String),
+    /// The folder a chat lies in.
+    Folder(String),
+    /// One reply beside others of the same question, by its id.
+    Compare(String),
     /// Actions for one chat in the sidebar.
     Chat(String),
     /// The web pages behind a reply, as (title, address).
@@ -120,6 +124,8 @@ pub enum Tool {
     #[default]
     None,
     Search,
+    /// Makes a new picture.
+    Draw,
 }
 
 /// Current page plus the pages beneath it.

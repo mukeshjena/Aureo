@@ -7,13 +7,15 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use super::nav::Tool;
 
 /// The most photos one message carries.
-pub const MAX_PHOTOS: usize = 4;
+pub const MAX_PHOTOS: usize = 10;
+/// The most files.
+pub const MAX_FILES: usize = 10;
 
 /// What waits next to the words.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Things {
-    /// A text file as (name, content).
-    pub file: Option<(String, String)>,
+    /// Files as (name, their words).
+    pub files: Vec<(String, String)>,
     /// Photos as `data:` addresses.
     pub photos: Vec<String>,
     pub tool: Tool,
@@ -22,7 +24,7 @@ pub struct Things {
 impl Things {
     /// Nothing is attached; a picked tool alone is not worth keeping a message box for.
     pub fn is_empty(&self) -> bool {
-        self.file.is_none() && self.photos.is_empty()
+        self.files.is_empty() && self.photos.is_empty()
     }
 }
 
@@ -95,7 +97,7 @@ pub fn bring(last: u32, words: &str, mut things_now: Things) -> u32 {
     if !written.trim().is_empty() && written != get(&as_given(last)) {
         words = format!("{}\n\n{words}", written.trim_end());
         let before = things(&old);
-        things_now.file = things_now.file.or(before.file);
+        things_now.files.splice(0..0, before.files);
         let new = std::mem::replace(&mut things_now.photos, before.photos);
         things_now.photos.extend(new);
         things_now.photos.truncate(MAX_PHOTOS);

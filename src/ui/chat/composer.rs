@@ -1,8 +1,9 @@
 //! Composer: rounded card with a growing text area, a token/time estimate and a round Send / Stop button.
 
 use dioxus::prelude::*;
+use serde::Deserialize;
 
-use crate::config::strings;
+use crate::config::{care_strings as text, strings};
 use crate::services::metrics::{estimate_tokens, estimate_wait_secs};
 use crate::state::session::{drafts, Nav, Target, Tool};
 use crate::ui::chat::dictation::Dictation;
@@ -43,6 +44,35 @@ impl Prefill {
     }
 }
 
+/// A file that was picked and copied into the app.
+#[derive(Deserialize)]
+struct Picked {
+    name: String,
+    #[serde(default)]
+    path: Option<String>,
+    #[serde(default)]
+    error: Option<String>,
+}
+
+impl Picked {
+    /// Its words; reading a large one takes a moment.
+    async fn read(&self) -> Result<crate::made::words::Read, String> {
+        let Some(path) = self.path.clone() else {
+            return Err(self.error.clone().unwrap_or_default());
+        };
+        let read = move || {
+            let file = std::path::PathBuf::from(path);
+            let out = crate::made::words::read(&file);
+            if let Some(dir) = file.parent() {
+                let _ = std::fs::remove_dir_all(dir);
+            }
+            out
+        };
+        let done = tokio::task::spawn_blocking(read).await;
+        done.map_err(|e| e.to_string())?.map_err(str::to_string)
+    }
+}
+
 #[component]
 pub fn Composer(
     /// The open chat, for keeping what is typed with it.
@@ -59,15 +89,34 @@ pub fn Composer(
     let mut text = use_signal(String::new);
     // The conversation the words belong to.
     let mut place = use_signal(String::new);
-    let mut attachment = use_signal(|| None::<(String, String)>);
+    let mut files = use_signal(Vec::<(String, String)>::new);
+    // Files that are being read.
+    let mut reading = use_signal(|| 0usize);
     let mut recording = use_signal(|| false);
     use_hook(|| {
         spawn(async move {
             let mut ev = document::eval(
-                "window.aureoFile = (n, t) => dioxus.send([n, t]); await new Promise(() => {});",
+                "window.aureoFiles = l => dioxus.send(l); await new Promise(() => {});",
             );
-            while let Ok(a) = ev.recv::<(String, String)>().await {
-                attachment.set(Some(a));
+            while let Ok(list) = ev.recv::<Vec<Picked>>().await {
+                for one in list {
+                    if files.peek().len() >= drafts::MAX_FILES {
+                        crate::ui::toast(text::TOO_MANY);
+                        break;
+                    }
+                    reading += 1;
+                    let got = one.read().await;
+                    reading -= 1;
+                    match got {
+                        Ok(read) => {
+                            let room = drafts::MAX_PHOTOS.saturating_sub(page.photos.peek().len());
+                            let pages = read.pictures.into_iter().take(room);
+                            page.photos.write().extend(pages);
+                            files.write().push((one.name, read.words));
+                        }
+                        Err(why) => crate::ui::toast(&format!("{}: {why}", one.name)),
+                    }
+                }
             }
         });
     });
@@ -88,7 +137,7 @@ pub fn Composer(
         if *place.peek() != now {
             text.set(drafts::get(&now));
             let kept = drafts::things(&now);
-            attachment.set(kept.file);
+            files.set(kept.files);
             page.photos.set(kept.photos);
             page.tool.set(kept.tool);
             page.place.set(now.clone());
@@ -107,7 +156,7 @@ pub fn Composer(
     use_effect(move || drafts::set(&place.peek(), &text.read()));
     use_effect(move || {
         let things = drafts::Things {
-            file: attachment(),
+            files: files(),
             photos: (page.photos)(),
             tool: (page.tool)(),
         };
@@ -129,13 +178,15 @@ pub fn Composer(
         if let Some(lead) = lead {
             t = format!("{lead}\n\n{t}").trim_end().to_string();
         }
-        if !t.is_empty() || !page.photos.peek().is_empty() {
-            if let Some((name, body)) = attachment.take() {
+        let given = !files.peek().is_empty();
+        if reading() == 0 && (!t.is_empty() || given || !page.photos.peek().is_empty()) {
+            for (name, body) in files.take() {
                 t = format!(
                     "{t}\n\n[{}: {name}]\n```\n{body}\n```",
                     strings::ATTACHED_FILE
                 );
             }
+            let t = t.trim_start().to_string();
             sent.now();
             // Sending may turn "new chat" into a stored one, so this place is cleared by name.
             drafts::set(&place.peek(), "");
@@ -144,11 +195,13 @@ pub fn Composer(
             text.set(String::new());
         }
     };
-    let typed = !text.read().trim().is_empty() || !page.photos.read().is_empty();
+    let typed = !text.read().trim().is_empty()
+        || !page.photos.read().is_empty()
+        || !files.read().is_empty();
     // There are words from another app to do something with.
     let quick = !busy
         && drafts::is_brought(&place.read())
-        && (attachment.read().is_some() || !text.read().trim().is_empty());
+        && (!files.read().is_empty() || !text.read().trim().is_empty());
     let prompt_tokens =
         estimate.history_tokens + estimate_tokens(&text.read(), estimate.chars_per_token);
     let wait = match estimate_wait_secs(
@@ -163,6 +216,7 @@ pub fn Composer(
     let tool = (page.tool)();
     let placeholder = match tool {
         Tool::Search => strings::TOOL_SEARCH_PLACEHOLDER,
+        Tool::Draw => text::DRAW_PLACEHOLDER,
         Tool::None => strings::COMPOSER_PLACEHOLDER,
     };
     rsx! {
@@ -179,7 +233,7 @@ pub fn Composer(
             }
             div { class: "bar",
                 div { class: "pill",
-                    if !page.photos.read().is_empty() || attachment().is_some() || tool != Tool::None {
+                    if !page.photos.read().is_empty() || !files.read().is_empty() || reading() > 0 || tool != Tool::None {
                         div { class: "tray",
                             for (i, photo) in (page.photos)().into_iter().enumerate() {
                                 div { class: "thumb", key: "{i}",
@@ -187,14 +241,15 @@ pub fn Composer(
                                     button { "aria-label": strings::REMOVE_ATTACHMENT, onclick: move |_| page.photos.write().retain({ let mut at = 0; move |_| { at += 1; at != i + 1 } }), Icon { glyph: Glyph::Close } }
                                 }
                             }
-                            if let Some((name, _)) = attachment() {
-                                button { class: "tag", "aria-label": strings::REMOVE_ATTACHMENT, onclick: move |_| attachment.set(None),
+                            for (i, (name, _)) in files().into_iter().enumerate() {
+                                button { key: "{name}{i}", class: "tag", "aria-label": "{strings::REMOVE_ATTACHMENT} {name}", onclick: move |_| { files.write().remove(i); },
                                     Icon { glyph: Glyph::Paperclip } span { "{name}" } Icon { glyph: Glyph::Close } }
                             }
+                            if reading() > 0 { span { class: "tag", role: "status", span { "{text::READING}" } } }
                             if tool != Tool::None {
                                 button { class: "tag tool", "aria-label": strings::REMOVE_ATTACHMENT, onclick: move |_| page.tool.set(Tool::None),
-                                    Icon { glyph: Glyph::Globe }
-                                    span { "{strings::SEARCH_CHIP}" }
+                                    if tool == Tool::Draw { Icon { glyph: Glyph::Sparkle } span { "{text::DRAW_CHIP}" } }
+                                    else { Icon { glyph: Glyph::Globe } span { "{strings::SEARCH_CHIP}" } }
                                     Icon { glyph: Glyph::Close } }
                             }
                         }

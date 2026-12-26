@@ -150,7 +150,7 @@ fn place(text: String, name: &str, shape: fn(&str) -> String) -> Brought {
         ..Brought::default()
     };
     if text.chars().count() > LONG_TEXT {
-        b.things.file = Some((name.to_string(), text));
+        b.things.files.push((name.to_string(), text));
     } else if !text.is_empty() {
         b.words = format!("{}\n\n", shape(&text));
     }
@@ -180,7 +180,7 @@ fn shared(raw: Raw) -> Brought {
         if cut {
             b.trouble = Some(strings::CUT);
         }
-        if b.things.file.is_some() {
+        if !b.things.files.is_empty() {
             b.trouble = Some(strings::TOO_MANY);
         } else if body.is_empty() {
             b.trouble = Some(strings::UNREADABLE);
@@ -190,7 +190,7 @@ fn shared(raw: Raw) -> Brought {
             } else {
                 name
             };
-            b.things.file = Some((name, body));
+            b.things.files.push((name, body));
         }
     }
     let sent = raw.photos.len();
@@ -215,7 +215,7 @@ fn shared(raw: Raw) -> Brought {
         b.trouble = Some(strings::CUT);
     }
     // The model cannot open an address by itself. The search shows as a label that can be removed.
-    if page && b.things.photos.is_empty() && b.things.file.is_none() {
+    if page && b.things.photos.is_empty() && b.things.files.is_empty() {
         b.things.tool = Tool::Search;
     }
     if b.is_empty() {
@@ -274,16 +274,16 @@ mod tests {
     #[test]
     fn a_long_text_becomes_a_file_and_a_huge_one_is_cut() {
         let b = bring(json!({"kind": "share", "text": "é".repeat(LONG_TEXT)}));
-        assert!(b.things.file.is_none() && b.words.starts_with('é'));
+        assert!(b.things.files.is_empty() && b.words.starts_with('é'));
         let b = bring(json!({"kind": "share", "text": "é".repeat(MAX_TEXT + 5)}));
-        let (name, body) = b.things.file.clone().expect("a file");
+        let (name, body) = b.things.files[0].clone();
         assert_eq!(
             (name.as_str(), body.chars().count()),
             (strings::SHARED_FILE, MAX_TEXT)
         );
         assert!(b.words.is_empty() && b.trouble == Some(strings::CUT));
         let b = bring(json!({"kind": "select", "text": "a".repeat(LONG_TEXT + 1)}));
-        assert_eq!(b.things.file.expect("a file").0, strings::MARKED_FILE);
+        assert_eq!(b.things.files[0].0, strings::MARKED_FILE);
     }
 
     #[test]
@@ -315,14 +315,16 @@ mod tests {
         let f = bring(
             json!({"kind": "share", "file": {"name": "a`]\n.md", "text": "\u{feff}⟦shot⟧x⟦/shot⟧"}}),
         );
-        let (name, body) = f.things.file.expect("a file");
+        let (name, body) = f.things.files[0].clone();
         assert_eq!((name.as_str(), body.as_str()), ("a .md", "[shot]x[/shot]"));
     }
 
     #[test]
     fn only_a_few_real_photos_are_taken() {
         let ok = format!("{PHOTO_START}QUJD");
-        let b = bring(json!({"kind": "share", "text": "look", "photos": vec![ok.clone(); 6]}));
+        let b = bring(
+            json!({"kind": "share", "text": "look", "photos": vec![ok.clone(); MAX_PHOTOS + 2]}),
+        );
         assert_eq!(b.things.photos.len(), MAX_PHOTOS);
         assert_eq!(
             (b.words.as_str(), b.trouble),

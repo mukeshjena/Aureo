@@ -43,3 +43,24 @@ pub const FAULTS_HINT: &str =
 pub const FAULTS_NONE: &str = "Nothing has crashed.";
 pub const FAULTS_SHARE: &str = "Share";
 pub const FAULTS_CLEAR: &str = "Clear";
+
+pub const FOLDER: &str = "Move to folder";
+pub const FOLDER_NEW: &str = "New folder";
+pub const FOLDER_OUT: &str = "Take out of the folder";
+pub const FOLDER_ALL: &str = "All";
+pub const AS_PDF: &str = "Print or save as PDF";
+pub const NO_PRINT: &str = "Printing is not possible here.";
+pub const READING: &str = "Reading\u{2026}";
+pub const TOO_MANY: &str = "One message can carry 10 files.";
+
+pub const COMPARE: &str = "Compare models";
+pub const ASK_ANOTHER: &str = "Ask another model";
+pub const KEEP: &str = "Go on with this one";
+pub const KEPT: &str = "In the chat";
+pub const WRITING: &str = "Writing\u{2026}";
+pub const A_MODEL: &str = "Removed model";
+pub const DRAW: &str = "Create a picture";
+pub const DRAW_CHIP: &str = "Picture";
+pub const DRAW_PLACEHOLDER: &str = "Describe the picture";
+pub const DRAWING: &str = "Drawing\u{2026}";
+pub const NO_PAINTER: &str = "None of your services makes pictures. Services that do are OpenAI, Google Gemini, xAI, OpenRouter and Together.";

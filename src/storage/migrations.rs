@@ -228,6 +228,12 @@ const MIGRATIONS: &[&str] = &[
     // Work goes on without asking, also where it was asked before; it can still be chosen.
     "UPDATE code_projects SET auto = 1;
      DELETE FROM settings WHERE key = 'chat.commands' AND value = 'ask';",
+    // Folders of chats.
+    "CREATE TABLE chat_folders (
+        chat_id TEXT PRIMARY KEY REFERENCES chats(id) ON DELETE CASCADE,
+        owner_id TEXT NOT NULL REFERENCES owners(owner_id),
+        folder TEXT NOT NULL
+     );",
 ];
 
 /// Applies every migration newer than the stored `user_version`.

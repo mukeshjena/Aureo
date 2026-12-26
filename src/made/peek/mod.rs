@@ -115,6 +115,18 @@ pub fn formulas(file: &Path) -> Option<Report> {
     Some(sheet::report(&zip)).filter(|r| r.formulas > 0)
 }
 
+/// The file for a model: only the words count, and far more of them.
+pub fn for_words(file: &Path, kind: &Kind, size: u64) -> Option<Peek> {
+    const ALL: Room = Room {
+        rows: 3_000,
+        columns: 60,
+        lines: 12_000,
+        pages: 200,
+        ..WHOLE
+    };
+    look(file, kind, size, &ALL).map(|(peek, _)| peek)
+}
+
 /// The file for reading it, and whether something of it was left out.
 pub fn whole(file: &Path, kind: &Kind, size: u64) -> Option<(Peek, bool)> {
     let (peek, _) = look(file, kind, size, &WHOLE)?;

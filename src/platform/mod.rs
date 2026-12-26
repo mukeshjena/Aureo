@@ -451,3 +451,50 @@ pub fn utc_offset_secs(at_unix_ms: i64) -> i64 {
         0
     }
 }
+
+/// The words on each page of a PDF; nothing where the phone cannot read them (before Android 11, or
+/// without its newest parts) and no other program can.
+pub fn pdf_words(file: &std::path::Path) -> Option<Vec<String>> {
+    #[cfg(target_os = "android")]
+    {
+        let ask = serde_json::json!({ "path": file.to_string_lossy() });
+        let said = pilot("pdf_words", &ask.to_string()).ok()?;
+        let v: serde_json::Value = serde_json::from_str(&said).ok()?;
+        let pages = v["pages"].as_array()?.iter();
+        Some(
+            pages
+                .map(|p| p.as_str().unwrap_or_default().to_string())
+                .collect(),
+        )
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let out = std::process::Command::new("pdftotext")
+            .arg("-layout")
+            .arg(file)
+            .arg("-")
+            .output()
+            .ok()?;
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        let pages = text.trim_end_matches('\u{c}').split('\u{c}');
+        out.status
+            .success()
+            .then(|| pages.map(str::to_string).collect())
+    }
+}
+
+/// Opens the system's printing, which also saves as PDF. A computer gets the page as a file.
+pub fn print(name: &str, html: &str) -> bool {
+    #[cfg(target_os = "android")]
+    {
+        let ask = serde_json::json!({ "name": name, "html": html });
+        pilot("print", &ask.to_string()).is_ok()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        matches!(
+            save_document(&format!("{name}.html"), html),
+            SaveOutcome::Saved(_)
+        )
+    }
+}

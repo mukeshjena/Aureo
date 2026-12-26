@@ -3,7 +3,7 @@
 use dioxus::prelude::*;
 
 use super::{action, SheetFrame, SideFrame};
-use crate::config::{strings, work_strings as words};
+use crate::config::{care_strings as text, strings, work_strings as words};
 use crate::domain::Chat;
 use crate::learn::words::readable;
 use crate::markdown::code_block::share_or_copy;
@@ -34,6 +34,9 @@ pub fn ChatSheets(
         Some(Sheet::ChatMenu) => (current(), false),
         Some(Sheet::Chat(id)) => (Some(id), false),
         Some(Sheet::Instructions(id)) => (Some(id), true),
+        Some(Sheet::Folder(id)) => {
+            return rsx! { super::folder::FolderSheet { key: "{id}", ctx, page, chat: id, reload } }
+        }
         _ => (None, false),
     };
     let Some(chat) = id.and_then(|id| find(&ctx, &id)) else {
@@ -65,7 +68,8 @@ fn ChatOptions(
         (ctx.clone(), ctx.clone(), ctx.clone(), ctx.clone(), ctx);
     let (id_name, id_pin, id_ins, id_arch, id_del) =
         (id.clone(), id.clone(), id.clone(), id.clone(), id.clone());
-    let exported = chat.clone();
+    let (exported, printed) = (chat.clone(), chat.clone());
+    let (c_pdf, id_dir) = (c_copy.clone(), id.clone());
     let here = current.read().as_deref() == Some(id.as_str());
     // Leaving an open chat returns to an empty one.
     let mut leave = move |gone: &str| {
@@ -99,6 +103,14 @@ fn ChatOptions(
                 })}
             }
             {action(Glyph::Sliders, strings::CHAT_INSTRUCTIONS, move |_| page.sheet.set(Some(Sheet::Instructions(id_ins.clone()))))}
+            {action(Glyph::Folder, text::FOLDER, move |_| page.sheet.set(Some(Sheet::Folder(id_dir.clone()))))}
+            {action(Glyph::File, text::AS_PDF, move |_| {
+                let ticked = marks::of_chat(&c_pdf.db, &c_pdf.owner_id, &printed.id);
+                let path = readable(versions::load(&c_pdf, &printed.id).1, &ticked.unwrap_or_default());
+                let html = crate::services::backup::paper::page(&printed, &path);
+                if !crate::platform::print(&printed.title, &html) { crate::ui::toast(text::NO_PRINT); }
+                page.sheet.set(None);
+            })}
             {action(Glyph::Share, strings::SHARE_CHAT, move |_| {
                 let ticked = marks::of_chat(&c_copy.db, &c_copy.owner_id, &exported.id);
                 let path = versions::load(&c_copy, &exported.id).1;

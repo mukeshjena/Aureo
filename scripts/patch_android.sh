@@ -76,22 +76,16 @@ add = """
 
     fun pickImage() { runOnUiThread { aureoPick.launch("image/*") } }
 
-    private val aureoPickFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        try {
-            var name = "file"
-            contentResolver.query(uri, null, null, null, null)?.use { c ->
-                val i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                if (i >= 0 && c.moveToFirst()) name = c.getString(i)
-            }
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@registerForActivityResult
-            val head = bytes.copyOf(minOf(bytes.size, 200000))
-            val text = String(head, Charsets.UTF_8)
-            mWebView.evaluateJavascript("window.aureoFile && window.aureoFile(" + org.json.JSONObject.quote(name) + "," + org.json.JSONObject.quote(text) + ")", null)
-        } catch (e: Exception) { }
+    private val aureoPickFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { picked ->
+        if (picked.isEmpty()) return@registerForActivityResult
+        // Copying may take a while, for example out of a cloud.
+        Thread {
+            val list = try { PilotPaper.take(this, picked).toString() } catch (e: Exception) { "[]" }
+            runOnUiThread { mWebView.evaluateJavascript("window.aureoFiles && window.aureoFiles(" + list + ")", null) }
+        }.start()
     }
 
-    fun pickFile() { runOnUiThread { aureoPickFile.launch("text/*") } }
+    fun pickFile() { runOnUiThread { aureoPickFile.launch("*/*") } }
 """
 s=s.replace("    open fun onWebViewCreate(webView: WebView) { }", "    open fun onWebViewCreate(webView: WebView) { }\n"+add,1)
 open(p,'w',encoding='utf-8').write(s)

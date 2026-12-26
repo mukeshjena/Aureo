@@ -56,6 +56,7 @@ const CSS: &str = concat!(
     include_str!("../../assets/files.css"),
     include_str!("../../assets/office-fonts.css"),
     include_str!("../../assets/jobs.css"),
+    include_str!("../../assets/care.css"),
     include_str!("../../assets/reach.css"),
     include_str!("../../assets/rich.css"),
     include_str!("../../assets/voice.css"),

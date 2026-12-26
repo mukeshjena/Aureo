@@ -11,6 +11,9 @@ const PICTURE_OPEN: &str = "![image](aureo-img:";
 /// Marks a request for a web search.
 pub const FIND: &str = "\u{27e6}find\u{27e7}\u{27e6}/find\u{27e7}";
 
+/// Marks a request for a new picture.
+pub const DRAW: &str = "\u{27e6}draw\u{27e7}\u{27e6}/draw\u{27e7}";
+
 /// A message split into what is shown and what is only carried.
 #[derive(Debug, Default, PartialEq)]
 pub struct View {

@@ -2,6 +2,7 @@
 
 pub mod attach;
 pub mod chat;
+mod folder;
 pub mod message;
 pub mod prompts;
 pub mod sources;

@@ -83,6 +83,15 @@ pub fn siblings<'a>(all: &'a [Message], id: &str) -> Vec<&'a Message> {
         .collect()
 }
 
+/// True when `id` answers the last request of the chosen path, so one more reply can be written
+/// beside it.
+pub fn last_question(path: &[Message], all: &[Message], id: &str) -> bool {
+    let last = path.iter().rfind(|m| m.kind == MessageKind::Assistant);
+    let ends = path.iter().rfind(|m| m.kind != MessageKind::Notice);
+    last.is_some_and(|l| ends.is_some_and(|e| e.id == l.id))
+        && last.is_some_and(|l| siblings(all, id).iter().any(|s| s.id == l.id))
+}
+
 /// Length of the path to keep when the last reply is regenerated: everything before that reply
 /// and before the failover notices that preceded it.
 pub fn regen_keep_len(path: &[Message]) -> Option<usize> {
