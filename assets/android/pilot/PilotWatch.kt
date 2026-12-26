@@ -95,9 +95,32 @@ class PilotWatch : Service() {
                 manager.removeProximityAlert(ring)
                 if (!on || !mayAlways(c)) return
                 val (lat, lng) = cue.substringAfter(':').split(',').map { it.toDouble() }
+                missed(c, manager, routine, lat, lng)
                 manager.addProximityAlert(lat, lng, NEAR, -1, ring)
             } catch (e: Exception) {
             }
+        }
+
+        private fun mark(routine: JSONObject) = "in " + routine.getString("id") + " " + routine.getString("cue")
+
+        /**
+         * Android calls it an arrival when the watching begins at the place, so what was known before is
+         * kept. A place is always chosen while the person is there.
+         */
+        fun crossed(c: Context, routine: JSONObject, into: Boolean): Boolean {
+            val was = prefs(c).getBoolean(mark(routine), true)
+            prefs(c).edit().putBoolean(mark(routine), into).apply()
+            return was != into
+        }
+
+        /** Left while nobody watched, such as during a restart of the phone: the next arrival counts. */
+        @Suppress("MissingPermission")
+        private fun missed(c: Context, manager: LocationManager, routine: JSONObject, lat: Double, lng: Double) {
+            val seen = manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time } ?: return
+            if (System.currentTimeMillis() - seen.time > 15 * 60_000L) return
+            val far = FloatArray(1)
+            Location.distanceBetween(lat, lng, seen.latitude, seen.longitude, far)
+            if (far[0] > 2 * NEAR + seen.accuracy) prefs(c).edit().putBoolean(mark(routine), false).apply()
         }
 
         /** Where the phone is and which network it is in, for choosing "here". */
@@ -280,7 +303,8 @@ class PilotPlace : BroadcastReceiver() {
             val id = intent.data?.lastPathSegment ?: return
             val into = intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false)
             val routine = PilotWatch.cues(c).firstOrNull { it.getString("id") == id } ?: return
-            if (routine.getString("cue").startsWith(if (into) "place+" else "place-")) PilotRoutines.begin(c, routine)
+            val cue = routine.getString("cue")
+            if (PilotWatch.crossed(c, routine, into) && cue.startsWith(if (into) "place+" else "place-")) PilotRoutines.begin(c, routine)
         } catch (e: Throwable) {
         }
     }
