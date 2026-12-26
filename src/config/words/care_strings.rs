@@ -125,8 +125,6 @@ pub const LESSON_DONE: &str = "Done";
 pub const NOTHING_SHOWN: &str = "No steps were seen. Start in the app where it is done.";
 pub const HEY: &str = "\u{201c}Hey Flora\u{201d}";
 pub const HEY_HINT: &str = "Flora answers to her name while the phone is unlocked. The phone listens for these two words by itself; nothing is kept or sent. It takes some battery.";
-pub const INBOX_ACCESS: &str = "Notifications of other apps";
-pub const INBOX_WHY: &str = "For \u{201c}What did I miss?\u{201d} and answering a message";
 pub const PLACE_ACCESS: &str = "Location, all the time";
 pub const PLACE_WHY: &str = "For routines that start at a place or in a Wi-Fi network";
 

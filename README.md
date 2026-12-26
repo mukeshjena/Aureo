@@ -43,7 +43,7 @@ preview, terminal and Git, and builds and tests its work before it says it is do
 <td width="33%" valign="top">
 <img src="assets/img/pilot-icon.png" width="48" alt=""><br>
 <b>Flora</b> operates the phone. Say or type what you want, in English or Hindi: open apps, set alarms, play music, send a
-message, answer a notification, or run a routine when you come home.
+message, tell you what you missed, or run a routine when you come home.
 </td>
 </tr>
 </table>

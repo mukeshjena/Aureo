@@ -18,7 +18,7 @@ of Google's automatic phone backup.
 
 These also stay on the phone:
 
-- **Notifications** of other apps are read only when you ask Flora about them or answer one. Then their text goes to your model.
+- **Notifications** of other apps are read only when you ask Flora about them. She opens the notification panel, and what stands there goes to your model.
 - **"Hey Flora"** is heard by a small model on the phone. No sound is kept or sent. It is off until you switch it on.
 - **Places** of routines are compared on the phone and never sent.
 - **The crash log** says where in the app a fault happened, not what you wrote. It leaves the phone only when you share it.

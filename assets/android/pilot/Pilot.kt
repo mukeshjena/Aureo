@@ -125,9 +125,6 @@ object Pilot {
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
             "watch" -> { PilotWatch.set(app, d.getJSONArray("cues"), d.optBoolean("wake")); none }
             "here" -> PilotWatch.here(app)
-            "inbox" -> PilotInbox.list()
-            "inbox_answer" -> { PilotInbox.answer(d.getString("key"), d.getString("text")); none }
-            "inbox_clear" -> { PilotInbox.clear(d.getString("key")); none }
             "lesson" -> if (d.getBoolean("on")) { PilotLesson.begin(); none } else PilotLesson.end()
             "remind" -> { PilotReminder.set(app, d.optLong("at"), d.getString("text"), d.getString("go")); none }
             "tiles" -> { ReachRoutines.set(app, d.getJSONArray("list")); none }
@@ -228,7 +225,6 @@ object Pilot {
             .put("contacts", allowed(Manifest.permission.READ_CONTACTS))
             .put("phone", allowed(Manifest.permission.CALL_PHONE))
             .put("notify", notices)
-            .put("inbox", PilotInbox.may())
             .put("place", PilotWatch.mayAlways(app))
             .put("call", PilotCall.fits(app))
             .put("files", android.os.Build.VERSION.SDK_INT < 30 || android.os.Environment.isExternalStorageManager())

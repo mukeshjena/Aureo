@@ -76,19 +76,6 @@ fn routine(rest: &str) -> Option<App> {
     })
 }
 
-/// `2 "Ravi" "I am on my way"`.
-fn answer(rest: &str) -> Option<App> {
-    let (n, words) = rest.trim_start_matches('#').split_once(' ')?;
-    match texts(words)?.as_slice() {
-        [who, text] if !text.trim().is_empty() => Some(App::Answer {
-            n: n.parse().ok()?,
-            who: who.clone(),
-            text: text.clone(),
-        }),
-        _ => None,
-    }
-}
-
 fn code(rest: &str) -> Option<App> {
     let verb = rest.split_whitespace().next().unwrap_or_default();
     Some(match verb.trim_end_matches('.') {
@@ -158,8 +145,6 @@ pub fn command(verb: &str, rest: &str) -> Option<Command> {
         "beside" => App::Beside(wish(rest)?),
         "forward" if rest.trim_matches(['.', ' ']).is_empty() => App::Forward,
         "routine" | "routines" => routine(rest)?,
-        "inbox" if rest.trim_matches(['.', ' ']).is_empty() => App::Inbox,
-        "answer" => answer(rest)?,
         "chat" => App::Chat(quoted(rest)?),
         "page" => {
             let mut names: Vec<&'static str> = PAGES.iter().map(|p| p.0).collect();

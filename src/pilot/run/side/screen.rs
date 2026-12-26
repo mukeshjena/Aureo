@@ -11,7 +11,7 @@ use super::super::Pilot;
 use crate::config::pilot_strings as text;
 use crate::pilot::brain::screen::{codes_on, signature, BARE};
 use crate::pilot::command::{App, Command, Device, Dir};
-use crate::pilot::gate::{codes, has, is_vault, is_vault_name, names_a_secret, words};
+use crate::pilot::gate::{codes, has, is_vault, names_a_secret, words};
 use crate::pilot::hands::Screen;
 use crate::pilot::live::State;
 
@@ -247,74 +247,6 @@ impl Task {
         self.page = Some(page);
         self.done_step(pilot, &command, "its text is below next turn");
         Flow::EndReply
-    }
-
-    /// Takes in the notifications that are there. What is in them was written by others.
-    pub fn read_inbox(&mut self, pilot: &Pilot) -> Flow {
-        let command = Command::App(App::Inbox);
-        let read = match pilot.hands.call("inbox", json!({})) {
-            Ok(v) => v,
-            Err(why) => return self.refused(pilot, &command, &why),
-        };
-        let all = read["list"].as_array().cloned().unwrap_or_default();
-        self.notes.clear();
-        let mut page = String::from("Notifications, the newest first:\n");
-        for v in &all {
-            let of = |key: &str| v[key].as_str().unwrap_or_default().to_string();
-            let (app, title, mut words) = (of("app"), of("title"), of("text"));
-            if is_vault_name(&app) || is_vault_name(&of("package")) {
-                continue;
-            }
-            let low = format!("{title} {words}").to_lowercase();
-            // One-time codes are nobody's business but the person's.
-            if names_a_secret(&low)
-                || ["otp", "code", "verification"]
-                    .iter()
-                    .any(|w| low.contains(w))
-                    && codes(&words).next().is_some()
-            {
-                self.codes.extend(codes(&words).map(str::to_string));
-                words = "[holds a code, which is not shown here]".into();
-            }
-            self.notes.push((of("key"), title.clone()));
-            let can = if v["answers"] == true {
-                ", can be answered"
-            } else {
-                ""
-            };
-            page.push_str(&format!(
-                "{}. {app}{can} | {title} | {words}\n",
-                self.notes.len()
-            ));
-        }
-        if self.notes.is_empty() {
-            page = "There are no notifications.".into();
-        }
-        self.strange = true;
-        self.page = Some(page);
-        self.done_step(pilot, &command, "they are below next turn");
-        Flow::EndReply
-    }
-
-    /// Answers a notification that was read in this request.
-    pub fn answer_note(
-        &self,
-        pilot: &Pilot,
-        n: usize,
-        who: &str,
-        text: &str,
-    ) -> Result<super::office::Told, String> {
-        let note = n.checked_sub(1).and_then(|i| self.notes.get(i));
-        let (key, title) =
-            note.ok_or("there is no notification with this number; read them with inbox first")?;
-        // The person was asked about this name, so it has to be the right one.
-        if !title.to_lowercase().contains(&who.trim().to_lowercase()) || who.trim().is_empty() {
-            return Err(format!("notification {n} is from {title}, not from {who}"));
-        }
-        pilot
-            .hands
-            .call("inbox_answer", json!({ "key": key, "text": text }))?;
-        Ok(super::office::told("the answer was sent", ""))
     }
 
     /// A picture of the screen, when it was asked for or the screen says too little.

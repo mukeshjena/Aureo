@@ -70,8 +70,6 @@ pub struct Access {
     pub contacts: bool,
     pub phone: bool,
     pub notify: bool,
-    /// Notifications can be read.
-    pub inbox: bool,
     /// The place, also while the app is not open.
     pub place: bool,
     /// The phone can hear "Hey Flora".

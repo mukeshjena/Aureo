@@ -1027,9 +1027,6 @@ parts = """
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <service android:name="PKG.PilotInbox" android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
-            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
-        </service>
         <receiver android:name="PKG.PilotNoticeTap" android:exported="false" />
         <receiver android:name="PKG.PilotRoutine" android:exported="false">
             <intent-filter>
@@ -1040,10 +1037,13 @@ parts = """
         <activity android:name="PKG.PilotAsk" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true" android:exported="false" />
         """.replace('PKG', pkg)
 m = block(m, '<!-- pilot -->', '<!-- /pilot -->', parts, before='</application>')
+# Play Protect blocks an app from a browser that asks for one of these. Flora reads the screen instead.
+for name in ('BIND_NOTIFICATION_LISTENER_SERVICE', 'READ_SMS', 'RECEIVE_SMS'):
+    assert name not in m, 'Play Protect would block the app because of ' + name
 write(manifest, m)
 
 keep = '\n# pilot\n-keep class %s.WryActivity { public java.lang.String pilot(java.lang.String, java.lang.String); }\n' % pkg + \
-    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotInbox', 'PilotReminder'))
+    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotReminder'))
 r = read(rules)
 if '# pilot\n' not in r:
     write(rules, r + keep)

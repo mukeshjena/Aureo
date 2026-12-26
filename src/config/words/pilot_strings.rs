@@ -280,10 +280,6 @@ pub const PRIVACY_LINES: [&str; 5] = [
     "While a task runs, your request and the words on the screen go to the model you picked. A picture of the screen goes only when the words are not enough.",
     "To answer a question it may search the web. Only the words of the search leave the phone, and nothing personal that you did not say.",
     "Password fields are never read or filled in. Paying is always left to you.",
-    "Notifications are read only when you ask about them or answer one. Listening for “Hey Flora” happens on the phone alone.",
+    "Notifications are read only when you ask about them: Flora opens the notification panel for it. Listening for “Hey Flora” happens on the phone alone.",
     "When no task runs, Flora reads and sends nothing. Work you started in the background goes on until it is ready.",
 ];
-
-pub const READ_INBOX: &str = "Read the notifications";
-pub const ANSWERED: &str = "Answered";
-pub const ASK_ANSWER: &str = "Answer {who}: “{text}”?";
