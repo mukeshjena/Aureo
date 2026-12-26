@@ -6,3 +6,4 @@ pub mod library;
 pub mod marks;
 pub mod memory;
 pub mod messages;
+pub mod reviews;

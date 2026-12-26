@@ -37,6 +37,8 @@ pub enum Page {
     Pilot,
     /// Requests Pilot runs by itself.
     Routines,
+    /// Quiz questions that are due again.
+    Review,
     /// What the app may use on this phone.
     Permissions,
     /// The services web searches are asked at.

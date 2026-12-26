@@ -1021,6 +1021,12 @@ parts = """
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Starts the person's own routines when the phone is plugged in, joins a network or gets headphones" />
         </service>
         <receiver android:name="PKG.PilotPlace" android:exported="false" />
+        <receiver android:name="PKG.PilotReminder" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <service android:name="PKG.PilotInbox" android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
@@ -1037,7 +1043,7 @@ m = block(m, '<!-- pilot -->', '<!-- /pilot -->', parts, before='</application>'
 write(manifest, m)
 
 keep = '\n# pilot\n-keep class %s.WryActivity { public java.lang.String pilot(java.lang.String, java.lang.String); }\n' % pkg + \
-    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotInbox'))
+    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotInbox', 'PilotReminder'))
 r = read(rules)
 if '# pilot\n' not in r:
     write(rules, r + keep)

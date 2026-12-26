@@ -153,7 +153,14 @@ impl Surroundings {
             rules: house_rules(ws),
             more: format!(
                 "{}{}{}{}{}{}{}",
-                if loose { LOOSE } else { "" },
+                if loose {
+                    format!(
+                        "{LOOSE}{}\n\n",
+                        crate::made::template::told(ctx).trim_start()
+                    )
+                } else {
+                    String::new()
+                },
                 skills::told(ctx, ws),
                 connected(ctx),
                 helping(ws),

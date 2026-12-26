@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 
 use super::read::Read;
 
-use crate::config::{strings, work_strings as text};
+use crate::config::{care_strings as care, strings, work_strings as text};
 use crate::made::{self, Deed, Peek};
 use crate::ui::components::icon::{Glyph, Icon};
 
@@ -119,13 +119,17 @@ fn PageView(source: Source, number: usize) -> Element {
 #[component]
 pub fn Viewer() -> Element {
     let mut large = use_signal(|| false);
+    let mut editing = use_signal(|| false);
+    let mut turn = use_signal(|| 0u32);
     let Some(file) = SHOWN() else {
         return rsx! {};
     };
     let mut close = move || {
         *SHOWN.write() = None;
         large.set(false);
+        editing.set(false);
     };
+    let can = matches!(file.source, Source::File { .. }) && super::edit::can(&file.name);
     let open = file.source.clone();
     // Its kind stands in the name already.
     let ending = file.name.rsplit('.').next().unwrap_or_default();
@@ -138,7 +142,8 @@ pub fn Viewer() -> Element {
             // Back presses the uppermost of these.
             div { class: "backdrop viewer-back", onclick: move |_| close() }
             div { class: if large() { "viewer-room large" } else { "viewer-room" }, onclick: move |_| close(),
-                match file.peek {
+                if editing() { super::edit::Edit { source: file.source.clone(), on_done: move |saved: bool| { editing.set(false); if saved { turn += 1; } } } }
+                else { match file.peek {
                     Peek::Picture(src) => rsx! {
                         img { class: "viewer-picture", src: "{src}", alt: "{file.name}", onclick: move |e| { e.stop_propagation(); large.toggle(); } }
                     },
@@ -147,12 +152,13 @@ pub fn Viewer() -> Element {
                             for number in 0..file.pages { PageView { key: "{file.name}{number}", source: file.source.clone(), number } }
                         }
                     },
-                    _ => rsx! { Read { key: "{file.name}", name: file.name.clone(), source: file.source.clone() } },
-                }
+                    _ => rsx! { Read { key: "{file.name}{turn()}", name: file.name.clone(), source: file.source.clone() } },
+                } }
             }
             header { class: "viewer-head",
                 button { class: "viewer-round", "aria-label": strings::SHEET_CLOSE, onclick: move |_| close(), Icon { glyph: Glyph::Close } }
                 div { class: "viewer-words", strong { "{file.name}" } small { "{about}" } }
+                if can && !editing() { button { class: "viewer-round", "aria-label": care::EDIT_FILE, title: care::EDIT_FILE, onclick: move |_| editing.set(true), Icon { glyph: Glyph::Edit } } }
                 Acts { source: file.source.clone() }
                 button { class: "viewer-round", "aria-label": text::FILE_OPEN_WITH, title: text::FILE_OPEN_WITH, onclick: move |_| open.run(Deed::Open), Icon { glyph: Glyph::External } }
             }

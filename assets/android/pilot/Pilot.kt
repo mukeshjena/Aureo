@@ -129,6 +129,8 @@ object Pilot {
             "inbox_answer" -> { PilotInbox.answer(d.getString("key"), d.getString("text")); none }
             "inbox_clear" -> { PilotInbox.clear(d.getString("key")); none }
             "lesson" -> if (d.getBoolean("on")) { PilotLesson.begin(); none } else PilotLesson.end()
+            "remind" -> { PilotReminder.set(app, d.optLong("at"), d.getString("text"), d.getString("go")); none }
+            "tiles" -> { ReachRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
             "replies" -> PilotNotice.replies()
             "try_install" -> PilotTrial.install(d.getString("path"))

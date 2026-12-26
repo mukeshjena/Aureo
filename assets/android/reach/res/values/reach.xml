@@ -13,4 +13,7 @@
     <string name="reach_code">Swift</string>
     <string name="reach_photo">Photo</string>
     <string name="reach_widget_about">Ask Aureo from the home screen, by typing or by voice. Make it taller for Flora, Swift and Photo.</string>
+    <string name="reach_no_routines">Add a routine in Aureo</string>
+    <string name="reach_routines_about">Your routines, run by a tap</string>
+    <string name="reach_flora_about">Speak to Flora</string>
 </resources>

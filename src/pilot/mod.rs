@@ -100,6 +100,12 @@ pub fn schedule(ctx: &Ctx) {
         .filter(|r| r.on && routines::is_cue(&r.cue))
         .map(|r| json!({ "id": r.id, "name": r.name, "cue": r.cue }))
         .collect();
+    let tiles: Vec<_> = all
+        .iter()
+        .take(4)
+        .map(|r| json!({ "id": r.id, "name": r.name }))
+        .collect();
+    let _ = Phone.call("tiles", json!({ "list": tiles }));
     let wake = settings::get_bool(&ctx.db, &ctx.owner_id, KEY_WAKE, false);
     let _ = Phone.call("watch", json!({ "cues": cues, "wake": wake }));
     let timed: Vec<_> = all
@@ -129,6 +135,12 @@ pub fn here() -> Result<Here, String> {
     let at = v["lat"].as_f64().zip(v["lng"].as_f64());
     let wifi = v["wifi"].as_str().map(str::to_string);
     Ok(Here { wifi, at })
+}
+
+/// Has the phone remind of something at this time; nothing takes the reminder back.
+pub fn remind(at: Option<i64>, text: &str, go: &str) {
+    let ask = json!({ "at": at.unwrap_or(0), "text": text, "go": go });
+    let _ = Phone.call("remind", ask);
 }
 
 /// Begins to watch how the person does something.

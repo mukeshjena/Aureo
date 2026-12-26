@@ -61,7 +61,7 @@
 .console-lines .error { display: flex; background: color-mix(in srgb, #ef4444 12%, transparent); color: var(--danger); border-radius: 0; }
 .console-lines .warn { color: #d97706; }
 /* Room for both: the page takes the right side and the conversation stays usable. */
-@media (min-width: 1080px) {
+@media (min-width: 960px) {
   .code-main .preview-pane { position: relative; inset: auto; z-index: auto; flex: 1.25 1 0; padding: 0; border-left: 1px solid var(--card-line); animation: preview-in .2s ease-out; }
   @keyframes preview-in { from { opacity: 0; } }
 }

@@ -33,3 +33,29 @@
 
 .lesson { display: flex; flex-direction: column; gap: 8px; padding: 16px; margin-bottom: 16px; border-radius: var(--r-card); background: var(--accent-soft); } .lesson p { margin: 0; }
 .routine-time.cue { font-size: 15px; }
+
+/* Repeating questions. */
+.review { display: flex; flex-direction: column; gap: 16px; } .review-top { display: flex; align-items: baseline; gap: 10px; } .review .gauge { margin: 0; }
+
+/* Find and replace over all files. */
+.replace-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 8px; } .replace-form .form-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.replace-exact { display: flex; align-items: center; gap: 10px; min-height: var(--touch); font-size: 14.5px; }
+.replace-list { display: flex; flex-direction: column; padding: 0 8px 12px; }
+.replace-row { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; text-align: left; background: none; color: inherit; overflow-wrap: anywhere; } .replace-row small { color: var(--fg-muted); font-size: 12.5px; } .replace-row code { font: 13px/1.5 var(--mono); }
+.explorer-all { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+
+/* The editor: colours under a text whose letters are clear while nobody types. */
+.cover-paint { position: relative; flex: 1; min-height: 0; display: flex; } .cover-paint .cover-edit { position: relative; z-index: 1; }
+.cover-under { position: absolute; inset: 0; margin: 0; padding: 14px 16px calc(14px + var(--sab)); border: 0; overflow: hidden; background: var(--bg); color: var(--fg); font: 13px/1.6 var(--mono); tab-size: 2; white-space: pre; pointer-events: none; }
+.cover-paint:not(.typing) .cover-edit { background: transparent; color: transparent; caret-color: var(--fg); }
+
+/* Changing a file that was made. */
+.viewer-edit { display: flex; flex-direction: column; gap: 10px; } .viewer-edit textarea { width: 100%; box-sizing: border-box; } .viewer-plain { min-height: 60vh; font: 13px/1.6 var(--mono); }
+.viewer-edit-acts { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; gap: 8px; padding: 6px 0; background: inherit; }
+
+/* Tablets and wide windows: lists use the width in two columns, and reading keeps a good length. */
+@media (min-width: 1000px) {
+  .shelf .shelf-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .page .column.shelf { max-width: 1040px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1040px; margin-inline: auto; }
+}

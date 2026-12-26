@@ -331,6 +331,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
                 Page::Pilot => rsx! { crate::ui::pilot::PilotPage { ctx: ctx.clone(), view, page } },
                 Page::Permissions => rsx! { crate::ui::settings::permissions::PermissionsPage { page } },
                 Page::Routines => rsx! { crate::ui::pilot::RoutinesPage { ctx: ctx.clone(), page } },
+                Page::Review => rsx! { crate::ui::learn::review::ReviewPage { ctx: ctx.clone(), page } },
                 Page::Terminal => rsx! { TerminalPage { ctx: ctx.clone(), view, page } },
                 Page::Market => rsx! { MarketPage { ctx: ctx.clone(), page } },
                 Page::Connections => rsx! { ConnectionsPage { ctx: ctx.clone(), page } },

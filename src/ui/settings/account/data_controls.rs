@@ -66,6 +66,7 @@ pub fn DataControlsPage(
                                     crate::online::content::delete_all_pictures(&dir);
                                 }
                                 let _ = memory::clear(&ctx.db, &ctx.owner_id);
+                                let _ = crate::storage::repos::reviews::clear(&ctx.db, &ctx.owner_id);
                                 let _ = crate::storage::repos::library::clear(&ctx.db, &ctx.owner_id);
                                 crate::git::hub::lab::keep(&ctx, "");
                                 crate::agent::jobs::forget_of(None);

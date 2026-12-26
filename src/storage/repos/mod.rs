@@ -8,5 +8,5 @@ pub mod pilot;
 pub mod routines;
 
 pub use accounts::{owners, profiles, settings};
-pub use conversation::{chats, folders, library, marks, memory, messages};
+pub use conversation::{chats, folders, library, marks, memory, messages, reviews};
 pub use metrics::{stats, usage};

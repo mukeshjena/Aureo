@@ -11,5 +11,5 @@ pub mod kit;
 pub mod run;
 pub mod tools;
 
-pub use files::{pages, preview, undo, workspace};
+pub use files::{pages, preview, replace, undo, workspace};
 pub use tools::{dialect, edit, protocol, shell, web};

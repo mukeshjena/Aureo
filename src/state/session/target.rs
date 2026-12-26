@@ -18,7 +18,7 @@ pub enum Target {
 }
 
 /// The pages that can be asked for by name.
-pub const PAGES: [(&str, Page); 15] = [
+pub const PAGES: [(&str, Page); 16] = [
     ("chats", Page::Chat),
     ("code", Page::Code),
     ("projects", Page::Projects),
@@ -34,6 +34,7 @@ pub const PAGES: [(&str, Page); 15] = [
     ("appearance", Page::Appearance),
     ("search", Page::Search),
     ("websearch", Page::WebSearch),
+    ("review", Page::Review),
 ];
 
 /// The page of this name, also for the ones that have a target of their own.

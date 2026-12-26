@@ -2,6 +2,7 @@
 //! source control and back to the other projects.
 
 mod menu;
+mod replace;
 mod tree;
 
 use std::collections::BTreeSet;
@@ -11,7 +12,7 @@ use dioxus::prelude::*;
 
 use crate::agent::run;
 use crate::agent::workspace::Workspace;
-use crate::config::{code_strings, strings, work_strings as text};
+use crate::config::{care_strings as care, code_strings, strings, work_strings as text};
 use crate::git::strings as git_text;
 use crate::state::session::{Cover, Nav, Page, Sheet};
 use crate::state::Ctx;
@@ -97,6 +98,7 @@ fn Explorer(view: Signal<PhoneView>, page: Nav, id: String, name: String, root: 
     let mut turn = use_signal(|| 0u32);
     let mut words = use_signal(String::new);
     let mut finding = use_signal(|| false);
+    let mut replacing = use_signal(|| false);
     // Where a new file or folder is being named: the folder it goes into, and which of both.
     let mut naming = use_signal(|| None::<(String, bool)>);
     let place = root.clone();
@@ -156,7 +158,11 @@ fn Explorer(view: Signal<PhoneView>, page: Nav, id: String, name: String, root: 
                 button { class: "icon", "aria-label": text::COLLAPSE, title: text::COLLAPSE, onclick: move |_| open.write().clear(), Icon { glyph: Glyph::Collapse } }
                 button { class: if finding() { "icon on" } else { "icon" }, "aria-label": code_strings::FIND_FILE, title: code_strings::FIND_FILE, onclick: move |_| { finding.toggle(); words.set(String::new()); }, Icon { glyph: Glyph::Search } }
             }
+            if replacing() {
+                replace::Replace { root: root.clone(), on_open: move |p: String| { replacing.set(false); show(p); }, on_done: move |()| { turn += 1; nav.version += 1; }, on_close: move |()| replacing.set(false) }
+            }
             if finding() {
+                button { class: "link-btn explorer-all", onclick: move |_| replacing.set(true), Icon { glyph: Glyph::Search } "{care::FIND_ALL}" }
                 input { class: "explorer-find", r#type: "search", autofocus: true, autocapitalize: "off", spellcheck: "false", "aria-label": code_strings::FIND_FILE, placeholder: code_strings::FIND_FILE, value: "{words}", oninput: move |e| words.set(e.value()) }
             }
             if let Some((into, dir)) = naming() {

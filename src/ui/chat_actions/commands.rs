@@ -79,10 +79,8 @@ pub fn told(ctx: &Ctx) -> Option<String> {
         return None;
     }
     let dir = workspace_dir(ctx);
-    Some(prompt::chat_commands(
-        leave == Leave::Free,
-        &dir.to_string_lossy(),
-    ))
+    let how = prompt::chat_commands(leave == Leave::Free, &dir.to_string_lossy());
+    Some(how + &crate::made::template::told(ctx))
 }
 
 /// What a reply asks the app to do before it goes on.

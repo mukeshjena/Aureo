@@ -55,6 +55,11 @@ pub struct Picked {
 }
 
 impl Picked {
+    /// Where its copy lies, when it could be taken in.
+    pub fn path(&self) -> Option<std::path::PathBuf> {
+        self.path.clone().map(Into::into)
+    }
+
     /// Its words; reading a large one takes a moment.
     pub async fn read(&self) -> Result<crate::made::words::Read, String> {
         let Some(path) = self.path.clone() else {

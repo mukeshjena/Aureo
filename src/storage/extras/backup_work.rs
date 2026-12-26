@@ -16,7 +16,7 @@ const MOST_ROWS: usize = 500_000;
 
 /// Projects come before what belongs to them. Whether a project may change files without
 /// asking is left out on purpose: a file must not grant that.
-pub const TABLES: [(&str, &[&str]); 8] = [
+pub const TABLES: [(&str, &[&str]); 9] = [
     (
         "code_projects",
         &[
@@ -63,6 +63,12 @@ pub const TABLES: [(&str, &[&str]); 8] = [
     ("archived_chats", &["chat_id"]),
     ("message_marks", &["message_id", "chat_id", "slot", "value"]),
     ("chat_folders", &["chat_id", "folder"]),
+    (
+        "reviews",
+        &[
+            "id", "course", "question", "options", "answer", "why", "step", "due",
+        ],
+    ),
 ];
 
 /// What the rest of a restore added.
