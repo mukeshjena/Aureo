@@ -7,7 +7,7 @@ mod origin;
 mod tests;
 mod words;
 
-pub use apps::is_vault;
+pub use apps::{is_vault, is_vault_name};
 pub use words::{codes, has, names_a_secret, tells_a_secret, words};
 
 use std::collections::HashSet;

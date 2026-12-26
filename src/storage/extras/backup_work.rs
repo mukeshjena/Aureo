@@ -56,6 +56,7 @@ pub const TABLES: [(&str, &[&str]); 8] = [
             "at",
             "days",
             "active",
+            "cue",
             "created_at",
         ],
     ),

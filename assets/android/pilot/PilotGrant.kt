@@ -22,6 +22,13 @@ object PilotGrant {
                     .putExtra(":settings:show_fragment_args", extras))
             }
             "mic" -> ask(Manifest.permission.RECORD_AUDIO)
+            "inbox" -> start(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+            // Android wants the two asked one after the other.
+            "place" -> if (!PilotWatch.may(Pilot.app)) {
+                ask(Manifest.permission.ACCESS_FINE_LOCATION)
+            } else if (Build.VERSION.SDK_INT >= 29) {
+                ask("android.permission.ACCESS_BACKGROUND_LOCATION")
+            }
             "contacts" -> ask(Manifest.permission.READ_CONTACTS)
             "phone" -> ask(Manifest.permission.CALL_PHONE)
             "notify" -> {
@@ -53,7 +60,7 @@ object PilotGrant {
     /** Only Android can take a permission away, so this leads to where it does. */
     fun revoke(what: String) {
         when (what) {
-            "service", "files", "battery", "write", "dnd" -> open(what)
+            "service", "inbox", "files", "battery", "write", "dnd" -> open(what)
             "notify" -> if (Build.VERSION.SDK_INT >= 26) {
                 start(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, Pilot.app.packageName))

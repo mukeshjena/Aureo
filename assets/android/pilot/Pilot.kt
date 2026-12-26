@@ -123,6 +123,12 @@ object Pilot {
             // `soft`: in a conversation, where a silence needs no word about it.
             "listen" -> { PilotSwitch.working(); PilotEars.listen(d.optBoolean("soft"), d.optBoolean("beside")); none }
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
+            "watch" -> { PilotWatch.set(app, d.getJSONArray("cues"), d.optBoolean("wake")); none }
+            "here" -> PilotWatch.here(app)
+            "inbox" -> PilotInbox.list()
+            "inbox_answer" -> { PilotInbox.answer(d.getString("key"), d.getString("text")); none }
+            "inbox_clear" -> { PilotInbox.clear(d.getString("key")); none }
+            "lesson" -> if (d.getBoolean("on")) { PilotLesson.begin(); none } else PilotLesson.end()
             "add_tile" -> { addTile(); none }
             "replies" -> PilotNotice.replies()
             "try_install" -> PilotTrial.install(d.getString("path"))
@@ -220,6 +226,9 @@ object Pilot {
             .put("contacts", allowed(Manifest.permission.READ_CONTACTS))
             .put("phone", allowed(Manifest.permission.CALL_PHONE))
             .put("notify", notices)
+            .put("inbox", PilotInbox.may())
+            .put("place", PilotWatch.mayAlways(app))
+            .put("call", PilotCall.fits(app))
             .put("files", android.os.Build.VERSION.SDK_INT < 30 || android.os.Environment.isExternalStorageManager())
             .put("battery", app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName))
             .put("bubble", prefs().getBoolean("bubble", false))

@@ -53,7 +53,8 @@ fn work_in_the_app_is_understood() {
         app("routine \"News\" 08:00 weekdays \"read me the news\""),
         App::Routine {
             name: "News".into(),
-            at: 480,
+            at: Some(480),
+            cue: "",
             days: WORKDAYS,
             request: "read me the news".into()
         }
@@ -64,6 +65,21 @@ fn work_in_the_app_is_understood() {
     };
     assert_eq!(days("routine \"A\" 21:30 daily \"b\""), EVERY_DAY);
     assert_eq!(days("routine \"A\" 21:30 mon,wed \"b\""), 0b101);
+    let cue = |line| match app(line) {
+        App::Routine { at, cue, .. } => (at, cue),
+        other => panic!("{other:?}"),
+    };
+    let when = "routine \"A\" when charging \"silence the phone\"";
+    assert_eq!(cue(when), (None, "charging"));
+    assert_eq!(app("inbox"), App::Inbox);
+    assert_eq!(
+        app("answer 2 \"Ravi\" \"on my way\""),
+        App::Answer {
+            n: 2,
+            who: "Ravi".into(),
+            text: "on my way".into()
+        }
+    );
     assert_eq!(app("routine list"), App::Routines);
     assert_eq!(
         app("routine delete \"News\""),

@@ -63,6 +63,7 @@ class PilotService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         try {
             if (event == null) return
+            PilotLesson.note(event)
             // Our own pill animates all the time; that is not the screen changing.
             if (event.packageName?.toString() != packageName) changedAt = SystemClock.uptimeMillis()
             if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED ||

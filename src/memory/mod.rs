@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use tokio::sync::broadcast;
 
 pub use look::{look, Heard, Said};
-pub use told::{about_person, at_once, block, facts, Done};
+pub use told::{about_person, at_once, block, facts_for, project, set_project, Done};
 
 use crate::domain::{Message, MessageKind};
 use crate::online::{content, ran};

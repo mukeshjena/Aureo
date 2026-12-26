@@ -946,7 +946,7 @@ write(res + '/values/pilot_strings.xml', '<?xml version="1.0" encoding="utf-8"?>
       ''.join('    <string name="%s">%s</string>\n' % kv for kv in words.items()) + '</resources>\n')
 write(res + '/xml/pilot_service.xml', """<?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled|typeViewTextChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled|typeViewTextChanged|typeViewClicked|typeViewLongClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
     android:canPerformGestures="true"
@@ -964,7 +964,12 @@ for name in ('android.permission.READ_CONTACTS', 'android.permission.CALL_PHONE'
              # Given once from a computer: the accessibility service is then on only during a task.
              'android.permission.WRITE_SECURE_SETTINGS',
              # For the apps Swift builds: Android itself still asks before each one.
-             'android.permission.REQUEST_INSTALL_PACKAGES'):
+             'android.permission.REQUEST_INSTALL_PACKAGES',
+             # Routines that begin at a place or in a Wi-Fi network, whose name Android counts as a place.
+             'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION',
+             'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
+             # What waits for these moments, and for "Hey Flora".
+             'android.permission.FOREGROUND_SERVICE_SPECIAL_USE', 'android.permission.FOREGROUND_SERVICE_MICROPHONE'):
     if '"%s"' % name not in m:
         m = m.replace(internet, internet + '\n    <uses-permission android:name="%s" />' % name, 1)
 # The reminders of routines come on the minute.
@@ -1012,6 +1017,13 @@ parts = """
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <service android:name="PKG.PilotWatch" android:foregroundServiceType="specialUse|microphone" android:exported="false">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Starts the person's own routines when the phone is plugged in, joins a network or gets headphones" />
+        </service>
+        <receiver android:name="PKG.PilotPlace" android:exported="false" />
+        <service android:name="PKG.PilotInbox" android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
         <receiver android:name="PKG.PilotNoticeTap" android:exported="false" />
         <receiver android:name="PKG.PilotRoutine" android:exported="false">
             <intent-filter>
@@ -1025,7 +1037,7 @@ m = block(m, '<!-- pilot -->', '<!-- /pilot -->', parts, before='</application>'
 write(manifest, m)
 
 keep = '\n# pilot\n-keep class %s.WryActivity { public java.lang.String pilot(java.lang.String, java.lang.String); }\n' % pkg + \
-    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap'))
+    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotInbox'))
 r = read(rules)
 if '# pilot\n' not in r:
     write(rules, r + keep)

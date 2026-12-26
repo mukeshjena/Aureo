@@ -66,12 +66,17 @@ pub fn DataControlsPage(
                                     crate::online::content::delete_all_pictures(&dir);
                                 }
                                 let _ = memory::clear(&ctx.db, &ctx.owner_id);
+                                let _ = crate::storage::repos::library::clear(&ctx.db, &ctx.owner_id);
+                                crate::git::hub::lab::keep(&ctx, "");
                                 crate::agent::jobs::forget_of(None);
                                 let _ = crate::storage::repos::code::delete_all(&ctx.db, &ctx.owner_id);
                                 let _ = crate::storage::repos::pilot::clear(&ctx.db, &ctx.owner_id);
                                 for p in profiles::list(&ctx.db, &ctx.owner_id).unwrap_or_default() {
                                     let _ = ctx.platform.secret_delete(&p.secret_name);
                                     let _ = profiles::delete(&ctx.db, &ctx.owner_id, &p.id);
+                                }
+                                for s in crate::mcp::all(&ctx) {
+                                    crate::mcp::remove(&ctx, &s.id);
                                 }
                                 let _ = settings::clear(&ctx.db, &ctx.owner_id);
                                 current.set(None);

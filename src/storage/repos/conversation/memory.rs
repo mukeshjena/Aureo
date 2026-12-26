@@ -7,7 +7,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use crate::storage::{Db, StorageError};
 
 /// Most facts one person can have. All of them are shown to a model at every look.
-pub const MOST: usize = 100;
+pub const MOST: usize = 200;
 
 /// A remembered fact.
 #[derive(Debug, Clone, PartialEq)]

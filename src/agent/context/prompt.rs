@@ -152,18 +152,38 @@ impl Surroundings {
         Self {
             rules: house_rules(ws),
             more: format!(
-                "{}{}{}{}{}{}",
+                "{}{}{}{}{}{}{}",
                 if loose { LOOSE } else { "" },
                 skills::told(ctx, ws),
                 connected(ctx),
                 helping(ws),
                 crate::learn::hints::code(ctx.suggests_next()),
                 memory::about_person(ctx).map_or(String::new(), |f| f + "\n\n"),
+                of_project(ctx, project),
             ),
             runs: shell::possible() && matches!(ws, Workspace::Dir(_)),
         }
     }
 }
+
+/// What the person had the app remember about this project, and how the agent keeps its own notes.
+fn of_project(ctx: &Ctx, project: &str) -> String {
+    let kept = memory::project(ctx, project);
+    let mut out = String::new();
+    if !kept.is_empty() {
+        out.push_str(&format!(
+            "What the person wants remembered about this project:\n{kept}\n\n"
+        ));
+    }
+    out.push_str(KEEP_NOTES);
+    out
+}
+
+/// So that the next conversation about the project need not find out the same again.
+const KEEP_NOTES: &str = "When you find out something about this project that later work needs and the files do not \
+show at once (how to build, test and start it here, a decision and its reason, a trap), keep it in a short AGENTS.md in the \
+project's folder: add to the one that is there, at most a few lines each time, never secrets. Do this only for projects \
+with code of some size, not for a single page or document.\n\n";
 
 /// For the folder in which people work without a project of their own.
 const LOOSE: &str =

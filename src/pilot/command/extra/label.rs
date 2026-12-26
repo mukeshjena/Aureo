@@ -19,9 +19,12 @@ pub fn app_label(app: &App) -> String {
         App::Run { line, .. } => quoted(text::ASKED_TO_RUN, line),
         App::Make(what) => quoted(text::ASKED_TO_MAKE, what),
         App::Routines => text::LISTED_ROUTINES.into(),
-        App::Routine { name, at, .. } => {
-            format!("{} {}, {}", text::SAVED_ROUTINE, short(name), clock(*at))
+        App::Routine { name, at, cue, .. } => {
+            let when = at.map_or_else(|| (*cue).to_string(), clock);
+            format!("{} {}, {when}", text::SAVED_ROUTINE, short(name))
         }
+        App::Inbox => text::READ_INBOX.into(),
+        App::Answer { who, .. } => format!("{} {}", text::ANSWERED, short(who)),
         App::DropRoutine(name) => format!("{} {}", text::DROPPED_ROUTINE, short(name)),
         App::Chat(question) => quoted(text::STARTED_CHAT, question),
         App::Later(_) | App::Beside(_) | App::Forward => text::PUT_OFF.into(),

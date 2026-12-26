@@ -70,6 +70,12 @@ pub struct Access {
     pub contacts: bool,
     pub phone: bool,
     pub notify: bool,
+    /// Notifications can be read.
+    pub inbox: bool,
+    /// The place, also while the app is not open.
+    pub place: bool,
+    /// The phone can hear "Hey Flora".
+    pub call: bool,
     /// All files of the phone, for projects outside the app's own folder.
     pub files: bool,
     /// Android does not put the app to sleep.

@@ -85,6 +85,12 @@ object PilotRoutines {
         Pilot.init(c)
         val routine = stored(c).firstOrNull { it.getString("id") == id } ?: return
         arm(c, routine)
+        begin(c, routine)
+    }
+
+    /** Runs it now, or as soon as the phone can be used. */
+    fun begin(c: Context, routine: JSONObject) {
+        val id = routine.getString("id")
         if (ready(c)) {
             Pilot.routine(c, id, false)
             return
@@ -159,7 +165,10 @@ class PilotRoutine : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         try {
             val id = intent.data?.lastPathSegment
-            if (id == null) PilotRoutines.armAll(c) else PilotRoutines.due(c, id)
+            if (id == null) {
+                PilotRoutines.armAll(c)
+                PilotWatch.begin(c)
+            } else PilotRoutines.due(c, id)
         } catch (e: Throwable) {
         }
     }

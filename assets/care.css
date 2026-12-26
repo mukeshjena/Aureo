@@ -30,3 +30,6 @@
 .hub-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .hub-words { max-height: 40vh; overflow-y: auto; font-size: 14.5px; }
 .hub-file summary { min-height: 40px; display: flex; align-items: center; overflow-wrap: anywhere; font-size: 13.5px; }
+
+.lesson { display: flex; flex-direction: column; gap: 8px; padding: 16px; margin-bottom: 16px; border-radius: var(--r-card); background: var(--accent-soft); } .lesson p { margin: 0; }
+.routine-time.cue { font-size: 15px; }

@@ -298,6 +298,7 @@ fn a_routine_waits_for_the_task_before_it() {
         at: None,
         days: routines::EVERY_DAY,
         on: true,
+        cue: String::new(),
         created_at: 1,
     };
     routines::save(&b.ctx.db, &b.ctx.owner_id, &r).expect("save");

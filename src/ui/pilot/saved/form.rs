@@ -2,10 +2,11 @@
 
 use dioxus::prelude::*;
 
-use crate::config::pilot_strings as text;
+use crate::config::{care_strings as care, pilot_strings as text};
 use crate::pilot;
 use crate::state::{now_secs, Ctx};
 use crate::storage::repos::routines::{self as store, Routine};
+use crate::ui::components::forms::dropdown::{Choice, Dropdown};
 use crate::ui::components::icon::{Glyph, Icon};
 use crate::ui::sheets::Popup;
 
@@ -19,6 +20,7 @@ pub struct Draft {
     time: String,
     days: u8,
     on: bool,
+    cue: String,
 }
 
 impl Default for Draft {
@@ -31,6 +33,7 @@ impl Default for Draft {
             time: String::new(),
             days: store::EVERY_DAY,
             on: true,
+            cue: String::new(),
         }
     }
 }
@@ -62,6 +65,7 @@ impl Draft {
             time: r.at.map(store::clock).unwrap_or_default(),
             days: r.days,
             on: r.on,
+            cue: r.cue.clone(),
         }
     }
 
@@ -83,6 +87,7 @@ impl Draft {
             at,
             days: self.days,
             on: self.on,
+            cue: self.cue.clone(),
             created_at: if self.id.is_some() {
                 self.created_at
             } else {
@@ -90,6 +95,106 @@ impl Draft {
             },
         })
     }
+}
+
+/// The names of the cues that need to know where the phone is.
+const HERE: [(&str, &str); 4] = [
+    ("place+:", care::CUE_ARRIVE),
+    ("place-:", care::CUE_LEAVE),
+    ("wifi+:", care::CUE_WIFI),
+    ("wifi-:", care::CUE_WIFI_GONE),
+];
+
+/// What a cue is called, for lists.
+pub fn cue_name(cue: &str) -> String {
+    let named = |p: &str, label: &str| {
+        let rest = cue.strip_prefix(p)?;
+        Some(match p.starts_with("wifi") {
+            true => format!("{label}: {rest}"),
+            false => label.to_string(),
+        })
+    };
+    HERE.iter()
+        .find_map(|(p, label)| named(p, label))
+        .unwrap_or_else(|| {
+            match cue {
+                "charging" => care::CUE_CHARGING,
+                "unplugged" => care::CUE_UNPLUGGED,
+                "battery" => care::CUE_BATTERY,
+                "headphones" => care::CUE_HEADPHONES,
+                _ => care::CUE_TIME,
+            }
+            .to_string()
+        })
+}
+
+fn kind_of(d: &Draft) -> &str {
+    match d.cue.is_empty() {
+        true => "time",
+        false => &d.cue,
+    }
+}
+
+fn kinds(d: &Draft) -> Vec<Choice> {
+    let one = |id: &str, name: String| (id.to_string(), name, String::new());
+    let mut all = vec![one("time", care::CUE_TIME.into())];
+    all.extend(store::CUES.iter().map(|c| one(c, cue_name(c))));
+    // The chosen place or network stays in the list, next to choosing the one here.
+    if d.cue.contains(':') {
+        all.push(one(&d.cue, cue_name(&d.cue)));
+    }
+    let here = HERE.iter().map(|(p, label)| {
+        (
+            p.to_string(),
+            format!("{label} ({})", care::HERE),
+            String::new(),
+        )
+    });
+    all.extend(here);
+    all
+}
+
+/// Takes a choice; for "here" the phone is asked where it is.
+fn pick(draft: Signal<Option<Draft>>, kind: String) {
+    let put = move |mut draft: Signal<Option<Draft>>, cue: String| {
+        if let Some(d) = draft.write().as_mut() {
+            d.cue = cue;
+            d.on = true;
+        }
+    };
+    if !kind.ends_with(':') {
+        return put(draft, if kind == "time" { String::new() } else { kind });
+    }
+    if pilot::access().is_some_and(|a| !a.place) {
+        crate::ui::toast(care::PLACE_FIRST);
+        pilot::grant("place");
+        return;
+    }
+    crate::ui::toast(care::LOOKING_HERE);
+    spawn(async move {
+        let found = tokio::task::spawn_blocking(pilot::here).await;
+        let found = found.unwrap_or_else(|e| Err(e.to_string()));
+        let cue = match (found, kind.starts_with("wifi")) {
+            (
+                Ok(pilot::Here {
+                    wifi: Some(name), ..
+                }),
+                true,
+            ) => Some(format!("{kind}{name}")),
+            (
+                Ok(pilot::Here {
+                    at: Some((lat, lng)),
+                    ..
+                }),
+                false,
+            ) => Some(format!("{kind}{lat:.5},{lng:.5}")),
+            _ => None,
+        };
+        match cue {
+            Some(cue) => put(draft, cue),
+            None => crate::ui::toast(care::NOT_HERE),
+        }
+    });
 }
 
 /// The popup that writes one. It stands beside the page, not in it: the page scrolls and
@@ -108,7 +213,7 @@ pub fn RoutineForm(
         let Some(routine) = draft.peek().as_ref().and_then(|d| d.routine(now_secs())) else {
             return;
         };
-        if routine.at.is_some() {
+        if routine.alone() {
             crate::platform::ask_notify_permission();
         }
         match store::save(&ctx.db, &ctx.owner_id, &routine) {
@@ -120,7 +225,7 @@ pub fn RoutineForm(
             Err(_) => crate::ui::toast(text::NOT_SAVED),
         }
     };
-    let timed = store::minutes(&d.time).is_some();
+    let timed = d.cue.is_empty() && store::minutes(&d.time).is_some();
     rsx! {
         Popup { title: if d.id.is_some() { text::EDIT_ROUTINE } else { text::NEW_ROUTINE }, form: true, on_close: move |()| draft.set(None),
             div { class: "pilot-form",
@@ -128,9 +233,14 @@ pub fn RoutineForm(
                     oninput: move |e| { if let Some(d) = draft.write().as_mut() { d.name = e.value(); } } }
                 textarea { class: "field", "aria-label": text::ROUTINE_WHAT, placeholder: text::ROUTINE_WHAT, value: "{d.request}", rows: "3",
                     oninput: move |e| { if let Some(d) = draft.write().as_mut() { d.request = e.value(); } } }
-                label { span { "{text::ROUTINE_TIME}" }
-                    input { class: "field", r#type: "time", value: "{d.time}", oninput: move |e| { if let Some(d) = draft.write().as_mut() { d.time = e.value(); d.on = true; } } }
+                div { class: "pick-line",
+                    span { "{care::STARTS}" }
+                    Dropdown { label: care::STARTS, value: kind_of(&d).to_string(), choices: kinds(&d), on_pick: move |k: String| pick(draft, k) }
                 }
+                if !d.cue.is_empty() { p { class: "muted pilot-hint", "{care::CUE_NOTE}" } }
+                if d.cue.is_empty() { label { span { "{text::ROUTINE_TIME}" }
+                    input { class: "field", r#type: "time", value: "{d.time}", oninput: move |e| { if let Some(d) = draft.write().as_mut() { d.time = e.value(); d.on = true; } } }
+                } }
                 if timed {
                     div { class: "pilot-days", role: "group", "aria-label": text::ROUTINE_DAYS,
                         for (i, day) in text::DAYS.iter().enumerate() {

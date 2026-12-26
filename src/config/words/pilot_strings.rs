@@ -282,3 +282,7 @@ pub const PRIVACY_LINES: [&str; 4] = [
     "Password fields are never read or filled in. Paying is always left to you.",
     "When no task runs, Flora reads and sends nothing. Work you started in the background goes on until it is ready.",
 ];
+
+pub const READ_INBOX: &str = "Read the notifications";
+pub const ANSWERED: &str = "Answered";
+pub const ASK_ANSWER: &str = "Answer {who}: “{text}”?";

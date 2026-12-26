@@ -175,7 +175,7 @@ mod tests {
                     VALUES ('a', 'p1', 'user', 'make it blue', 1, 2);
                  INSERT INTO code_titles VALUES ('a', 'p1', 2, 'Colours');
                  INSERT INTO pilot_tasks VALUES ('t1', 'a', 'open maps', 'Done.', 1, '[]', 1);
-                 INSERT INTO pilot_routines VALUES ('r1', 'a', 'Morning', 'play music', 425, 1, 31, 0);",
+                 INSERT INTO pilot_routines VALUES ('r1', 'a', 'Morning', 'play music', 425, 1, 31, 0, 'charging');",
             )
             .expect("rows");
         let ticked = messages::list(&src, "a", "c1").expect("messages")[0]

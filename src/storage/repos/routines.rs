@@ -15,6 +15,8 @@ pub struct Routine {
     pub days: u8,
     /// Switched off, it only runs by a tap.
     pub on: bool,
+    /// What starts it besides the time, as `cues` writes it; empty for nothing.
+    pub cue: String,
     pub created_at: i64,
 }
 
@@ -43,6 +45,7 @@ fn read(r: &Row<'_>) -> rusqlite::Result<Routine> {
         days: r.get(4)?,
         on: r.get(5)?,
         created_at: r.get(6)?,
+        cue: r.get(7)?,
     })
 }
 
@@ -50,7 +53,7 @@ fn read(r: &Row<'_>) -> rusqlite::Result<Routine> {
 pub fn list(db: &Db, owner: &str) -> Result<Vec<Routine>, StorageError> {
     let conn = db.lock()?;
     let mut stmt = conn.prepare_cached(
-        "SELECT id, name, request, at, days, active, created_at FROM pilot_routines
+        "SELECT id, name, request, at, days, active, created_at, cue FROM pilot_routines
          WHERE owner_id = ?1 ORDER BY created_at, rowid",
     )?;
     let rows = stmt.query_map(params![owner], read)?;
@@ -64,9 +67,9 @@ pub fn get(db: &Db, owner: &str, id: &str) -> Result<Option<Routine>, StorageErr
 /// Adds a routine, or changes the one with the same id.
 pub fn save(db: &Db, owner: &str, r: &Routine) -> Result<(), StorageError> {
     db.lock()?.execute(
-        "INSERT INTO pilot_routines (id, owner_id, name, request, at, days, active, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-         ON CONFLICT(id) DO UPDATE SET name = ?3, request = ?4, at = ?5, days = ?6, active = ?7
+        "INSERT INTO pilot_routines (id, owner_id, name, request, at, days, active, created_at, cue)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         ON CONFLICT(id) DO UPDATE SET name = ?3, request = ?4, at = ?5, days = ?6, active = ?7, cue = ?9
          WHERE owner_id = ?2",
         params![
             r.id,
@@ -76,7 +79,8 @@ pub fn save(db: &Db, owner: &str, r: &Routine) -> Result<(), StorageError> {
             r.at,
             r.days,
             r.on,
-            r.created_at
+            r.created_at,
+            r.cue
         ],
     )?;
     Ok(())
@@ -88,6 +92,32 @@ pub fn delete(db: &Db, owner: &str, id: &str) -> Result<(), StorageError> {
         params![owner, id],
     )?;
     Ok(())
+}
+
+impl Routine {
+    /// It starts by itself.
+    pub fn alone(&self) -> bool {
+        self.at.is_some() || !self.cue.is_empty()
+    }
+}
+
+/// The simple cues, as the phone knows them.
+pub const CUES: [&str; 4] = ["charging", "unplugged", "battery", "headphones"];
+
+/// Whether a cue is one the phone understands; a restored backup may hold anything.
+pub fn is_cue(cue: &str) -> bool {
+    let place = |c: &str| {
+        let (lat, lng) = c.split_once(',')?;
+        let (lat, lng): (f64, f64) = (lat.parse().ok()?, lng.parse().ok()?);
+        (lat.abs() <= 90.0 && lng.abs() <= 180.0).then_some(())
+    };
+    CUES.contains(&cue)
+        || ["wifi+:", "wifi-:"]
+            .iter()
+            .any(|p| cue.strip_prefix(p).is_some_and(|n| !n.is_empty()))
+        || ["place+:", "place-:"]
+            .iter()
+            .any(|p| cue.strip_prefix(p).and_then(place).is_some())
 }
 
 #[cfg(test)]
@@ -107,6 +137,7 @@ mod tests {
             at: minutes("07:05"),
             days: EVERY_DAY,
             on: true,
+            cue: String::new(),
             created_at: 1,
         };
         save(&db, "a", &r).expect("add");

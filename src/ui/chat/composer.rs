@@ -46,8 +46,8 @@ impl Prefill {
 
 /// A file that was picked and copied into the app.
 #[derive(Deserialize)]
-struct Picked {
-    name: String,
+pub struct Picked {
+    pub name: String,
     #[serde(default)]
     path: Option<String>,
     #[serde(default)]
@@ -56,7 +56,7 @@ struct Picked {
 
 impl Picked {
     /// Its words; reading a large one takes a moment.
-    async fn read(&self) -> Result<crate::made::words::Read, String> {
+    pub async fn read(&self) -> Result<crate::made::words::Read, String> {
         let Some(path) = self.path.clone() else {
             return Err(self.error.clone().unwrap_or_default());
         };

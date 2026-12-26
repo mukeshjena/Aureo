@@ -27,7 +27,7 @@ use crate::state::stream::{run_with_failover, Partial, Pause, Route};
 use crate::state::{now_secs, versions, Ctx};
 use crate::storage::repos::memory::Origin;
 use crate::storage::repos::stats::{self};
-use crate::storage::repos::{chats, marks, messages, settings};
+use crate::storage::repos::{chats, library, marks, messages, settings};
 use crate::ui::chat_panels::metrics_bar::Live;
 use crate::ui::pages::chat_support::{
     budget, finish_err, finish_ok, key_auto, mark_exhausted, new_message, visible_path,
@@ -36,6 +36,9 @@ use crate::ui::pages::chat_support::{
 
 /// Added to the system prompt while the answer is being read out.
 const VOICE_HINT: &str = "You are talking out loud with the user in a live voice conversation. Usually say one to three sentences. Answer first, and ask a short follow-up only when it helps. No code; if the answer needs code or a long list, give the gist and offer to write it out in the chat.";
+
+/// Passages of the person's own files that go with a request.
+const OWN_PASSAGES: usize = 5;
 
 /// One request for a reply. It works on its own copy of the chat, so opening another chat or
 /// screen changes nothing for it.
@@ -191,12 +194,12 @@ impl Turn {
         self.runs.mark_saved(&self.chat_id);
     }
 
-    fn system(&self, ctx: &Ctx, chat: Option<&Chat>) -> Option<String> {
+    fn system(&self, ctx: &Ctx, chat: Option<&Chat>, about: &str) -> Option<String> {
         if is_temporary(ctx, &self.chat_id) {
             // No memory in a temporary chat.
             return system_prompt(&ctx.personal_instructions(), None, &[], None, 0);
         }
-        ctx.system_for(chat)
+        ctx.system_for(chat, about)
     }
 
     /// Folds older messages into the chat's summary once the context window is nearly full, so
@@ -279,7 +282,10 @@ impl Turn {
         for m in &mut path {
             m.content = content::for_model(&m.content);
         }
-        let mut system = self.system(ctx, chat.as_ref()).unwrap_or_default();
+        let last = path.iter().rfind(|m| m.kind == MessageKind::User);
+        let asked_words = last.map(|m| m.content.clone()).unwrap_or_default();
+        let system = self.system(ctx, chat.as_ref(), &asked_words);
+        let mut system = system.unwrap_or_default();
         if !system.is_empty() {
             system.push_str("\n\n");
         }
@@ -319,6 +325,15 @@ impl Turn {
             if let Some(how) = skills::for_chat(ctx, &m.content, terminal.is_some()) {
                 m.content.push_str("\n\n");
                 m.content.push_str(&how);
+            }
+        }
+        let last = path.iter_mut().rfind(|m| m.kind == MessageKind::User);
+        if let Some(m) = last.filter(|_| !is_temporary(ctx, &self.chat_id)) {
+            let asked: String = asked_words.chars().take(1_000).collect();
+            let found = library::find(&ctx.db, &ctx.owner_id, &asked, OWN_PASSAGES);
+            if let Some(own) = library::block(&found.unwrap_or_default()) {
+                m.content.push_str("\n\n");
+                m.content.push_str(&own);
             }
         }
         if !start.is_empty() {

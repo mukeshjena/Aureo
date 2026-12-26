@@ -50,14 +50,15 @@ impl Ctx {
         with_name(&name, &self.global_instructions())
     }
 
-    /// System prompt for a request in `chat`.
-    pub fn system_for(&self, chat: Option<&Chat>) -> Option<String> {
+    /// System prompt for a request in `chat` that says `about`.
+    pub fn system_for(&self, chat: Option<&Chat>, about: &str) -> Option<String> {
+        let cap = self.cfg.limits.memory_cap_tokens as usize * MEMORY_CHARS_PER_TOKEN;
         system_prompt(
             &self.personal_instructions(),
             chat.and_then(|c| c.instructions.as_deref()),
-            &crate::memory::facts(self),
+            &crate::memory::facts_for(self, about, cap),
             chat.and_then(|c| c.summary.as_deref()),
-            self.cfg.limits.memory_cap_tokens as usize * MEMORY_CHARS_PER_TOKEN,
+            cap,
         )
     }
 }

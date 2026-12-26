@@ -20,7 +20,7 @@ use serde_json::json;
 use crate::state::session::taps;
 use crate::state::Ctx;
 use crate::storage::repos::code::Place;
-use crate::storage::repos::routines;
+use crate::storage::repos::{routines, settings};
 pub use gate::{has, names_a_secret, words};
 use hands::{Event, Hands, Phone};
 use run::Pilot;
@@ -94,8 +94,15 @@ fn fetch_replies(ctx: &Ctx) {
 
 /// Tells the phone which saved requests run by themselves, and when.
 pub fn schedule(ctx: &Ctx) {
-    let timed: Vec<_> = routines::list(&ctx.db, &ctx.owner_id)
-        .unwrap_or_default()
+    let all = routines::list(&ctx.db, &ctx.owner_id).unwrap_or_default();
+    let cues: Vec<_> = all
+        .iter()
+        .filter(|r| r.on && routines::is_cue(&r.cue))
+        .map(|r| json!({ "id": r.id, "name": r.name, "cue": r.cue }))
+        .collect();
+    let wake = settings::get_bool(&ctx.db, &ctx.owner_id, KEY_WAKE, false);
+    let _ = Phone.call("watch", json!({ "cues": cues, "wake": wake }));
+    let timed: Vec<_> = all
         .into_iter()
         .filter(|r| r.on && r.days != 0)
         .filter_map(|r| {
@@ -103,6 +110,64 @@ pub fn schedule(ctx: &Ctx) {
         })
         .collect();
     let _ = Phone.call("routines", json!({ "list": timed }));
+}
+
+/// Setting: the phone listens for "Hey Flora".
+pub const KEY_WAKE: &str = "pilot.wake";
+
+/// Where the phone is.
+pub struct Here {
+    /// The name of its Wi-Fi network.
+    pub wifi: Option<String>,
+    /// Its place, as latitude and longitude.
+    pub at: Option<(f64, f64)>,
+}
+
+/// Where the phone is now: the name of its Wi-Fi network, and its place.
+pub fn here() -> Result<Here, String> {
+    let v = Phone.call("here", json!({}))?;
+    let at = v["lat"].as_f64().zip(v["lng"].as_f64());
+    let wifi = v["wifi"].as_str().map(str::to_string);
+    Ok(Here { wifi, at })
+}
+
+/// Begins to watch how the person does something.
+pub fn show_me() -> Result<(), String> {
+    Phone.call("lesson", json!({ "on": true })).map(|_| ())
+}
+
+/// Ends it, and gives the steps as a request; empty when nothing was seen.
+pub fn shown() -> Result<String, String> {
+    let v = Phone.call("lesson", json!({ "on": false }))?;
+    let all = v["steps"].as_array().cloned().unwrap_or_default();
+    let steps: Vec<(String, String)> = all
+        .iter()
+        .filter_map(|s| Some((s["do"].as_str()?.into(), s["what"].as_str()?.into())))
+        .collect();
+    Ok(lesson(&steps))
+}
+
+/// What was shown, in words that can be read, changed and done again.
+fn lesson(steps: &[(String, String)]) -> String {
+    let lines: Vec<String> = steps
+        .iter()
+        // Codes and passwords are never part of what is done again.
+        .filter(|(_, w)| !gate::names_a_secret(w) && !gate::tells_a_secret(w))
+        .enumerate()
+        .map(|(i, (what, words))| {
+            let line = match what.as_str() {
+                "open" => format!("open {words}"),
+                "type" => format!("type \"{words}\""),
+                "hold" => format!("press and hold \"{words}\""),
+                _ => format!("tap \"{words}\""),
+            };
+            format!("{}. {line}", i + 1)
+        })
+        .collect();
+    match lines.is_empty() {
+        true => String::new(),
+        false => format!("Do these steps the way I showed them, and find your way if something looks different:\n{}", lines.join("\n")),
+    }
 }
 
 /// Asks Android to put the Pilot tile into Quick Settings.
@@ -228,4 +293,23 @@ pub fn listen() {
         p.cut_in();
     }
     let _ = Phone.call("listen", json!({}));
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn what_was_shown_becomes_a_request() {
+        let s = |a: &str, b: &str| (a.to_string(), b.to_string());
+        let all = [
+            s("open", "Clock"),
+            s("tap", "Alarm"),
+            s("type", "my password is x1"),
+        ];
+        let words = super::lesson(&all);
+        assert!(
+            words.ends_with("1. open Clock\n2. tap \"Alarm\""),
+            "{words}"
+        );
+        assert_eq!(super::lesson(&[]), "");
+    }
 }

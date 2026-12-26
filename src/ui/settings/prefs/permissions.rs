@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 
-use crate::config::pilot_strings as text;
+use crate::config::{care_strings as care, pilot_strings as text};
 use crate::pilot::{self, Access};
 use crate::state::session::Nav;
 use crate::ui::components::icon::{Glyph, Icon};
@@ -60,6 +60,20 @@ fn groups(a: &Access) -> [(&'static str, Vec<Row>); 2] {
             a.dnd,
             "dnd",
         ),
+        (
+            Glyph::Bell,
+            care::INBOX_ACCESS,
+            care::INBOX_WHY,
+            a.inbox,
+            "inbox",
+        ),
+        (
+            Glyph::Map,
+            care::PLACE_ACCESS,
+            care::PLACE_WHY,
+            a.place,
+            "place",
+        ),
     ];
     let app = vec![
         (Glyph::Mic, text::NEED_MIC, text::NEED_MIC_WHY, a.mic, "mic"),
@@ -97,7 +111,7 @@ fn tally(a: &Access) -> (usize, usize) {
 /// Where to look in Android's settings to take `what` back.
 fn way_back(what: &str) -> &'static str {
     match what {
-        "mic" | "contacts" | "phone" => text::BACK_RUNTIME,
+        "mic" | "contacts" | "phone" | "place" => text::BACK_RUNTIME,
         "service" => text::BACK_SERVICE,
         "battery" => text::BACK_BATTERY,
         _ => text::BACK_SWITCH,
@@ -187,7 +201,7 @@ mod tests {
             files: true,
             ..Access::default()
         };
-        assert_eq!(tally(&a), (2, 9));
+        assert_eq!(tally(&a), (2, 11));
         let names: Vec<&str> = groups(&a)
             .iter()
             .flat_map(|g| g.1.iter().map(|r| r.4))

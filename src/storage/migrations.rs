@@ -234,6 +234,17 @@ const MIGRATIONS: &[&str] = &[
         owner_id TEXT NOT NULL REFERENCES owners(owner_id),
         folder TEXT NOT NULL
      );",
+    // What besides the time starts a routine: power, a network, headphones, a place.
+    "ALTER TABLE pilot_routines ADD COLUMN cue TEXT NOT NULL DEFAULT '';",
+    // The person's own files, as words that can be looked up.
+    "CREATE TABLE library (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES owners(owner_id),
+        name TEXT NOT NULL,
+        letters INTEGER NOT NULL,
+        added_at INTEGER NOT NULL
+     );
+     CREATE VIRTUAL TABLE library_fts USING fts5(words, file_id UNINDEXED, owner_id UNINDEXED, tokenize = 'unicode61');",
 ];
 
 /// Applies every migration newer than the stored `user_version`.
