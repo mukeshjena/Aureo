@@ -44,7 +44,7 @@ request. Add it in the app as a custom provider.
 2. `bash scripts/build_android.sh` builds a debug version and installs it. With several phones, set `DEVICE` to the serial
    that `adb devices` shows.
 
-The first build also fetches the speech library (37 MB) and checks its SHA-256.
+The first build also fetches the speech library (37 MB) and the small model for "Hey Flora", and checks their SHA-256.
 
 A debug version and a release have different signatures, so Android does not install one over the other.
 

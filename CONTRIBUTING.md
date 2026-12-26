@@ -32,6 +32,7 @@ for most changes. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows where thing
 Some things that keep the code easy to work with:
 
 - Texts people see are in `src/config/words`, limits and timeouts in `aureo.toml`, providers in `providers.toml`.
+- Kotlin for Flora goes into files of its own in `assets/android/pilot`, not into the scripts. The CI builds the Android app on each push.
 - What differs between Android and a computer goes through `src/platform`.
 - A changed database needs a new migration. Never change an old one.
 - Limits of Flora and Swift are there to protect people. A change to them needs its reason in the pull request, and tests.

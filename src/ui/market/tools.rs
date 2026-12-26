@@ -205,7 +205,7 @@ fn Entry(page: Nav, id: String, name: String, about: String, now: Now, waits: bo
     rsx! {
         div { class: "shelf-row",
             Tile { id, name: name.clone() }
-            span { class: "shelf-text", strong { "{name}" } small { "{about}" if let Some(mb) = size { " \u{b7} {care::ABOUT_SIZE} {size_of(mb * 1_000_000)}" } } }
+            span { class: "shelf-text", strong { "{name}" } small { if let Some(mb) = size { "{size_of(mb * 1_000_000)} \u{b7} " } "{about}" } }
             match now {
                 Now::Absent if waits => rsx! { span { class: "shelf-btn busy", i { class: "spin" } "{text::WAITING}" } },
                 Now::Absent => rsx! { button { class: "shelf-btn", "aria-label": "{text::ADD} {name}", onclick: move |_| {

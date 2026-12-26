@@ -5,17 +5,19 @@ use dioxus::prelude::*;
 use crate::agent::replace::{self, Place};
 use crate::agent::workspace::Workspace;
 use crate::config::care_strings as text;
+use crate::ui::components::forms::toggle::Toggle;
 use crate::ui::components::icon::{Glyph, Icon};
 use crate::ui::sheets::Popup;
 
 #[component]
 pub fn Replace(
     root: String,
+    start: String,
     on_open: EventHandler<String>,
     on_done: EventHandler<()>,
     on_close: EventHandler<()>,
 ) -> Element {
-    let mut what = use_signal(String::new);
+    let mut what = use_signal(|| start);
     let mut with = use_signal(String::new);
     let mut exact = use_signal(|| true);
     let mut sure = use_signal(|| false);
@@ -34,9 +36,9 @@ pub fn Replace(
     rsx! {
         Popup { title: text::FIND_ALL.to_string(), wide: true, on_close,
             div { class: "form replace-form",
-                input { r#type: "search", autocapitalize: "off", autocomplete: "off", spellcheck: "false", "aria-label": text::FIND, placeholder: text::FIND, value: "{what}", oninput: move |e| { what.set(e.value()); sure.set(false); } }
+                input { r#type: "search", autofocus: true, autocapitalize: "off", autocomplete: "off", spellcheck: "false", "aria-label": text::FIND, placeholder: text::FIND, value: "{what}", oninput: move |e| { what.set(e.value()); sure.set(false); } }
                 input { autocapitalize: "off", autocomplete: "off", spellcheck: "false", "aria-label": text::REPLACE_WITH, placeholder: text::REPLACE_WITH, value: "{with}", oninput: move |e| with.set(e.value()) }
-                label { class: "replace-exact", input { r#type: "checkbox", checked: exact(), onchange: move |e| { exact.set(e.checked()); sure.set(false); } } "{text::SAME_LETTERS}" }
+                Toggle { label: text::SAME_LETTERS.to_string(), value: exact(), on_change: move |on: bool| { exact.set(on); sure.set(false); } }
                 div { class: "form-acts",
                     if !before.read().is_empty() {
                         button { class: "outline", onclick: move |_| {

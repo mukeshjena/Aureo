@@ -10,7 +10,8 @@ work of others, which keeps its own licence. The full texts are in [`licenses/`]
 | PRoot (`libproot.so` and its loaders) | GPL-2.0-or-later, [text](licenses/GPL-2.0.txt) | [termux/proot](https://github.com/termux/proot) |
 | talloc (`libtalloc.so`) | LGPL-3.0-or-later, [text](licenses/LGPL-3.0.txt) | [talloc.samba.org](https://talloc.samba.org) |
 | libandroid-shmem | BSD-3-Clause, [text](licenses/libandroid-shmem-BSD-3-Clause.txt) | [termux/libandroid-shmem](https://github.com/termux/libandroid-shmem) |
-| sherpa-onnx 1.13.8, with a shortened copy of its `Tts.kt` | Apache-2.0, [text](licenses/Apache-2.0.txt) | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| sherpa-onnx 1.13.8, with shortened copies of its `Tts.kt`, `KeywordSpotter.kt`, `OnlineStream.kt` and `OnlineRecognizer.kt` | Apache-2.0, [text](licenses/Apache-2.0.txt) | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| Keyword model `sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`, for "Hey Flora" | Apache-2.0, [text](licenses/Apache-2.0.txt) | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) |
 | ONNX Runtime, inside sherpa-onnx | MIT, [text](licenses/ONNX-Runtime-MIT.txt) | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) |
 | eSpeak NG, inside sherpa-onnx | GPL-3.0-or-later, [text](LICENSE) | [espeak-ng/espeak-ng](https://github.com/espeak-ng/espeak-ng) |
 | xterm.js | MIT, [text](licenses/xterm.js-MIT.txt) | [xtermjs/xterm.js](https://github.com/xtermjs/xterm.js) |

@@ -13,7 +13,7 @@
 .compare-text { flex: 1; max-height: 52vh; overflow-y: auto; overscroll-behavior-y: contain; font-size: 15px; }
 .compare-one > button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch); border-radius: var(--r-field); font-weight: 600; }
 .compare-ask { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); margin: 0 16px 12px; padding: 0 18px; border-radius: var(--r-field); background: var(--well); color: var(--fg); font-weight: 600; }
-.versions-all { min-height: 36px; padding: 0 8px; border-radius: 10px; color: inherit; font: inherit; }
+.versions-all { flex: none; min-height: 36px; min-width: 40px; padding: 0 6px; white-space: nowrap; border-radius: 10px; color: inherit; font: inherit; }
 .own-steps { display: flex; flex-direction: column; gap: 10px; } .own-steps p { margin: 0; }
 
 /* Builds, issues and pull requests of a repository. */
@@ -39,9 +39,8 @@
 
 /* Find and replace over all files. */
 .replace-form { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 8px; } .replace-form .form-acts { display: flex; gap: 8px; justify-content: flex-end; }
-.replace-exact { display: flex; align-items: center; gap: 10px; min-height: var(--touch); font-size: 14.5px; }
 .replace-list { display: flex; flex-direction: column; padding: 0 8px 12px; }
-.replace-row { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; text-align: left; background: none; color: inherit; overflow-wrap: anywhere; } .replace-row small { color: var(--fg-muted); font-size: 12.5px; } .replace-row code { font: 13px/1.5 var(--mono); }
+.replace-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px; border-radius: 10px; text-align: left; background: none; color: inherit; overflow-wrap: anywhere; } .replace-row small { color: var(--fg-muted); font-size: 12.5px; } .replace-row code { font: 13px/1.5 var(--mono); }
 .explorer-all { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 
 /* The editor: colours under a text whose letters are clear while nobody types. */
@@ -59,3 +58,10 @@
   .page .column.shelf { max-width: 1040px; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1040px; margin-inline: auto; }
 }
+.mem-clear + .section-title { margin-top: 28px; }
+/* a whole page on a phone stays readable where the phone cannot blur what is behind it */
+@media (max-width: 760px) { .side-right { background: color-mix(in srgb, var(--card) 86%, transparent); } }
+@media (max-width: 760px) { .sidebar { background: color-mix(in srgb, var(--card) 86%, transparent); } }
+.own-steps p { margin: 0 12px; }
+.side-block:not(:has(> :not([hidden]))) { display: none; }
+.explorer-find { width: calc(100% - 28px); box-sizing: border-box; }

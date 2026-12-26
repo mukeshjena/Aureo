@@ -53,17 +53,18 @@ pub fn Compare(
     rsx! {
         SheetFrame { page, title: text::COMPARE.to_string(), wide: true,
             div { class: "compare",
-                for m in replies {
+                if busy {
+                    article { class: "compare-one", header { strong { "{text::WRITING}" } }
+                        div { class: "compare-text", Said { content: writing.unwrap_or_default(), sources: Vec::new() } } }
+                }
+                // The newest first: it is the one just asked for.
+                for m in replies.into_iter().rev() {
                     article { key: "{m.id}", class: if m.id == shown { "compare-one kept" } else { "compare-one" },
                         header { strong { "{head(&m, &choices).0}" } small { "{head(&m, &choices).1}" } }
                         div { class: "compare-text", Said { content: ran::answer(&content::view(&m.content).reply), sources: Vec::new(), message: m.id.clone(), busy: true } }
                         button { class: if m.id == shown { "outline" } else { "solid" }, disabled: busy, onclick: { let id = m.id.clone(); move |_| { on_keep.call(id.clone()); page.sheet.set(None); } },
                             if m.id == shown { Icon { glyph: Glyph::Check } "{text::KEPT}" } else { "{text::KEEP}" } }
                     }
-                }
-                if busy {
-                    article { class: "compare-one", header { strong { "{text::WRITING}" } }
-                        div { class: "compare-text", Said { content: writing.unwrap_or_default(), sources: Vec::new() } } }
                 }
             }
             if can_ask && !fresh.is_empty() {

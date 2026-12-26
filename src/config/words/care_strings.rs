@@ -79,7 +79,6 @@ pub const OPENING_APP: &str = "Opening the app";
 pub const SIGN_IN_WEB: &str = "Sign in with the browser";
 pub const CONFIRM_THERE: &str = "Confirm in the browser\u{2026}";
 
-pub const ABOUT_SIZE: &str = "about";
 pub const TIGHT: &str =
     "There may not be enough free space for this. Tap again to try all the same.";
 pub const ANYWAY: &str = "Add anyway";
@@ -104,7 +103,7 @@ pub const SAVED_LINUX: &str = "The Linux system was copied";
 pub const NOT_SAVED_LINUX: &str = "The Linux system could not be copied:";
 
 pub const STARTS: &str = "Starts";
-pub const CUE_TIME: &str = "At a time, or by a tap";
+pub const CUE_TIME: &str = "At a time or tap";
 pub const CUE_CHARGING: &str = "When charging begins";
 pub const CUE_UNPLUGGED: &str = "When unplugged";
 pub const CUE_BATTERY: &str = "When the battery is low";

@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use super::kinds;
+use super::peek::zip::Zip;
 use super::peek::{self, Peek};
 
 /// Letters of one file that are sent along. More would push the conversation out.
@@ -13,6 +14,9 @@ const PICTURED: usize = 8;
 const WIDE: u32 = 1240;
 /// Letters on a page below which it is taken for a picture.
 const THIN: usize = 40;
+/// Bytes of one page in an archive.
+const PACKED: u64 = 24_000_000;
+const DAMAGED: &str = "This file cannot be read. It may be damaged or locked.";
 
 /// What a file holds for a model.
 #[derive(Debug, Default, PartialEq)]
@@ -121,6 +125,87 @@ fn pdf(file: &Path) -> Result<Read, &'static str> {
     })
 }
 
+/// One mark after the other out of a page, such as all `<item …>`.
+fn marks<'a>(page: &'a str, name: &'a str) -> impl Iterator<Item = &'a str> {
+    page.split('<').filter_map(move |t| {
+        let rest = t.strip_prefix(name)?;
+        rest.starts_with(char::is_whitespace)
+            .then(|| rest.split('>').next().unwrap_or_default())
+    })
+}
+
+fn value<'a>(mark: &'a str, name: &str) -> Option<&'a str> {
+    let from = mark.find(&format!(" {name}=\""))? + name.len() + 3;
+    mark[from..].split('"').next()
+}
+
+/// The words of a page, a line for each paragraph.
+fn lines(page: &str, ends: &[&str]) -> String {
+    let body = page.find("<body").map_or(page, |at| &page[at..]);
+    let mut marked = body.to_string();
+    for end in ends {
+        marked = marked.replace(end, "\u{1}");
+    }
+    let parts = marked.split('\u{1}').map(crate::online::tools::text_of);
+    parts
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The chapters of a book in the order in which they are read.
+fn chapters(book: &Zip) -> Vec<String> {
+    let names = book.names();
+    let pages = || {
+        names
+            .iter()
+            .filter(|n| n.ends_with("html") || n.ends_with(".htm"))
+    };
+    let plan = names.iter().find(|n| n.ends_with(".opf"));
+    let Some((plan, text)) = plan.and_then(|n| Some((n, book.read(n)?))) else {
+        return pages().cloned().collect();
+    };
+    let folder = plan.rfind('/').map_or("", |at| &plan[..=at]);
+    let order: Vec<String> = marks(&text, "itemref")
+        .filter_map(|r| value(r, "idref"))
+        .filter_map(|id| marks(&text, "item").find(|i| value(i, "id") == Some(id)))
+        .filter_map(|i| value(i, "href"))
+        .map(|href| format!("{folder}{}", href.replace("%20", " ")))
+        .filter(|n| names.contains(n))
+        .collect();
+    match order.is_empty() {
+        true => pages().cloned().collect(),
+        false => order,
+    }
+}
+
+/// OpenDocument files and books, which are pages in an archive.
+fn packed(file: &Path, ending: &str) -> Option<String> {
+    let zip = Zip::open(file)?;
+    if ending != "epub" {
+        let page = zip.whole("content.xml", PACKED)?;
+        let page = String::from_utf8_lossy(&page).replace("</table:table-cell>", " | ");
+        let ends = ["</text:h>", "</table:table-row>", "</draw:page>"];
+        return Some(match ending {
+            "ods" => lines(&page, &ends),
+            _ => lines(&page, &[ends[0], ends[1], ends[2], "</text:p>"]),
+        });
+    }
+    let mut out = String::new();
+    for name in chapters(&zip) {
+        if out.len() > MOST * 4 {
+            break;
+        }
+        let page = zip.whole(&name, PACKED).unwrap_or_default();
+        let ends = [
+            "</p>", "</h1>", "</h2>", "</h3>", "</h4>", "</li>", "</tr>", "</div>", "<br/>",
+        ];
+        out.push_str(&lines(&String::from_utf8_lossy(&page), &ends));
+        out.push_str("\n\n");
+    }
+    Some(out)
+}
+
 /// Reads a file for a message, or says why it cannot be read.
 pub fn read(file: &Path) -> Result<Read, &'static str> {
     let name = file
@@ -131,12 +216,19 @@ pub fn read(file: &Path) -> Result<Read, &'static str> {
     if ending == "pdf" {
         return pdf(file);
     }
+    if ["odt", "ods", "odp", "epub"].contains(&ending.as_str()) {
+        let words = packed(file, &ending).filter(|w| !w.trim().is_empty());
+        return Ok(Read {
+            words: shorten(words.ok_or(DAMAGED)?),
+            pictures: Vec::new(),
+        });
+    }
     let kind = kinds::of(name);
     let size = file.metadata().map_err(|_| "The file is gone.")?.len();
     let office = ["docx", "xlsx", "pptx", "zip", "csv", "tsv"].contains(&ending.as_str());
     if let Some(kind) = kind.filter(|_| office) {
         let look = peek::for_words(file, kind, size).and_then(of_look);
-        let words = look.ok_or("This file cannot be read. It may be damaged or locked.")?;
+        let words = look.ok_or(DAMAGED)?;
         return Ok(Read {
             words: shorten(words),
             pictures: Vec::new(),
@@ -160,6 +252,31 @@ mod tests {
         let out = read(&dir.join(name));
         std::fs::remove_dir_all(dir).ok();
         out
+    }
+
+    #[test]
+    fn open_documents_and_books_become_words() {
+        let pack = crate::made::peek::zip::pack;
+        let odt = "<x><office:body><text:h>Plan</text:h><text:p>One &amp; two</text:p></x>";
+        let read = with("a.odt", &pack(&[("content.xml", odt)])).expect("odt");
+        assert_eq!(read.words, "Plan\nOne & two");
+        let ods = "<table:table-row><table:table-cell><text:p>a</text:p></table:table-cell><table:table-cell><text:p>1</text:p></table:table-cell></table:table-row>";
+        let read = with("a.ods", &pack(&[("content.xml", ods)])).expect("ods");
+        assert_eq!(read.words, "a | 1 |");
+        let plan = r#"<item id="b" href="b.xhtml"/><item id="a" href="a.xhtml"/><itemref idref="a"/><itemref idref="b"/>"#;
+        let book = pack(&[
+            (
+                "O/b.xhtml",
+                "<head><title>x</title></head><body><p>Second</p></body>",
+            ),
+            ("O/a.xhtml", "<body><h1>First</h1></body>"),
+            ("O/c.opf", plan),
+        ]);
+        assert_eq!(
+            with("a.epub", &book).expect("book").words.trim(),
+            "First\n\nSecond"
+        );
+        assert!(with("a.epub", b"no zip").is_err());
     }
 
     #[test]

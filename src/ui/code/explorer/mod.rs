@@ -159,11 +159,11 @@ fn Explorer(view: Signal<PhoneView>, page: Nav, id: String, name: String, root: 
                 button { class: if finding() { "icon on" } else { "icon" }, "aria-label": code_strings::FIND_FILE, title: code_strings::FIND_FILE, onclick: move |_| { finding.toggle(); words.set(String::new()); }, Icon { glyph: Glyph::Search } }
             }
             if replacing() {
-                replace::Replace { root: root.clone(), on_open: move |p: String| { replacing.set(false); show(p); }, on_done: move |()| { turn += 1; nav.version += 1; }, on_close: move |()| replacing.set(false) }
+                replace::Replace { root: root.clone(), start: words.peek().clone(), on_open: move |p: String| { replacing.set(false); show(p); }, on_done: move |()| { turn += 1; nav.version += 1; }, on_close: move |()| replacing.set(false) }
             }
             if finding() {
-                button { class: "link-btn explorer-all", onclick: move |_| replacing.set(true), Icon { glyph: Glyph::Search } "{care::FIND_ALL}" }
                 input { class: "explorer-find", r#type: "search", autofocus: true, autocapitalize: "off", spellcheck: "false", "aria-label": code_strings::FIND_FILE, placeholder: code_strings::FIND_FILE, value: "{words}", oninput: move |e| words.set(e.value()) }
+                button { class: "link-btn explorer-all", onclick: move |_| replacing.set(true), Icon { glyph: Glyph::Search } "{care::FIND_ALL}" }
             }
             if let Some((into, dir)) = naming() {
                 NewEntry { key: "{into}{dir}", root: root.clone(), into: into.clone(), dir, on_done: move |made: Option<String>| {

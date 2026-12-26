@@ -23,14 +23,14 @@ pub fn FolderSheet(ctx: Ctx, page: Nav, chat: String, reload: Signal<u32>) -> El
     });
     rsx! {
         SheetFrame { page, title: text::FOLDER.to_string(), form: true,
-            div { class: "drop-list",
+            div { class: "folder-list",
                 for f in folders::names(&all) {
-                    button { key: "{f}", class: "drop-row", "aria-pressed": now.as_ref() == Some(&f), onclick: { let f = f.clone(); move |_| put.call(f.clone()) },
-                        Icon { glyph: Glyph::Folder } span { class: "drop-name", "{f}" } if now.as_ref() == Some(&f) { Icon { glyph: Glyph::Check } }
+                    button { key: "{f}", class: "sheet-row", "aria-pressed": now.as_ref() == Some(&f), onclick: { let f = f.clone(); move |_| put.call(f.clone()) },
+                        Icon { glyph: Glyph::Folder } span { class: "grow", "{f}" } if now.as_ref() == Some(&f) { Icon { glyph: Glyph::Check } }
                     }
                 }
                 if now.is_some() {
-                    button { class: "drop-row", onclick: move |_| put.call(String::new()), Icon { glyph: Glyph::Close } span { class: "drop-name", "{text::FOLDER_OUT}" } }
+                    button { class: "sheet-row", onclick: move |_| put.call(String::new()), Icon { glyph: Glyph::Close } span { class: "grow", "{text::FOLDER_OUT}" } }
                 }
             }
             div { class: "rename-row",
