@@ -219,6 +219,8 @@ pub fn Composer(
                         let at = desk.place();
                         let back = run::take_back(&at).join("\n\n");
                         run::stop(&at);
+                        // Builds and tests it started end with it; servers have a button of their own.
+                        crate::agent::jobs::stop_all(&at, false);
                         if !back.is_empty() && draft.peek().trim().is_empty() { draft.set(back); }
                     }, Icon { glyph: Glyph::Stop } }
                 }

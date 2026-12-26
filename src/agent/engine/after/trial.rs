@@ -5,6 +5,7 @@ use serde_json::json;
 
 use super::super::report::End;
 use super::super::{Session, Step, Turn};
+use super::proof;
 use crate::agent::pages;
 use crate::agent::workspace::Workspace;
 use crate::storage::repos::code::{self, Kind};
@@ -39,6 +40,11 @@ impl Session<'_> {
         }
         if let Some(step) = self.next_parts(ws, turn) {
             return step;
+        }
+        if turn.unproved && !turn.reminded && crate::agent::shell::possible() {
+            turn.reminded = true;
+            self.add(Kind::Result, proof::BUILD_IT, "[]");
+            return Step::Next;
         }
         if !turn.checked {
             turn.checked = true;

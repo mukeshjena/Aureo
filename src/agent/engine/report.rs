@@ -5,6 +5,7 @@ use serde_json::json;
 use super::{Session, Turn};
 use crate::agent::files::links;
 use crate::agent::kit;
+use crate::agent::pages;
 use crate::agent::workspace::Workspace;
 use crate::agent::{edit, undo};
 use crate::config::code_strings as text;
@@ -49,6 +50,7 @@ impl Session<'_> {
             .unwrap_or_default()
             .into_iter()
             .filter(|(path, _)| path.to_lowercase().ends_with(".html") && ws.has_file(path))
+            .filter(|(path, _)| !pages::is_built(ws, path))
             .flat_map(|(path, _)| {
                 links::missing(ws, &path)
                     .into_iter()

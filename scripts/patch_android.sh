@@ -960,7 +960,9 @@ for name in ('android.permission.READ_CONTACTS', 'android.permission.CALL_PHONE'
              # Brightness and rotation; do not disturb and silent. Both are given on a page of their own.
              'android.permission.WRITE_SETTINGS', 'android.permission.ACCESS_NOTIFICATION_POLICY',
              # Given once from a computer: the accessibility service is then on only during a task.
-             'android.permission.WRITE_SECURE_SETTINGS'):
+             'android.permission.WRITE_SECURE_SETTINGS',
+             # For the apps Swift builds: Android itself still asks before each one.
+             'android.permission.REQUEST_INSTALL_PACKAGES'):
     if '"%s"' % name not in m:
         m = m.replace(internet, internet + '\n    <uses-permission android:name="%s" />' % name, 1)
 # The reminders of routines come on the minute.

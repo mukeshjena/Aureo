@@ -2,6 +2,7 @@
 
 use dioxus::prelude::*;
 
+use crate::agent::jobs;
 use crate::config::pilot_strings as text;
 use crate::pilot::{self, How, Phase, Work};
 use crate::state::now_secs;
@@ -32,7 +33,7 @@ fn took(secs: i64) -> String {
 
 /// The rows that are shown at this time.
 fn shown(works: Vec<Work>, now: i64) -> Vec<Work> {
-    let fresh = |w: &Work| w.ended.is_none_or(|at| now - at < STAYS);
+    let fresh = |w: &Work| w.ended.is_none_or(|at| now - at < STAYS) || jobs::running(&w.at) > 0;
     works.into_iter().filter(fresh).collect()
 }
 
@@ -51,6 +52,15 @@ pub fn Tasks(works: Vec<Work>) -> Element {
             }
         }
     });
+    // A build or a server can go on after the work itself has ended.
+    let mut beside = use_signal(|| 0u64);
+    use_future(move || async move {
+        let mut changes = jobs::changes();
+        while changes.changed().await.is_ok() {
+            beside += 1;
+        }
+    });
+    let _ = beside();
     let now = now_secs().max(now());
     let works = shown(works, now);
     if works.is_empty() {
@@ -60,15 +70,19 @@ pub fn Tasks(works: Vec<Work>) -> Element {
         section { class: "pilot-works", "aria-label": text::BACKGROUND,
             div { class: "section-title", "{text::BACKGROUND}" }
             div { class: "card-list",
-                for w in works { Row { key: "{w.at.project}#{w.at.session}", work: w.clone(), now } }
+                for w in works { Row { key: "{w.at.project}#{w.at.session}", left: jobs::running(&w.at), work: w.clone(), now } }
             }
         }
     }
 }
 
 #[component]
-fn Row(work: Work, now: i64) -> Element {
-    let (class, state) = phase(&work);
+fn Row(work: Work, now: i64, left: usize) -> Element {
+    let left = work.ended.is_some() && left > 0;
+    let (class, state) = match left {
+        true => ("on", text::WORK_LEFT),
+        false => phase(&work),
+    };
     let long = took(work.ended.unwrap_or(now) - work.since);
     let (open, stop) = (work.at.clone(), work.at.clone());
     let name = work.name.clone();
@@ -80,7 +94,7 @@ fn Row(work: Work, now: i64) -> Element {
                 small { class: "muted", span { class: "pilot-work-state", "{state}" } " · {long}" }
                 if !work.doing.is_empty() { small { class: "muted pilot-work-doing", "{work.doing}" } }
             }
-            if work.ended.is_none() {
+            if work.ended.is_none() || left {
                 button { class: "icon", "aria-label": "{text::STOP} {name}", title: text::STOP, onclick: move |_| pilot::stop_work(&stop), Icon { glyph: Glyph::Stop } }
             } else {
                 Icon { glyph: Glyph::Chevron }

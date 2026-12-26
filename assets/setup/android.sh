@@ -28,7 +28,7 @@ if [ "$(dpkg --print-architecture)" != amd64 ]; then
   pkg qemu-user-static
   echo "Fetching aapt2"
   M=https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2
-  V=$(curl -fsSL $M/maven-metadata.xml | grep -o "<version>$AGP-[0-9]*" | cut -d'>' -f2)
+  V=$(curl -fsSL $M/maven-metadata.xml | grep -oE "<version>$AGP-[0-9]+</" | tr -dc '0-9.-')
   curl -fsSL -o aapt2.jar "$M/$V/aapt2-$V-linux.jar"
   mkdir -p $S/pc
   unzip -qo aapt2.jar aapt2 -d $S/pc && rm aapt2.jar && chmod +x $S/pc/aapt2

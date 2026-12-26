@@ -13,7 +13,47 @@ macro_rules! skill {
     };
 }
 
-pub const ALL: [Skill; 46] = [
+pub const ALL: [Skill; 54] = [
+    skill!(
+        "stack",
+        "What to build with",
+        "Picks the language and framework that fit the work"
+    ),
+    skill!(
+        "android",
+        "Android app",
+        "Kotlin and Compose, built here into an APK"
+    ),
+    skill!(
+        "flutter",
+        "Flutter",
+        "One app for Android, iPhone and the web"
+    ),
+    skill!(
+        "react-native",
+        "React Native",
+        "Mobile apps with Expo for people who know React"
+    ),
+    skill!(
+        "dotnet",
+        "C# and .NET",
+        "ASP.NET Core, Blazor, services and tools"
+    ),
+    skill!(
+        "frameworks",
+        "Web frameworks",
+        "Next.js, Vue, Svelte, Angular and Astro"
+    ),
+    skill!(
+        "desktop",
+        "Desktop programs",
+        "Tauri, Electron and Avalonia for PC and Mac"
+    ),
+    skill!(
+        "reverse-engineering",
+        "Reverse engineering (REA)",
+        "Shows how an app or program works inside, to rebuild it"
+    ),
     skill!(
         "clone-site",
         "Clone a website",

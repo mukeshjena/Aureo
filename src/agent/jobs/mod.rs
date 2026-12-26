@@ -190,7 +190,15 @@ impl Job {
 
     /// The program runs now.
     pub fn begin(&self, process: &Arc<Session>) {
-        lock(&self.state).process = Some(process.clone());
+        let stopped = {
+            let mut s = lock(&self.state);
+            s.process = Some(process.clone());
+            s.ender.is_some()
+        };
+        if stopped {
+            // Its end was asked for before it had begun.
+            process.end_surely();
+        }
     }
 
     /// It ended in the foreground, so its result is all there is to say.
@@ -333,10 +341,24 @@ impl Job {
             s.process.clone()
         };
         if let Some(p) = process {
-            p.kill();
+            p.end_surely();
             session::close(p.id);
         }
     }
+}
+
+/// Ends what still runs in the background of a conversation because the person wants it; `true`
+/// when there was something. Servers are left alone unless `servers`: they do no work.
+pub fn stop_all(at: &Place, servers: bool) -> bool {
+    let mut jobs = of(at);
+    jobs.retain(|j| j.end().is_none() && (servers || j.url().is_none()));
+    jobs.iter().for_each(|j| j.stop(Ender::Person));
+    !jobs.is_empty()
+}
+
+/// How many commands of a conversation run in the background.
+pub fn running(at: &Place) -> usize {
+    of(at).iter().filter(|j| j.end().is_none()).count()
 }
 
 /// The job a model means: by name, by its file, or the only one there is.

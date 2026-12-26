@@ -1,8 +1,8 @@
 //! Everything the Market offers for the terminal. Nothing of it is there until it is asked for.
 
 use super::scripts::{
-    ANDROID, ANDROID_GONE, FLUTTER, FLUTTER_GONE, KOTLIN, KOTLIN_GONE, LATEX, LATEX_GONE, LLAMA, NODE,
-    NODE_GONE, OFFICE, OFFICE_GONE, RUST,
+    ANDROID, ANDROID_GONE, FLUTTER, FLUTTER_GONE, KOTLIN, KOTLIN_GONE, LATEX, LATEX_GONE, LLAMA,
+    NODE, NODE_GONE, OFFICE, OFFICE_GONE, RUST,
 };
 use super::tools::{
     tool,

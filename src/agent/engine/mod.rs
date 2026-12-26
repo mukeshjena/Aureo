@@ -37,7 +37,7 @@ use crate::storage::repos::code::{self, Kind, Place, Project};
 use crate::storage::repos::memory::{Origin, Tally};
 use crate::storage::repos::{profiles, usage};
 use act::Done;
-use after::{eyes::Looks, trial};
+use after::{eyes::Looks, proof, trial};
 use report::End;
 pub use whole::run;
 
@@ -86,6 +86,10 @@ struct Turn {
     cuts: usize,
     overflowed: bool,
     condense: bool,
+    /// Code that has to be compiled was changed and not built or tested since.
+    unproved: bool,
+    /// It was told so once.
+    reminded: bool,
     /// The finished pages were already looked over for missing files.
     checked: bool,
     /// Replies in a row that held nothing usable.
@@ -458,6 +462,12 @@ impl Session<'_> {
             turn.looks.original.get_or_insert(o);
         }
         let changed: Vec<String> = done.iter().flat_map(Done::changed).collect();
+        let mut both = parsed.actions.iter().zip(&done);
+        if both.any(|(a, d)| d.ok && a.op() == "run" && proof::proves(a.target())) {
+            turn.unproved = false;
+        } else if changed.iter().any(|p| proof::is_compiled(p)) {
+            turn.unproved = true;
+        }
         let mut slips = None;
         if let Some(project) = self.project().filter(|_| !changed.is_empty()) {
             done.extend(self.supply(ws, turn, &changed).await);

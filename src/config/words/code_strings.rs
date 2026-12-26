@@ -176,6 +176,8 @@ pub const SHOW_EARLIER: &str = "Show earlier";
 pub const COPY: &str = "Copy";
 pub const COPY_MESSAGE: &str = "Copy message";
 pub const REUSE: &str = "Use again";
+pub const NEEDS_SERVER: &str =
+    "This app is built and has no page to open. Ask Swift to start it, then it opens here.";
 pub const NO_PAGE: &str = "There is no web page to preview in this project.";
 pub const NOT_A_PAGE: &str = "There is no such page:";
 pub const CLOSE_PREVIEW: &str = "Close preview";
@@ -318,6 +320,7 @@ pub const NOTIFY_WAITS: &str = "Aureo waits for a command";
 pub const STILL_RUNS: &str = "Still running:";
 pub const JOB_LINE: &str = "command running in the background";
 pub const JOBS_RUNNING: &str = "commands running in the background";
+pub const STOP_JOBS: &str = "Stop all background commands";
 pub const JOBS_TITLE: &str = "Background commands";
 pub const JOBS_NONE: &str = "Nothing is running in the background.";
 pub const JOB_DONE: &str = "Finished";

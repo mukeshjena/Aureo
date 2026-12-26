@@ -5,7 +5,7 @@ use dioxus::prelude::*;
 
 use super::desk::Desk;
 use super::session::steps::{use_jobs, JobCard, Jobs};
-use crate::agent::jobs::JobRow;
+use crate::agent::jobs::{self, JobRow};
 use crate::config::code_strings as text;
 use crate::state::session::Sheet;
 use crate::ui::components::icon::{Glyph, Icon};
@@ -30,11 +30,22 @@ pub fn JobsLine(desk: Desk) -> Element {
         return rsx! {};
     }
     rsx! {
-        button { class: "jobs-line", "aria-haspopup": "dialog", onclick: move |_| desk.sheet(Sheet::CodeJobs),
-            i { class: "job-dot", "aria-hidden": "true" }
-            span { "{count(running())}" }
-            Icon { glyph: Glyph::Chevron }
+        div { class: "jobs-row",
+            button { class: "jobs-line", "aria-haspopup": "dialog", onclick: move |_| desk.sheet(Sheet::CodeJobs),
+                i { class: "job-dot", "aria-hidden": "true" }
+                span { "{count(running())}" }
+                Icon { glyph: Glyph::Chevron }
+            }
+            button { class: "jobs-stop", "aria-label": text::STOP_JOBS, title: text::STOP_JOBS, onclick: move |_| stop_all(&list.peek()),
+                Icon { glyph: Glyph::Stop } "{text::STOP}"
+            }
         }
+    }
+}
+
+fn stop_all(list: &[JobRow]) {
+    for job in list.iter().filter(|j| j.end.is_none()) {
+        jobs::stop(&job.name);
     }
 }
 

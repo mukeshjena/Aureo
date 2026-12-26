@@ -14,7 +14,14 @@ use crate::storage::repos::settings;
 use crate::terminal::setup::tools;
 
 /// Files in which a project keeps its own instructions, the first found is used.
-const RULES: [&str; 4] = ["AGENTS.md", "AUREO.md", "CLAUDE.md", ".cursorrules"];
+const RULES: [&str; 6] = [
+    "AGENTS.md",
+    "AUREO.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".cursorrules",
+    ".github/copilot-instructions.md",
+];
 /// Most characters taken from that file.
 const RULES_KEPT: usize = 8000;
 
@@ -55,6 +62,7 @@ pub fn commands(auto: bool) -> String {
     COMMANDS
         .replace("{shell}", &place())
         .replace("{asking}", asking)
+        .replace("{storage}", STORAGE)
         .replace("{writing}", WRITING)
         .trim_end()
         .to_string()

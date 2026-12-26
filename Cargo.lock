@@ -138,6 +138,7 @@ dependencies = [
  "jni 0.21.1",
  "keyring",
  "ndk-context",
+ "nix",
  "portable-pty",
  "pulldown-cmark",
  "pulldown-latex",
