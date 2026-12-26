@@ -1,7 +1,7 @@
 """The Aureo voice (assets/android/voice and AureoVoice*.kt of assets/android/pilot) in the generated
 Android project: the speech library, its Kotlin side, the voice sample, the methods of the activity,
 the service that reads on with the screen off, and what R8 has to keep. Safe to run again."""
-import glob, hashlib, io, os, re, sys, urllib.request, zipfile
+import glob, hashlib, io, os, re, sys, tarfile, urllib.request, zipfile
 
 wa, manifest, rules = sys.argv[1:4]
 main = os.path.dirname(manifest)
@@ -62,6 +62,38 @@ for name in os.listdir('assets/android/voice'):
     if name.endswith(('.wav', '.patch', '.json')):
         with open(os.path.join('assets/android/voice', name), 'rb') as f:
             keep(os.path.join(main, 'assets', 'aureo', 'voice.wav' if name == 'aureo.wav' else name), f.read())
+
+# "Hey Flora": a small model that finds these words in what the microphone hears, on the phone.
+KWS = 'sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01'
+KWS_FROM = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/%s.tar.bz2' % KWS
+KWS_SUM = 'f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a'
+# How the model spells the words, with a name for what was found.
+KWS_WORDS = '\u2581HE Y \u2581F LO RA @HEY_FLORA\n'
+
+
+def call_model():
+    kept = os.path.join('target', 'aureo-voice', KWS + '.tar.bz2')
+    data = b''
+    if os.path.exists(kept):
+        with open(kept, 'rb') as f:
+            data = f.read()
+    if total(data) != KWS_SUM:
+        print('fetching the model for Hey Flora (18 MB, once)', flush=True)
+        with urllib.request.urlopen(KWS_FROM, timeout=120) as r:
+            data = r.read()
+        assert total(data) == KWS_SUM, 'the model is not the one expected'
+        keep(kept, data)
+    to = os.path.join(main, 'assets', 'aureo', 'call')
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:bz2') as t:
+        for part in ('encoder', 'decoder', 'joiner'):
+            name = '%s/%s-epoch-12-avg-2-chunk-16-left-64.int8.onnx' % (KWS, part)
+            keep(os.path.join(to, part + '.onnx'), t.extractfile(name).read())
+        keep(os.path.join(to, 'tokens.txt'), t.extractfile(KWS + '/tokens.txt').read())
+    keep(os.path.join(to, 'keywords.txt'), KWS_WORDS)
+
+
+call_model()
+keep(os.path.join(main, 'kotlin', 'com', 'k2fsa', 'sherpa', 'onnx', 'SherpaKws.kt'), read('assets/android/voice/SherpaKws.kt'))
 
 s = read(wa)
 pkg = re.search(r'^package\s+([\w.]+)', s, re.M).group(1)

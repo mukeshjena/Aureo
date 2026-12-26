@@ -79,7 +79,7 @@ body = """
                 it.putExtra("go", go)
                 android.app.PendingIntent.getActivity(this, 2, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
             }
-            val n = android.app.Notification.Builder(this, "running").setSmallIcon(applicationContext.resources.getIdentifier("ic_stat_aureo", "drawable", packageName))
+            val n = PilotNotice.builder(this, "running", "Running", 2).addAction(PilotNotice.stop(this, go)).setSmallIcon(applicationContext.resources.getIdentifier("ic_stat_aureo", "drawable", packageName))
                 .setContentTitle(title).setContentText(text).setProgress(all, done, all == 0).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).build()
             getSystemService(android.app.NotificationManager::class.java).notify(2, n)
         } catch (e: Exception) { }
@@ -153,6 +153,14 @@ parts = """
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/reach_widget" />
         </receiver>
+        <receiver android:name="PKG.ReachRoutines" android:label="Routines" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/reach_routines" />
+        </receiver>
+        <receiver android:name="PKG.ReachFlora" android:label="Flora" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/reach_flora" />
+        </receiver>
         """.replace('PKG', pkg).replace('TYPES', data(texts + ['image/*']))
 m = block(m, '<!-- reach -->', '<!-- /reach -->', parts, '</application>')
 if 'android.app.shortcuts' not in m:
@@ -164,7 +172,7 @@ write(manifest, m)
 r = read(rules)
 if '# reach\n' not in r:
     write(rules, r.rstrip('\n') + '\n\n# reach\n-keep class %s.WryActivity { public java.lang.String aureoOutside(); public void aureoKeyboard(); }\n' % pkg +
-          ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('ReachShare', 'ReachDoor', 'ReachWidget')))
+          ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('ReachShare', 'ReachDoor', 'ReachWidget', 'ReachRoutines', 'ReachFlora')))
 r = read(rules)
 if '# reach: web\n' not in r:
     write(rules, r.rstrip('\n') + '\n\n# reach: web\n-keep class %s.WryActivity { public void aureoWithCode(java.lang.String, java.lang.String, java.lang.String); public void aureoFront(); public void aureoProgress(java.lang.String, java.lang.String, int, int, java.lang.String); }\n' % pkg)

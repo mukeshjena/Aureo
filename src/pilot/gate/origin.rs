@@ -23,7 +23,7 @@ color|colours|colors|dark|bigger|smaller|bolo|bol|batao|kaho|usko|use bolo|aage 
 बताओ|उसको|आगे बढ़ो";
 /// Words that ask for something to happen again and again, or at a time.
 const LATER: &str = "every|everyday|daily|weekday|weekdays|weekend|weekends|routine|routines|\
-schedule|each|morning|evening|night|roz|rozana|har|hamesha|subah|shaam|raat|delete|remove|\
+schedule|each|when|whenever|jab|जब|morning|evening|night|roz|rozana|har|hamesha|subah|shaam|raat|delete|remove|\
 monday|tuesday|wednesday|thursday|friday|saturday|sunday|\
 रोज़|रोज|हर|सुबह|शाम|रात|रूटीन|हटाओ";
 /// Words that ask to see a page or an app.
@@ -94,6 +94,12 @@ fn app_verdict(app: &App, facts: &Facts) -> Verdict {
             if leaks(t, facts) =>
         {
             no(text::NO_SECRET_WORDS)
+        }
+        App::Answer { text: t, .. } if leaks(t, facts) => no(text::NO_SECRET_WORDS),
+        App::Answer { who, .. } if super::may_reach(facts, who) => Verdict::Go,
+        App::Answer { who, text: t, .. } => {
+            let q = text::ASK_ANSWER.replace("{who}", who).replace("{text}", t);
+            yes_or_no(q)
         }
         App::Routine { request, .. } if !said(facts, LATER) => start(text::ASK_ROUTINE, request),
         App::DropRoutine(name) if !said(facts, LATER) => {

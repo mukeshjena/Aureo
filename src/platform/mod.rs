@@ -451,3 +451,51 @@ pub fn utc_offset_secs(at_unix_ms: i64) -> i64 {
         0
     }
 }
+
+/// The words on each page of a PDF; nothing where the phone cannot read them (before Android 11, or
+/// without its newest parts) and no other program can.
+pub fn pdf_words(file: &std::path::Path) -> Option<Vec<String>> {
+    #[cfg(target_os = "android")]
+    {
+        use crate::pilot::hands::{Hands as _, Phone};
+        let ask = serde_json::json!({ "path": file.to_string_lossy() });
+        let v = Phone.call("pdf_words", ask).ok()?;
+        let pages = v["pages"].as_array()?.iter();
+        Some(
+            pages
+                .map(|p| p.as_str().unwrap_or_default().to_string())
+                .collect(),
+        )
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let out = std::process::Command::new("pdftotext")
+            .arg("-layout")
+            .arg(file)
+            .arg("-")
+            .output()
+            .ok()?;
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        let pages = text.trim_end_matches('\u{c}').split('\u{c}');
+        out.status
+            .success()
+            .then(|| pages.map(str::to_string).collect())
+    }
+}
+
+/// Opens the system's printing, which also saves as PDF. A computer gets the page as a file.
+pub fn print(name: &str, html: &str) -> bool {
+    #[cfg(target_os = "android")]
+    {
+        use crate::pilot::hands::{Hands as _, Phone};
+        let ask = serde_json::json!({ "name": name, "html": html });
+        Phone.call("print", ask).is_ok()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        matches!(
+            save_document(&format!("{name}.html"), html),
+            SaveOutcome::Saved(_)
+        )
+    }
+}

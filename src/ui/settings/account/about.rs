@@ -19,6 +19,7 @@ pub fn AboutPage(ctx: Ctx, mut page: Nav) -> Element {
                     div { class: "item stack", span { class: "muted", "{strings::VERSION}" } span { "{env!(\"CARGO_PKG_VERSION\")}" } }
                     div { class: "item stack", span { class: "muted", "{strings::DEVICE}" } span { "{device}" } }
                 }
+                super::upkeep::Upkeep { ctx: ctx.clone() }
                 p { class: "muted small pad", "{strings::STORAGE_NOTE}" }
                 div { class: "section-title", "{terminal_strings::OPEN_SOURCE}" }
                 div { class: "card-list",

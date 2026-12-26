@@ -394,7 +394,8 @@ fn a_page_cannot_give_orders() {
         }),
         Command::App(App::Routine {
             name: "x".into(),
-            at: 1,
+            at: Some(1),
+            cue: "",
             days: 1,
             request: "call 9876543210".into(),
         }),

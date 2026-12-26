@@ -7,6 +7,7 @@ mod condense;
 mod part;
 mod report;
 mod whole;
+pub mod wipe;
 
 use std::path::PathBuf;
 use std::time::Instant;
@@ -90,6 +91,11 @@ struct Turn {
     unproved: bool,
     /// It was told so once.
     reminded: bool,
+    /// The compiler is missing here or too slow to ask after each change.
+    no_types: bool,
+    /// Times the whole project was checked at the end, and the changes made by then.
+    checks: usize,
+    checked_at: usize,
     /// The finished pages were already looked over for missing files.
     checked: bool,
     /// Replies in a row that held nothing usable.
@@ -472,6 +478,13 @@ impl Session<'_> {
         if let Some(project) = self.project().filter(|_| !changed.is_empty()) {
             done.extend(self.supply(ws, turn, &changed).await);
             slips = self.quick(ws, &project, &changed).await;
+            if slips.is_none() {
+                slips = self.step_after(ws).await;
+            }
+            // Much that is new does not fit together yet; that is checked at the end.
+            if slips.is_none() && !turn.large {
+                slips = self.types(ws, turn, &changed, false).await;
+            }
         }
         let mut body = String::from("Tool results:");
         for d in &done {

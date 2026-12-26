@@ -12,7 +12,9 @@ use crate::domain::{Chat, Message, MessageKind};
 /// Setting that remembers the model picked last, for new chats and restarts.
 use crate::online::content;
 use crate::services::context::{history_cost, usage_percent};
-use crate::services::versions::{descend, path_to, positions, regen_keep_len, switched_leaf};
+use crate::services::versions::{
+    descend, last_question, path_to, positions, regen_keep_len, siblings, switched_leaf,
+};
 use crate::state::routes::KEY_LAST_PROFILE;
 use crate::state::session::{drafts, errand, Nav, Sheet, Tool};
 use crate::state::{now_secs, versions, Ctx};
@@ -28,6 +30,7 @@ use crate::ui::chat_head::context::{ChatContext, Rewound};
 use crate::ui::chat_head::empty::EmptyChat;
 use crate::ui::chat_head::find::FindBar;
 use crate::ui::chat_head::ChatHead;
+use crate::ui::chat_panels::compare::Compare;
 use crate::ui::chat_panels::model_panel::model_choices;
 use crate::ui::chat_panels::versions::VersionInfo;
 use crate::ui::layout::shell::PhoneView;
@@ -287,8 +290,11 @@ pub fn ChatPage(
         let pos = msgs.read().iter().position(|m| m.id == id);
         if let Some(pos) = pos {
             let v = content::view(&msgs.read()[pos].content);
-            page.tool
-                .set(if v.find { Tool::Search } else { Tool::None });
+            page.tool.set(match (v.find, v.draw) {
+                (true, _) => Tool::Search,
+                (_, true) => Tool::Draw,
+                _ => Tool::None,
+            });
             page.photos.set(
                 v.images
                     .iter()
@@ -435,6 +441,14 @@ pub fn ChatPage(
                 .find(|x| x.kind != MessageKind::Notice)
                 .is_some_and(|x| x.id == m.id && x.kind == MessageKind::Assistant)
     });
+    let beside = match (page.sheet)() {
+        Some(Sheet::Compare(id)) => {
+            let all = tree.read();
+            let list = siblings(&all, &id).into_iter().cloned().collect::<Vec<_>>();
+            (!list.is_empty()).then_some((id, list))
+        }
+        _ => None,
+    };
     let model_name = active
         .as_ref()
         .map(super::chat_support::chip_label)
@@ -443,6 +457,11 @@ pub fn ChatPage(
         main { class: "main",
             if let Some((m, m_id)) = message_sheet.map(|m| (m.clone(), m.id)) {
                 MessageSheet { ctx: ctx.clone(), page, current, reload, message: m, busy, can_rewind: !busy && last_id.as_ref() != Some(&m_id), on_rewind: { let mut leaf_to = leaf_to.clone(); move |()| leaf_to(m_id.clone()) }, can_regen: can_regen_sheet, on_edit, on_regen: on_regen.clone() }
+            }
+            if let Some((id, replies)) = beside {
+                Compare { page, replies, shown: msgs.read().iter().rfind(|m| m.kind == MessageKind::Assistant).map(|m| m.id.clone()).unwrap_or_default(), choices: choices(), writing: answer.partial.as_ref().map(|p| p.text.clone()), busy,
+                    can_ask: last_question(&msgs.read(), &tree.read(), &id),
+                    on_ask: on_regen_with.clone(), on_keep: { let mut leaf_to = leaf_to.clone(); move |id: String| leaf_to(descend(&tree.peek(), &id)) } }
             }
             if let Some(Sheet::Sources(sources)) = (page.sheet)() {
                 SourcesSheet { page, sources }
@@ -464,7 +483,7 @@ pub fn ChatPage(
                 if msgs.read().is_empty() && !busy && failure.is_none() {
                     EmptyChat { key: "{current():?}-{(page.temporary)()}-{selected():?}", ctx: ctx.clone(), selected: selected(), page, prefill }
                 } else {
-                    MessageList { whole: (page.finding)(), on_sources: move |list| page.sheet.set(Some(Sheet::Sources(list))), dir: data_dir.clone().unwrap_or_default(), status: answer.status, messages: msgs(), partial: answer.partial.clone(), waiting, error: failure.clone(), show_stats, prices: if show_stats { crate::ui::pages::chat_support::reply_prices(&ctx) } else { Default::default() }, show_thinking, live: if show_stats { answer.live } else { None }, folded: folded(&ctx, chat_meta().as_ref(), &msgs.read(), b.chars_per_token), selected: selected(), on_retry, busy, on_regen, on_say, versions: version_info, on_switch, on_regen_with, on_menu: move |id: String| page.sheet.set(Some(Sheet::Message(id))), on_fork, going: answer.going.clone(), looking: answer.looking.clone(), since: answer.since, on_answer: move |said| if let Some(id) = current.peek().clone() { runs.answer(&id, said) } }
+                    MessageList { whole: (page.finding)(), on_sources: move |list| page.sheet.set(Some(Sheet::Sources(list))), dir: data_dir.clone().unwrap_or_default(), status: answer.status, messages: msgs(), partial: answer.partial.clone(), waiting, error: failure.clone(), show_stats, prices: if show_stats { crate::ui::pages::chat_support::reply_prices(&ctx) } else { Default::default() }, show_thinking, live: if show_stats { answer.live } else { None }, folded: folded(&ctx, chat_meta().as_ref(), &msgs.read(), b.chars_per_token), selected: selected(), on_retry, busy, on_regen, on_say, versions: version_info, on_switch, on_regen_with, on_compare: move |id: String| page.sheet.set(Some(Sheet::Compare(id))), on_menu: move |id: String| page.sheet.set(Some(Sheet::Message(id))), on_fork, going: answer.going.clone(), looking: answer.looking.clone(), since: answer.since, on_answer: move |said| if let Some(id) = current.peek().clone() { runs.answer(&id, said) } }
                 }
                 if (near || compacting()) && current().is_some() { Banner { full, busy: compacting(), on_compact, on_new: on_new_from_summary } }
                 if (page.sheet)() == Some(Sheet::Voice) {

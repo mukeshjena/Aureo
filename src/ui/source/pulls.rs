@@ -6,7 +6,7 @@ use super::work::{Git, Order, SIGNED};
 use crate::git::hub::pulls::{draft, state, Aim, State};
 use crate::git::hub::{
     account::{current, token},
-    hub_repo,
+    hub_repo, lab,
 };
 use crate::git::read::Status;
 use crate::git::strings as text;
@@ -52,6 +52,14 @@ pub fn Pulls(ctx: Ctx, git: Git, status: Status, page: Nav) -> Element {
             of.set(String::new());
         }
     });
+    let on_lab = (git.remote)().as_deref().and_then(lab::repo);
+    if let Some(repo) = on_lab.filter(|_| sent && !MAIN.contains(&status.branch.as_str())) {
+        let page = lab::request_page(&repo, &status.branch);
+        return rsx! {
+            button { class: "repo-on repo-pull", onclick: move |_| crate::ui::open_outside(&page),
+                Icon { glyph: Glyph::Fork } strong { "{text::NEW_MERGE}" } Icon { glyph: Glyph::External } }
+        };
+    }
     let Some((_, branch)) = wanted else {
         return rsx! {};
     };

@@ -10,6 +10,7 @@ use super::sidebar::Sidebar;
 use crate::config::strings;
 use crate::markdown::code_block::RunLine;
 use crate::state::session::outside::Outside;
+use crate::state::session::taps::{self, Wish};
 use crate::state::session::{Nav, Page, ProfileStore, Target};
 use crate::state::Ctx;
 use crate::storage::repos::settings as stored;
@@ -200,6 +201,34 @@ await new Promise(() => {});",
     });
 }
 
+/// What was asked of a chat on its notification: Stop, or an answer to it.
+fn use_wishes(ctx: &Ctx, runs: Runs, page: Nav, current: Signal<Option<String>>) {
+    let ctx = ctx.clone();
+    use_hook(|| {
+        let (mut nav, mut current) = (page, current);
+        spawn(async move {
+            let mut news = taps::news();
+            loop {
+                for wish in taps::take() {
+                    match wish {
+                        Wish::Stop(id) => runs.stop(&ctx, &id),
+                        // The page of a chat asks for its answer once it is there.
+                        Wish::Answer(id) => {
+                            nav.set(Page::Chat);
+                            current.set(None);
+                            current.set(Some(id.clone()));
+                            runs.mark_saved(&id);
+                        }
+                    }
+                }
+                if news.changed().await.is_err() {
+                    break;
+                }
+            }
+        });
+    });
+}
+
 /// Top-level layout. On phones the sidebar is a drawer over the chat.
 #[component]
 pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
@@ -226,7 +255,19 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
         }))
     });
     use_notices(&ctx, view, page, current);
+    use_wishes(&ctx, runs, page, current);
+    crate::ui::use_later_lines();
     use_hook(|| crate::pilot::start(&ctx));
+    use_hook(|| {
+        // Both have time until the first screen stands.
+        let (ctx, ask) = (ctx.clone(), ctx.clone());
+        spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(8)).await;
+            let _ = tokio::task::spawn_blocking(move || crate::services::backup::auto::look(&ctx))
+                .await;
+            crate::services::news::look(&ask, false).await;
+        });
+    });
     use_hook(|| {
         crate::online::web::engine::plan::apply(&ctx);
         crate::online::photos::apply(&ctx);
@@ -290,6 +331,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
                 Page::Pilot => rsx! { crate::ui::pilot::PilotPage { ctx: ctx.clone(), view, page } },
                 Page::Permissions => rsx! { crate::ui::settings::permissions::PermissionsPage { page } },
                 Page::Routines => rsx! { crate::ui::pilot::RoutinesPage { ctx: ctx.clone(), page } },
+                Page::Review => rsx! { crate::ui::learn::review::ReviewPage { ctx: ctx.clone(), page } },
                 Page::Terminal => rsx! { TerminalPage { ctx: ctx.clone(), view, page } },
                 Page::Market => rsx! { MarketPage { ctx: ctx.clone(), page } },
                 Page::Connections => rsx! { ConnectionsPage { ctx: ctx.clone(), page } },

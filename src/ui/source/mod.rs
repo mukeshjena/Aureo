@@ -4,6 +4,7 @@
 mod changes;
 pub mod clone;
 mod history;
+mod hub;
 pub mod menu;
 mod pulls;
 mod section;
@@ -132,11 +133,13 @@ pub fn SourcePage(ctx: Ctx, view: Signal<PhoneView>, page: Nav) -> Element {
 #[component]
 fn PageMenu(ctx: Ctx, page: Nav) -> Element {
     let turn = use_signal(|| 0u32);
+    let c_lab = ctx.clone();
     let _ = SIGNED();
     rsx! {
         SideFrame { page, title: text::SOURCE_CONTROL.to_string(),
             div { class: "git",
                 Group { title: text::HUB.to_string(), glyph: Glyph::User, start_open: true, menu::server::Account { ctx, turn } }
+                Group { title: "GitLab".to_string(), glyph: Glyph::User, start_open: false, menu::server::Lab { ctx: c_lab, turn } }
                 Group { title: text::OUTPUT.to_string(), glyph: Glyph::Terminal, start_open: true, menu::Output {} }
             }
         }

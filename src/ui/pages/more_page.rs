@@ -49,6 +49,12 @@ pub fn MorePage(
             Page::Providers,
         ),
         (strings::MEMORY, Glyph::Memory, "amber", Page::Memory),
+        (
+            crate::config::care_strings::REVIEW,
+            Glyph::Bulb,
+            "teal",
+            Page::Review,
+        ),
         (strings::USAGE, Glyph::Usage, "blue", Page::Usage),
         (
             strings::ARCHIVED_CHATS,

@@ -246,6 +246,8 @@ impl Pilot {
                     lock(&self.shared).waiting.push_back(r.request);
                 }
             }
+            // Taken by whoever listens, before it gets here.
+            Event::Halt(_) | Event::Reply => {}
             Event::Spoke => {
                 let mut s = lock(&self.shared);
                 s.speaking = s.speaking.saturating_sub(1);

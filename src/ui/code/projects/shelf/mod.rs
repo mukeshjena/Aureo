@@ -63,6 +63,9 @@ pub fn use_removal(ctx: &Ctx, page: Nav) -> Callback<String> {
         run::stop_all(&id);
         crate::agent::jobs::forget_of(Some(&id));
         forget_store(&ctx, &id);
+        if let Some(p) = code::get(&ctx.db, &ctx.owner_id, &id) {
+            crate::terminal::copies::drop_of(&p.root);
+        }
         nav.sheet.set(None);
         if let Err(e) = code::delete(&ctx.db, &ctx.owner_id, &id) {
             return crate::ui::toast(&e.to_string());

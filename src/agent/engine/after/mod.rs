@@ -5,5 +5,7 @@ pub mod eyes;
 pub mod parts;
 pub mod proof;
 mod quick;
+pub mod steps;
 mod supply;
 pub mod trial;
+mod whole;

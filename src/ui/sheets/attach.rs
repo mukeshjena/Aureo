@@ -69,6 +69,7 @@ pub fn AttachSheet(
             {row(Glyph::Picture, strings::PHOTOS, move |_| { pick_photo(false); page.sheet.set(None); })}
             {row(Glyph::Paperclip, strings::FILES, move |_| { crate::platform::pick_file(); page.sheet.set(None); })}
             {row(Glyph::Globe, strings::WEB_SEARCH, move |_| { page.tool.set(Tool::Search); page.sheet.set(None); })}
+            {row(Glyph::Sparkle, crate::config::care_strings::DRAW, move |_| { page.tool.set(Tool::Draw); page.sheet.set(None); })}
             {row(Glyph::Archive, strings::PROMPTS, move |_| page.sheet.set(Some(Sheet::Prompts)))}
             if let Some(id) = chat_id {
                 {row(Glyph::Sliders, strings::CHAT_INSTRUCTIONS, move |_| page.sheet.set(Some(Sheet::Instructions(id.clone()))))}

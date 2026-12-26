@@ -32,7 +32,7 @@ in between: your messages go from your phone to the provider you chose, and ever
 <tr>
 <td width="33%" valign="top">
 <img src="assets/img/chat-icon.png" width="48" alt=""><br>
-<b>Aureo</b> is the chat. It searches the web, remembers what matters, draws diagrams and charts, runs commands and makes
+<b>Aureo</b> is the chat. It reads your documents, searches the web, remembers what matters, compares models, draws and makes
 PDF, Word, Excel and PowerPoint files.
 </td>
 <td width="33%" valign="top">
@@ -43,7 +43,7 @@ preview, terminal and Git, and builds and tests its work before it says it is do
 <td width="33%" valign="top">
 <img src="assets/img/pilot-icon.png" width="48" alt=""><br>
 <b>Flora</b> operates the phone. Say or type what you want, in English or Hindi: open apps, set alarms, play music, send a
-message, or run a routine every morning.
+message, answer a notification, or run a routine when you come home.
 </td>
 </tr>
 </table>
@@ -55,12 +55,14 @@ message, or run a routine every morning.
 - **When a model fails, the next one goes on**, even in the middle of a reply
 - **Any stack, not only web pages**: Kotlin apps become an APK you tap to install; React with Vite, Next.js, .NET 10, Go,
   Rust and Python run on the phone; Flutter and React Native with a web preview
+- **It sees what it built**: Swift opens the finished Android app or page, looks at it and repairs it
 - **REA built in** to look inside apps you may examine and learn how a feature works
 - **A real Linux terminal**, without root, with a market of languages and tools
 - **Web search without a key**, and live weather, exchange rates and versions
 - **A voice of its own** in English and Hindi that runs on the phone
-- **Source control** with commits, branches, pull requests and GitHub sign-in
-- **Connections** to other services over MCP
+- **Source control** with commits, branches, pull requests and reviews, issues and failed GitHub Actions that Swift fixes; GitLab too
+- **Connections** to other services over MCP, with browser sign-in
+- **Encrypted backups** that run by themselves
 - **Small and native in feel**: about 24 MB, light and dark, no tracking
 
 The [feature list](docs/FEATURES.md) has everything, including the known limits.
@@ -96,7 +98,7 @@ keeps your chats.
 
 > [!IMPORTANT]
 > Your data is only on your phone. Uninstalling the app deletes chats and keys, so save a backup first under
-> Settings > Data controls.
+> Settings > Data controls, or switch on the automatic one.
 
 ### Flora and payment apps
 

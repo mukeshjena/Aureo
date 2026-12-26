@@ -11,12 +11,12 @@ use super::{is_temporary, keep_facts, loose, notice};
 use crate::agent::context::{skills, window_for};
 use crate::agent::dialect::stray;
 use crate::agent::eye::{marks as pictures, sight};
-use crate::config::strings;
+use crate::config::{care_strings as text, strings};
 use crate::domain::{Chat, Message, MessageKind};
 use crate::failover::{chain::Triggers, crew};
 use crate::learn;
 use crate::memory::{self, Heard};
-use crate::online::{content, ran};
+use crate::online::{content, draw, ran};
 use crate::pilot::brain::prompt::TALK;
 use crate::services::context::usage_percent;
 use crate::services::metrics::{estimate_tokens, eta_remaining_secs};
@@ -27,7 +27,7 @@ use crate::state::stream::{run_with_failover, Partial, Pause, Route};
 use crate::state::{now_secs, versions, Ctx};
 use crate::storage::repos::memory::Origin;
 use crate::storage::repos::stats::{self};
-use crate::storage::repos::{chats, marks, messages, settings};
+use crate::storage::repos::{chats, library, marks, messages, settings};
 use crate::ui::chat_panels::metrics_bar::Live;
 use crate::ui::pages::chat_support::{
     budget, finish_err, finish_ok, key_auto, mark_exhausted, new_message, visible_path,
@@ -36,6 +36,9 @@ use crate::ui::pages::chat_support::{
 
 /// Added to the system prompt while the answer is being read out.
 const VOICE_HINT: &str = "You are talking out loud with the user in a live voice conversation. Usually say one to three sentences. Answer first, and ask a short follow-up only when it helps. No code; if the answer needs code or a long list, give the gist and offer to write it out in the chat.";
+
+/// Passages of the person's own files that go with a request.
+const OWN_PASSAGES: usize = 5;
 
 /// One request for a reply. It works on its own copy of the chat, so opening another chat or
 /// screen changes nothing for it.
@@ -152,10 +155,31 @@ impl Turn {
             body = format!("{body}\n{}", content::seen_block(&seen));
             self.keep_body(ctx, &m.id, &body);
         }
+        if v.draw {
+            return self.draw(ctx, &body).await.map(|()| None);
+        }
         if v.find && v.sources.is_empty() {
             return self.research(ctx, &v.text).await.map(Some);
         }
         Ok(Some(String::new()))
+    }
+
+    /// Has a new picture made; it is the whole reply.
+    async fn draw(&mut self, ctx: &Ctx, body: &str) -> Result<(), String> {
+        self.say(text::DRAWING);
+        let begun = Instant::now();
+        let words = content::for_model(body).replace("[image]\n", "");
+        let (data, by) = draw::make(ctx, self.model.as_deref(), &words).await?;
+        let dir = ctx.platform.data_dir().map_err(|e| e.to_string())?;
+        let id = content::save_picture(&dir, &data).ok_or(strings::PICTURE_MISSING)?;
+        let parent = self.path.last().map(|m| m.id.clone());
+        let picture = content::picture_ref(&id);
+        let mut m = new_message(&self.chat_id, parent, MessageKind::Assistant, picture);
+        m.profile_id = Some(by.id);
+        m.total_ms = Some(begun.elapsed().as_millis() as u32);
+        messages::insert(&ctx.db, &ctx.owner_id, &m).map_err(|e| e.to_string())?;
+        self.path.push(m);
+        Ok(())
     }
 
     fn say(&self, status: &'static str) {
@@ -170,12 +194,12 @@ impl Turn {
         self.runs.mark_saved(&self.chat_id);
     }
 
-    fn system(&self, ctx: &Ctx, chat: Option<&Chat>) -> Option<String> {
+    fn system(&self, ctx: &Ctx, chat: Option<&Chat>, about: &str) -> Option<String> {
         if is_temporary(ctx, &self.chat_id) {
             // No memory in a temporary chat.
             return system_prompt(&ctx.personal_instructions(), None, &[], None, 0);
         }
-        ctx.system_for(chat)
+        ctx.system_for(chat, about)
     }
 
     /// Folds older messages into the chat's summary once the context window is nearly full, so
@@ -258,7 +282,10 @@ impl Turn {
         for m in &mut path {
             m.content = content::for_model(&m.content);
         }
-        let mut system = self.system(ctx, chat.as_ref()).unwrap_or_default();
+        let last = path.iter().rfind(|m| m.kind == MessageKind::User);
+        let asked_words = last.map(|m| m.content.clone()).unwrap_or_default();
+        let system = self.system(ctx, chat.as_ref(), &asked_words);
+        let mut system = system.unwrap_or_default();
         if !system.is_empty() {
             system.push_str("\n\n");
         }
@@ -298,6 +325,15 @@ impl Turn {
             if let Some(how) = skills::for_chat(ctx, &m.content, terminal.is_some()) {
                 m.content.push_str("\n\n");
                 m.content.push_str(&how);
+            }
+        }
+        let last = path.iter_mut().rfind(|m| m.kind == MessageKind::User);
+        if let Some(m) = last.filter(|_| !is_temporary(ctx, &self.chat_id)) {
+            let asked: String = asked_words.chars().take(1_000).collect();
+            let found = library::find(&ctx.db, &ctx.owner_id, &asked, OWN_PASSAGES);
+            if let Some(own) = library::block(&found.unwrap_or_default()) {
+                m.content.push_str("\n\n");
+                m.content.push_str(&own);
             }
         }
         if !start.is_empty() {

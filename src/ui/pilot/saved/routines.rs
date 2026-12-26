@@ -2,8 +2,8 @@
 
 use dioxus::prelude::*;
 
-use super::form::{Draft, RoutineForm};
-use crate::config::pilot_strings as text;
+use super::form::{cue_name, Draft, RoutineForm};
+use crate::config::{care_strings as care, pilot_strings as text};
 use crate::pilot;
 use crate::state::session::{Nav, Page};
 use crate::state::Ctx;
@@ -26,11 +26,34 @@ fn days(set: u8) -> String {
     }
 }
 
+/// Begins to watch how something is done, or ends that and offers the steps as a routine.
+fn teach(mut lesson: Signal<bool>, mut draft: Signal<Option<Draft>>) {
+    let on = lesson();
+    spawn(async move {
+        if !on {
+            let begun = tokio::task::spawn_blocking(pilot::show_me).await;
+            match begun.unwrap_or_else(|e| Err(e.to_string())) {
+                Ok(()) => lesson.set(true),
+                Err(e) => crate::ui::toast(&e),
+            }
+            return;
+        }
+        lesson.set(false);
+        let seen = tokio::task::spawn_blocking(pilot::shown).await;
+        match seen.unwrap_or_else(|e| Err(e.to_string())) {
+            Ok(words) if words.is_empty() => crate::ui::toast(care::NOTHING_SHOWN),
+            Ok(words) => draft.set(Some(Draft::of(words))),
+            Err(e) => crate::ui::toast(&e),
+        }
+    });
+}
+
 #[component]
 pub fn RoutinesPage(ctx: Ctx, page: Nav) -> Element {
     let mut nav = page;
     let mut changed = use_signal(|| 0u32);
     let mut draft = use_signal(|| nav.routine.write().take().map(Draft::of));
+    let lesson = use_signal(|| false);
     let reader = ctx.clone();
     let list = use_memo(move || {
         let _ = changed();
@@ -56,9 +79,16 @@ pub fn RoutinesPage(ctx: Ctx, page: Nav) -> Element {
     rsx! {
         main { class: "main pilot",
             PageHeader { title: text::ROUTINES.to_string(), on_back: move |()| nav.back(),
+                button { class: if lesson() { "icon on" } else { "icon" }, "aria-label": care::SHOW_ME, title: care::SHOW_ME, onclick: move |_| teach(lesson, draft), Icon { glyph: if lesson() { Glyph::Check } else { Glyph::Eye } } }
                 button { class: "icon", "aria-label": text::NEW_ROUTINE, onclick: move |_| draft.set(Some(Draft::default())), Icon { glyph: Glyph::Plus } }
             }
             div { class: "page", div { class: "column",
+                if lesson() {
+                    div { class: "lesson", role: "status",
+                        strong { "{care::LESSON}" } p { class: "muted", "{care::LESSON_HINT}" }
+                        button { class: "primary", onclick: move |_| teach(lesson, draft), "{care::LESSON_DONE}" }
+                    }
+                }
                 if list.is_empty() {
                     div { class: "code-hello",
                         span { class: "mark-tile", Icon { glyph: Glyph::Clock } }
@@ -77,13 +107,15 @@ pub fn RoutinesPage(ctx: Ctx, page: Nav) -> Element {
                         {
                             let (words, form, gone) = (r.request.clone(), Draft::from(&r), r.id.clone());
                             let (flip_ctx, flip) = (ctx.clone(), Routine { on: !r.on, ..r.clone() });
-                            let active = r.on && r.at.is_some();
+                            let active = r.on && r.alone();
                             rsx! {
-                                div { key: "{r.id}", id: "routine-{r.id}", class: if active || r.at.is_none() { "routine swipe" } else { "routine swipe off" },
+                                div { key: "{r.id}", id: "routine-{r.id}", class: if active || !r.alone() { "routine swipe" } else { "routine swipe off" },
                                     div { class: "routine-face",
                                         button { class: "routine-open", "aria-label": "{text::EDIT_ROUTINE} {r.name}", onclick: move |_| draft.set(Some(form.clone())),
                                             strong { "{r.name}" }
-                                            if let Some(at) = r.at {
+                                            if !r.cue.is_empty() {
+                                                span { class: "routine-time cue", "{cue_name(&r.cue)}" }
+                                            } else if let Some(at) = r.at {
                                                 span { class: "routine-time", "{store::clock(at)}" small { "{days(r.days)}" } }
                                             } else {
                                                 small { class: "muted", "{text::BY_TAP}" }
@@ -91,7 +123,7 @@ pub fn RoutinesPage(ctx: Ctx, page: Nav) -> Element {
                                             span { class: "pilot-words muted", "{r.request}" }
                                         }
                                         div { class: "routine-side",
-                                            if r.at.is_some() {
+                                            if r.alone() {
                                                 button { class: "bare", role: "switch", "aria-checked": "{r.on}", "aria-label": "{text::SWITCH_ON}: {r.name}", onclick: move |_| {
                                                     if store::save(&flip_ctx.db, &flip_ctx.owner_id, &flip).is_ok() { pilot::schedule(&flip_ctx); changed += 1; }
                                                 }, span { class: if r.on { "switch on" } else { "switch" }, i {} } }

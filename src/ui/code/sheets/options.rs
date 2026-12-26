@@ -2,8 +2,12 @@
 
 use dioxus::prelude::*;
 
+use crate::agent::engine::after::steps;
 use crate::agent::run;
-use crate::config::{code_strings as text, strings, terminal_strings, work_strings as words};
+use crate::config::{
+    care_strings as care, code_strings as text, strings, terminal_strings, work_strings as words,
+};
+use crate::memory;
 use crate::state::session::{Page, Sheet};
 use crate::state::Ctx;
 use crate::storage::repos::{code, settings};
@@ -130,6 +134,8 @@ pub fn OptionsSheet(
             if let Some(profile) = thinker {
                 div { class: "side-block", EffortPicker { ctx: ctx.clone(), profile, version: desk.version } }
             }
+            ProjectMemory { ctx: ctx.clone(), id: project.id.clone() }
+            OwnSteps { ctx: ctx.clone(), id: project.id.clone() }
             div { class: "side-block",
                 div { class: "sheet-title", "{words::GROUP_MORE}" }
                 button { class: "sheet-row", onclick: move |_| { page.sheet.set(None); page.set(Page::Market); }, Icon { glyph: Glyph::Apps } span { "{terminal_strings::MARKET}" } }
@@ -138,6 +144,41 @@ pub fn OptionsSheet(
                     let _ = settings::set_bool(&c_auto.db, &c_auto.owner_id, KEY_AUTO_PREVIEW, v);
                     desk.changed();
                 } }
+            }
+        }
+    }
+}
+
+/// Commands that run by themselves after changes and before the end.
+#[component]
+fn OwnSteps(ctx: Ctx, id: String) -> Element {
+    let mut own = use_signal(|| steps::of(&ctx, &id));
+    let mut kept = use_signal(|| own.peek().clone());
+    let now = own.read().clone();
+    rsx! {
+        div { class: "side-block form own-steps",
+            div { class: "sheet-title", "{care::STEPS}" }
+            p { class: "muted", "{care::STEPS_HINT}" }
+            input { "aria-label": care::STEP_AFTER, placeholder: care::STEP_AFTER, value: "{now.after}", maxlength: "400", autocapitalize: "none", spellcheck: "false", oninput: move |e| own.write().after = e.value() }
+            input { "aria-label": care::STEP_END, placeholder: care::STEP_END, value: "{now.end}", maxlength: "400", autocapitalize: "none", spellcheck: "false", oninput: move |e| own.write().end = e.value() }
+            if now != kept() {
+                button { class: "solid", onclick: move |_| { let s = own.peek().clone(); steps::keep(&ctx, &id, &s); kept.set(s); }, "{strings::SAVE}" }
+            }
+        }
+    }
+}
+
+/// What Swift remembers about this project.
+#[component]
+fn ProjectMemory(ctx: Ctx, id: String) -> Element {
+    let mut own = use_signal(|| memory::project(&ctx, &id));
+    let mut kept = use_signal(|| own.peek().clone());
+    rsx! {
+        div { class: "side-block form own-steps",
+            div { class: "sheet-title", "{care::PROJECT_MEMORY}" }
+            textarea { rows: "4", "aria-label": care::PROJECT_MEMORY, placeholder: care::PROJECT_MEMORY_HINT, value: "{own}", maxlength: "4000", oninput: move |e| own.set(e.value()) }
+            if *own.read() != kept() {
+                button { class: "solid", onclick: move |_| { let t = own.peek().clone(); memory::set_project(&ctx, &id, &t); kept.set(t); }, "{strings::SAVE}" }
             }
         }
     }

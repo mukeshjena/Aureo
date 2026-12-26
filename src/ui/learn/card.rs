@@ -11,6 +11,9 @@ use crate::learn::roadmap::{plain_name, Roadmap};
 use crate::learn::words::ask_next;
 use crate::markdown::render::Ticks;
 use crate::markdown::Markdown;
+use crate::state::now_secs;
+use crate::storage::repos::reviews::{self, Card};
+use crate::ui::chat::under::files::ChatFolder;
 use crate::ui::components::icon::{Glyph, Icon};
 
 /// Up to this many phases are drawn as numbers, more as dots.
@@ -177,12 +180,29 @@ pub fn RoadmapCard(
     });
     let pick = use_callback({
         let (id, quiz) = (id.clone(), road.quiz.clone());
+        let course = plain_name(&road.title);
+        let owner = try_consume_context::<ChatFolder>().map(|c| c.0);
         move |(n, i): (usize, usize)| {
             let Some(value) = PICKS.get(i) else { return };
             if quiz.get(n).is_some_and(|q| !q.right.contains(&i)) {
                 kept.put(&id, &missed_slot(part, n), Some("1"));
             }
             kept.put(&id, &answer_slot(part, n), Some(value));
+            // It comes back after some days, for as long as it is of use.
+            if let (Some(ctx), Some(q)) = (&owner, quiz.get(n)) {
+                let card = Card {
+                    id: format!("{id}.{}", answer_slot(part, n)),
+                    course: course.clone(),
+                    question: q.question.clone(),
+                    options: q.options.clone(),
+                    right: q.right.clone(),
+                    why: q.why.clone(),
+                    step: 0,
+                };
+                let good = q.right.contains(&i);
+                let _ = reviews::answered(&ctx.db, &ctx.owner_id, &card, good, now_secs());
+                super::review::remind(ctx);
+            }
         }
     });
     let again = {

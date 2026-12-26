@@ -29,19 +29,22 @@ Everything Aureo does, area by area. For a short overview see the [README](../RE
 **Conversation**
 - Streaming replies with Markdown, stop, retry and continue after a cut-off.
 - Regenerate, also with another model; switch between versions of a reply.
+- **Compare models:** the answers of several models to one question side by side. Pick the one the chat goes on with.
 - Edit a sent message, fork a chat, rewind to a point and bring it back.
 - "Thought for N s", and one fold for the searches and commands behind an answer.
 - The model can ask a question with buttons, and can suggest next messages (can be switched off).
 - Temporary chats that are not kept.
 
 **Organisation**
-- Pin, rename, archive and delete with undo, swipe actions, groups by date.
+- Folders, pin, rename, archive and delete with undo, swipe actions, groups by date.
 - Search across all chats with highlighted matches, and find within a chat.
 - Saved prompts, instructions for all chats and for one chat.
-- Share and export as Markdown or JSON.
+- Share and export as Markdown or JSON, print a chat or save it as PDF.
 
 **Input**
-- Camera, photos and text files (up to 5 attachments of 5 MB).
+- Camera, photos and files: PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, code and text. Up to 10 files of 50 MB each. Pages of
+  a scanned PDF go to the model as pictures. Of a very long file the first 240,000 letters are read.
+- "Create a picture" with OpenAI, Google Gemini, xAI, OpenRouter or Together, when you have added one of them.
 - Dictation with a waveform, and a full-screen voice conversation.
 - Web search as a choice for the next message.
 
@@ -50,9 +53,10 @@ Everything Aureo does, area by area. For a short overview see the [README](../RE
 - Compacting by hand, or a new chat that starts from the summary.
 
 **Commands.** A chat can use the app's terminal to work out results or make files, up to 80 commands in one reply. The
-person chooses between "Ask me first", "Never ask" and "Off". Commands are allowed without asking by default.
+person chooses between "Ask me first", "Never ask" and "Off". It asks by default.
 
-**Background.** Replies continue when the app is left, and a notification says when one is ready.
+**Background.** Replies continue when the app is left, and a notification says when one is ready. Its buttons stop the work or
+answer without opening the app.
 
 ## Rich answers, lessons and made files
 
@@ -72,9 +76,16 @@ access. Raw HTML in an answer is never inserted into the app. Copy, export and r
 **Learning.** A request to learn something step by step becomes a roadmap card with phases, topics to tick off,
 exercises and a quiz. The next phase first goes over what was answered wrongly.
 
+**Repeat.** Answered quiz questions come back after 1, 3, 7, 16, 35 and 80 days, a wrong one the next day. A notification says when
+some are ready. They wait on the page Repeat under More.
+
 **Made files.** Files made in a chat appear as cards that can be previewed, opened, shared and saved to Downloads.
 37 file types are known. The built-in viewers cover text, tables, web pages, Word documents, Excel workbooks
-(with their own formula engine, charts and styles) and PowerPoint slides.
+(with their own formula engine, charts and styles) and PowerPoint slides. The words of Word, PowerPoint, Excel and text files can be changed by hand; the file as it was is kept
+beside it.
+
+**Own templates.** Your invoice, resume or slides as Word, PowerPoint, Excel or LaTeX. New ones start from the one that fits and keep
+its look. They are added on the Memory page.
 
 ## Models, providers and failover
 
@@ -124,6 +135,10 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
   background and gives way to active replies.
 - Facts can be added, updated and removed. Strict checks keep out passwords, codes, keys and card numbers.
 - "Remember that…" and "forget…" work immediately.
+- Only what fits the request goes to the model. It is found by its words, not by its meaning, so a fact that says the same in quite
+  other words can be missed.
+- Each Swift project has a memory of its own.
+- **My files:** documents that chats look things up in. They stay on the phone; only passages that fit a question go to the model.
 - The Memory page shows each fact with its origin and age, and lets the person add, edit and delete.
 - Memory can be switched off. Temporary chats are never used.
 
@@ -139,7 +154,7 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
 - Projects in the app's workspace or in any folder of the phone; clone a repository; 20 starters, such as
   Android app, Flutter app, .NET app, landing page, online shop, dashboard, game, React app, Next.js site, API and data report.
 - Several sessions per project: rename, delete with undo, fork, and rewind the conversation, the files or both.
-- File explorer with new, rename, move, delete and edit.
+- File explorer with new, rename, move, delete and edit with coloured code, and find and replace in all files, with undo.
 - Review of all changes per file, with accept, reject and comments on lines. Undo works through snapshots of the files.
 - `@file` mentions and `/` commands, including `/plan`, `/review`, `/init`, `/compact`, `/context`, `/git`,
   `/terminal`, `/preview` and `/undo`. Projects can bring their own commands.
@@ -151,6 +166,7 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
   with a button that stops all of it.
 - Search the web, look at pages and documents, use connected tools (MCP), ask the person.
 - Hand work to helpers that explore, review or do general tasks.
+- Fix a failed run of GitHub Actions, or take up an issue, with one tap in Source Control.
 - Work for up to 250 steps. Messages can be queued meanwhile, and the history is condensed automatically.
 
 ### What it builds with
@@ -204,14 +220,17 @@ sport, paper, travel, product), ready parts, 293 icons and script helpers. The a
 names, and real photos when a photo key exists.
 
 ### Checks before work counts as finished
-1. Code that has to be compiled is built or tested before the work may end.
+1. Code that has to be compiled is built or tested before the work may end. TypeScript, Rust, Go, .NET, Dart and others are checked
+   over the whole project by their own compilers after changes, if they are installed.
 2. Changed JavaScript, Python, shell, PHP, Ruby and Perl files are checked for syntax errors, if the language is installed.
 3. Links to missing files are reported back to the model.
 4. Changed pages are opened unseen at phone and desktop width and their buttons are pressed. Errors go back to the model
    for repair, for up to 8 rounds.
 5. The model is shown pictures of the result and judges it: up to 4 times for new work, 7 for a copy of a website and once
    for a small change. A model that cannot see gets a description from one that can.
-6. A copied website is compared with the original by amount of content and position.
+6. An Android app Swift built is installed, after you confirm it, opened, and its first screen is looked at.
+7. Your own automatic steps run, such as a formatter after each change or tests at the end. They are set in the options of the project.
+8. A copied website is compared with the original by amount of content and position.
 
 ### Preview
 Built-in browser with phone, tablet and desktop sizes, rotation, zoom, dark mode, console, network and storage views, an
@@ -255,10 +274,13 @@ a computer the app uses the computer's own shell.
 | Data | 8 | SQLite, PostgreSQL, MariaDB, Redis, Jupyter, llama.cpp |
 | Deployment | 8 | Vercel, Netlify, Cloudflare, Firebase, Railway, AWS |
 
-Other packages can be searched for and installed.
+Other packages can be searched for and installed. Each entry says how much space it takes, and a warning comes when the phone has
+too little. "Update all" brings the system, npm tools and Rust up to date. A copy of the whole Linux system can be kept in
+`Documents/Aureo-Backups` and restored.
 
 **Connections (MCP).** 20 servers are ready to add, among them Context7, DeepWiki, GitHub, Hugging Face, Microsoft Learn, Supabase,
-Neon, Stripe and Linear. Own servers can be added by address or by command.
+Neon, Stripe and Linear. Own servers can be added by address or by command. Servers that use
+OAuth are signed in to with the browser, without a key.
 
 ## Source control and GitHub
 
@@ -266,6 +288,10 @@ Neon, Stripe and Linear. Own servers can be added by address or by command.
 - Branches, merge with help for conflicts, stash, tags, history and git output.
 - Pull (also with rebase), push, force push after a second tap, sync, fetch.
 - Clone, publish a project as a new repository, create pull requests.
+- **GitHub Actions:** see runs, read why one failed and let Swift fix it. One tap adds a workflow that builds an APK for projects the
+  phone cannot build itself.
+- **Issues and pull requests:** give an issue to Swift; read, review, answer and merge pull requests.
+- **GitLab:** clone, pull and push with a token, and a link that opens a merge request.
 - GitHub sign-in through the browser with a one-time code, or with a token. The terminal and the agent share it.
 - Git's errors are explained in plain words.
 
@@ -287,16 +313,21 @@ Android's settings. The floating button is drawn by the service and keeps it on.
 - Calls, SMS, WhatsApp, contacts, music and media, navigation, search and sharing.
 - Volume, ringer, do not disturb, brightness, rotation, torch, camera, screenshots.
 - Alarms, timers and calendar events.
+- Read notifications ("What did I miss?") and answer a message from its notification, after you agree.
 - Answer questions from the web, and start chats or coding work in the background and report on it.
 
 **How it is used**
 - By voice or text, in English, Hindi and mixed Hindi-English.
 - One continuing conversation: corrections, side questions, and wishes for later are understood while it works.
 - Simple requests (time, battery, sums, timers, volume, opening an app) need no model.
-- From the page, a floating bubble, a Quick Settings tile, the assistant button or the app shortcut.
+- From the page, a floating bubble, a Quick Settings tile, the assistant button, the app shortcut
+  or a widget.
+- "Hey Flora", off by default: a small model on the phone listens for these two words while the phone is unlocked.
 
-**Routines.** A request with a name, a time and weekdays runs by itself. When the phone is locked, a notification appears and it
+**Routines.** A request with a name runs by itself at a time on chosen weekdays, or when charging begins or ends, the battery is low,
+headphones connect, Wi-Fi connects or disconnects, or you arrive at or leave a place. When the phone is locked, a notification appears and it
 starts after unlocking, if that happens within 60 minutes. Routines survive a restart of the phone.
+"Show Flora how" watches you do something once and makes a routine of it, which you see before it is saved.
 
 **Safety**
 - Never: filling in passwords, PINs or one-time codes, passing codes on, opening password managers, taking the final
@@ -320,7 +351,8 @@ starts after unlocking, if that happens within 60 minutes. Routines survive a re
 - Foreground service so replies and tasks go on in the background, with notifications.
 - Sharing text, photos and files into Aureo, and an entry in the menu for marked text (explain, summarise,
   translate, rewrite). Nothing is sent before the person taps.
-- App shortcuts for a new chat, voice, Flora and Swift, and a home-screen widget.
+- App shortcuts for a new chat, voice, Flora and Swift, and widgets for a question, Flora and your routines.
+- Wide screens show the preview beside the chat and the Market in two columns.
 - System dialogs for opening and saving files, sharing out, edge-to-edge display and the Back gesture.
 
 What each permission is for is written in [PERMISSIONS.md](PERMISSIONS.md).
@@ -338,20 +370,26 @@ What each permission is for is written in [PERMISSIONS.md](PERMISSIONS.md).
 | Work | Projects, Source Control, Terminal, Market, Connections, Routines, Archived |
 | Settings | Profile, Providers, Provider models, Behaviour, Instructions, Memory, Web search, Usage, Appearance, Permissions, Data controls, About |
 
+**Looking after the app.** Automatic backups every day or week, of which the newest 5 are kept, with a password if you like. A page
+shows what copies and packages of builds take up, and frees it. A notice says when there is a new version, and a crash log stays on
+the phone until you share it.
+
 Appearance has light and dark themes and accent colours. First-time users are led through a welcome screen.
 
 ## Known limits
 
-- PDF files cannot be attached to a chat yet.
 - Android apps need about 3 GB of free space for the SDK, Gradle and libraries, and the first build takes several minutes.
-  Swift cannot see an Android app it built, so you are the first to look at it.
+  Swift looks at the first screen of an app it built. The rest you try yourself.
 - iPhone apps, .NET MAUI, and the Android packages of Flutter and React Native cannot be built on the phone itself.
 - Android is the only release target. On a computer the app runs for development, without Flora, voice output and
   dictation.
 - Releases are built for 64-bit ARM phones only.
 - The addresses of all provider presets are checked, but only a few providers have been used for real chats. Please
   report one that does not work.
-- Backups are not encrypted and never contain API keys.
+- Backups are encrypted only when a password is set, and never contain API keys. A copy of the Linux system is not encrypted.
+- Code is checked by compilers after changes, not while it is typed: there is no language server.
+- Issues, reviews and Actions are there for GitHub only.
+- "Hey Flora" needs a 64-bit phone, takes some battery, and rests while the phone is locked.
 - The free tiers of Open-Meteo (weather) and CoinGecko (coin prices) are for non-commercial use.
 - The English voice model learned from data under a non-commercial licence, see
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

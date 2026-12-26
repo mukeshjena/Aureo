@@ -1,10 +1,14 @@
 //! Files made for the person: a document, a picture, a table. A reply shows each as a card, from
 //! which it can be opened, sent on or kept in Downloads.
 
+pub mod change;
 mod kinds;
 pub mod peek;
 mod place;
 mod tag;
+pub mod template;
+pub mod words;
+pub use peek::zip::Zip;
 
 use std::path::{Path, PathBuf};
 
@@ -168,6 +172,11 @@ pub fn act_on_picture(dir: &Path, data: &str, deed: Deed) -> Result<&'static str
     let file = dir.join(format!("picture.{ending}"));
     std::fs::write(&file, bytes).map_err(|_| fail())?;
     run(&file, deed)
+}
+
+/// The file a card stands for, when it is one of the folder's own.
+pub fn located(root: &Path, path: &str) -> Option<PathBuf> {
+    place::locate(root, path)
 }
 
 /// The folder chats work in, once there is one.

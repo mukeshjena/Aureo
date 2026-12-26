@@ -25,7 +25,7 @@ fn state(q: &Quiz, i: usize, picked: Option<usize>) -> &'static str {
 }
 
 #[component]
-fn Question(
+pub fn Question(
     n: usize,
     quiz: Quiz,
     picked: Option<usize>,

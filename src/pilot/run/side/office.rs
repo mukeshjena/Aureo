@@ -22,7 +22,7 @@ use crate::storage::repos::routines::{self, Routine};
 const LISTED: usize = 40;
 
 /// What came of a command.
-struct Told {
+pub struct Told {
     /// For the model.
     log: String,
     /// For the person, when no model is there to say it.
@@ -31,7 +31,7 @@ struct Told {
     wait: bool,
 }
 
-fn told(log: impl Into<String>, words: impl Into<String>) -> Told {
+pub fn told(log: impl Into<String>, words: impl Into<String>) -> Told {
     Told {
         log: log.into(),
         words: words.into(),
@@ -75,6 +75,7 @@ impl Task {
         match app {
             App::Find(what) | App::Read(what) => return self.begin_look(pilot, what),
             App::ReadScreen => return self.read_page(pilot),
+            App::Inbox => return self.read_inbox(pilot),
             App::Later(_) | App::Beside(_) | App::Forward => return self.put_off(pilot, app),
             _ => {}
         }
@@ -90,6 +91,7 @@ impl Task {
             App::Halt => Ok(self.halt(pilot)),
             App::Show => self.show_work(pilot),
             App::Routines => Ok(self.routines(pilot)),
+            App::Answer { n, who, text } => self.answer_note(pilot, *n, who, text),
             App::Routine { .. } => self.add_routine(pilot, app),
             App::DropRoutine(name) => self.drop_routine(pilot, name),
             App::Chat(question) => pilot.desk.chat(question).and_then(|id| {
@@ -273,7 +275,11 @@ what it showed:\n\n```\n{line}\n```"
         let lines: Vec<String> = all
             .iter()
             .map(|r| {
-                let at = r.at.map_or(text::BY_TAP.to_string(), routines::clock);
+                let at = match (r.at, r.cue.as_str()) {
+                    (Some(at), _) => routines::clock(at),
+                    (None, "") => text::BY_TAP.to_string(),
+                    (None, cue) => format!("when {}", cue.split(':').next().unwrap_or(cue)),
+                };
                 format!("{} ({at}): {}", r.name, r.request)
             })
             .collect();
@@ -287,6 +293,7 @@ what it showed:\n\n```\n{line}\n```"
         let App::Routine {
             name,
             at,
+            cue,
             days,
             request,
         } = app
@@ -301,14 +308,15 @@ what it showed:\n\n```\n{line}\n```"
             id: old.map_or_else(|| uuid::Uuid::new_v4().to_string(), |r| r.id.clone()),
             name: name.clone(),
             request: request.clone(),
-            at: Some(*at),
+            at: *at,
+            cue: (*cue).to_string(),
             days: *days,
             on: true,
             created_at: old.map_or_else(now_secs, |r| r.created_at),
         };
         routines::save(&c.db, &c.owner_id, &new).map_err(|_| text::NOT_SAVED.to_string())?;
         crate::pilot::schedule(c);
-        Ok(told("saved; it runs by itself at that time", ""))
+        Ok(told("saved; it runs by itself then", ""))
     }
 
     fn drop_routine(&self, pilot: &Pilot, name: &str) -> Result<Told, String> {

@@ -17,12 +17,12 @@
 .md th, .md td { border: 1px solid var(--line); padding: var(--s2) var(--s3); text-align: left; white-space: nowrap; }
 
 /* syntax colours for fenced code (dark default, light override) */
-.md .code { --tk-kw: #c792ea; --tk-str: #9ece6a; --tk-num: #ff9e64; --tk-com: #7a8494; --tk-fn: #7aa2f7; --tk-ty: #e0af68; }
-:root[data-theme="light"] .md .code { --tk-kw: #8a3ffc; --tk-str: #1a7f37; --tk-num: #b35900; --tk-com: #6b7280; --tk-fn: #0550ae; --tk-ty: #953800; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]):not([data-theme="light"]) .md .code { --tk-kw: #8a3ffc; --tk-str: #1a7f37; --tk-num: #b35900; --tk-com: #6b7280; --tk-fn: #0550ae; --tk-ty: #953800; } }
-.md .code .tk-kw { color: var(--tk-kw); font-weight: 600; }
-.md .code .tk-str { color: var(--tk-str); }
-.md .code .tk-num { color: var(--tk-num); }
-.md .code .tk-com { color: var(--tk-com); font-style: italic; }
-.md .code .tk-fn { color: var(--tk-fn); }
-.md .code .tk-ty { color: var(--tk-ty); }
+:is(.md .code, .cover-under) { --tk-kw: #c792ea; --tk-str: #9ece6a; --tk-num: #ff9e64; --tk-com: #7a8494; --tk-fn: #7aa2f7; --tk-ty: #e0af68; }
+:root[data-theme="light"] :is(.md .code, .cover-under) { --tk-kw: #8a3ffc; --tk-str: #1a7f37; --tk-num: #b35900; --tk-com: #6b7280; --tk-fn: #0550ae; --tk-ty: #953800; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]):not([data-theme="light"]) :is(.md .code, .cover-under) { --tk-kw: #8a3ffc; --tk-str: #1a7f37; --tk-num: #b35900; --tk-com: #6b7280; --tk-fn: #0550ae; --tk-ty: #953800; } }
+:is(.md .code, .cover-under) .tk-kw { color: var(--tk-kw); font-weight: 600; }
+:is(.md .code, .cover-under) .tk-str { color: var(--tk-str); }
+:is(.md .code, .cover-under) .tk-num { color: var(--tk-num); }
+:is(.md .code, .cover-under) .tk-com { color: var(--tk-com); font-style: italic; }
+:is(.md .code, .cover-under) .tk-fn { color: var(--tk-fn); }
+:is(.md .code, .cover-under) .tk-ty { color: var(--tk-ty); }

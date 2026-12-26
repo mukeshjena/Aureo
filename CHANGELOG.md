@@ -5,6 +5,38 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+### Added
+
+- **Chat:** attach PDF, Word, Excel, PowerPoint, OpenDocument, EPUB and more, up to 10 files; folders; answers of several models side
+  by side; pictures made by your own providers; print or save as PDF.
+- **Swift:** installs the Android app it built and looks at it; checks the whole project with its compilers after changes; your own
+  automatic steps; a memory for each project; find and replace in all files; coloured code in the editor.
+- **Flora:** reads and answers notifications; routines that start with charging, battery, headphones, Wi-Fi or a place; "Hey Flora",
+  off by default; "Show Flora how" makes a routine from what you do once.
+- **Source control:** failed GitHub Actions explained and fixed by Swift, issues handed to Swift, pull requests reviewed and merged,
+  APK builds on GitHub with one tap, and GitLab for clone, pull, push and merge requests.
+- **Learning and documents:** quiz questions come back after some days; words of made files can be changed by hand; own templates.
+- **Memory:** "My files", in which chats look things up. Only facts that fit a request go to the model.
+- **Terminal and Market:** sizes of all tools and a warning when space is short, "Update all", a copy of the Linux system, and browser
+  sign-in for connections.
+- **App:** automatic backups with a password, "Free up space", a notice about new versions, a crash log, Stop and Reply in
+  notifications, widgets for Flora and routines, and a layout for tablets.
+
+### Changed
+
+- Commands in chats ask first by default. It can be changed under Behaviour.
+- Aureo is left out of Google's automatic phone backup, because it could not be restored without its keys.
+- Pages over a page stay readable on phones that cannot blur the background.
+
+### Fixed
+
+- The app closed on Android 7 when it wanted to show a notification.
+- A message from work in the background could end the app.
+- Commands that would delete a person's own files are recognised in more forms.
+- Copies of finished builds stayed on the phone for good.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added
@@ -48,6 +80,7 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mukeshjena/Aureo/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mukeshjena/Aureo/releases/tag/v1.0.0

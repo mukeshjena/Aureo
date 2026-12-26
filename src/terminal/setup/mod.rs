@@ -87,12 +87,36 @@ mod computer {
     pub fn size() -> Option<u64> {
         None
     }
+
+    pub fn save() {}
+
+    pub fn saved() -> Option<(String, u64)> {
+        None
+    }
+
+    pub fn restore() {}
 }
 #[cfg(not(target_os = "android"))]
-pub use computer::{remove, size, start, state};
+pub use computer::{remove, restore, save, saved, size, start, state};
 
 #[cfg(target_os = "android")]
-pub use phone::{ready, refresh, remove, size, start, state};
+pub use phone::{ready, refresh, remove, restore, save, saved, size, start, state};
+
+/// Bytes that are free where the app keeps its things.
+pub fn free() -> Option<u64> {
+    #[cfg(unix)]
+    {
+        let at = crate::terminal::machine::home();
+        let place = at.ancestors().find(|p| p.exists())?;
+        let v = nix::sys::statvfs::statvfs(place).ok()?;
+        #[allow(clippy::unnecessary_cast)]
+        Some(v.blocks_available() as u64 * v.fragment_size() as u64)
+    }
+    #[cfg(not(unix))]
+    {
+        None
+    }
+}
 
 /// Sets everything up and says how far it is, until commands can be run.
 pub async fn wait(tell: impl Fn(String)) -> Result<(), String> {

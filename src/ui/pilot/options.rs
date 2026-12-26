@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 
-use crate::config::pilot_strings as text;
+use crate::config::{care_strings as care, pilot_strings as text};
 use crate::failover::crew;
 use crate::pilot::{self, Access};
 use crate::state::session::{Nav, Page};
@@ -41,11 +41,33 @@ pub fn OptionsPanel(ctx: Ctx, mut page: Nav, access: Option<Access>) -> Element 
             true,
         ),
     ];
-    let c_model = ctx.clone();
+    let (c_model, c_wake) = (ctx.clone(), ctx.clone());
+    let mic = access.as_ref().is_some_and(|a| a.mic);
     rsx! {
         SideFrame { page, title: text::PILOT.to_string(),
             div { class: "side-block",
                 Toggle { label: text::BUBBLE.to_string(), hint: bubble_hint.to_string(), value: bubble, on_change: pilot::bubble }
+                if access.as_ref().is_some_and(|a| a.call) {
+                    Toggle { label: care::HEY.to_string(), hint: care::HEY_HINT.to_string(), value: settings::get_bool(&ctx.db, &ctx.owner_id, pilot::KEY_WAKE, false), on_change: move |on: bool| {
+                        if on && !mic {
+                            pilot::grant("mic");
+                            let ctx = c_wake.clone();
+                            // It can listen only once the person has answered.
+                            spawn(async move {
+                                for _ in 0..40 {
+                                    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                                    if pilot::access().is_some_and(|a| a.mic) {
+                                        return pilot::schedule(&ctx);
+                                    }
+                                }
+                            });
+                        }
+                        crate::platform::ask_notify_permission();
+                        let _ = settings::set_bool(&c_wake.db, &c_wake.owner_id, pilot::KEY_WAKE, on);
+                        pilot::schedule(&c_wake);
+                        turned += 1;
+                    } }
+                }
                 if access.as_ref().is_some_and(|a| a.sdk >= 33) {
                     div { class: "pick-line in-card",
                         span { strong { "{text::ADD_TILE}" } small { class: "muted wraps", "{text::ADD_TILE_HINT}" } }

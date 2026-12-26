@@ -177,6 +177,7 @@ pub fn MemoryPage(ctx: Ctx, mut page: Nav) -> Element {
                         button { class: "danger mem-clear", onclick: move |_| sure.set(true), Icon { glyph: Glyph::Trash } "{strings::CLEAR_MEMORY}" }
                     }
                 }
+                super::own_files::OwnFiles { ctx: ctx.clone() }
             } }
         }
     }

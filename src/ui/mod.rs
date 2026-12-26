@@ -56,6 +56,7 @@ const CSS: &str = concat!(
     include_str!("../../assets/files.css"),
     include_str!("../../assets/office-fonts.css"),
     include_str!("../../assets/jobs.css"),
+    include_str!("../../assets/care.css"),
     include_str!("../../assets/reach.css"),
     include_str!("../../assets/rich.css"),
     include_str!("../../assets/voice.css"),
@@ -87,6 +88,11 @@ pub fn dust(which: &str, then: impl FnOnce() + 'static) {
 
 /// Shows a toast.
 pub fn toast(text: &str) {
+    // Work in the background has no page of its own to speak to: the screen says it for it.
+    if dioxus::core::Runtime::try_current().is_none() {
+        LATER.send_modify(|l| l.push(text.to_string()));
+        return;
+    }
     let json = serde_json::to_string(text).unwrap_or_default();
     let _ = document::eval(&format!("window.aureoToast && window.aureoToast({json})"));
 }
@@ -312,5 +318,38 @@ fn Root(ctx: Ctx) -> Element {
         } else {
             onboarding::Onboarding { ctx: ctx.clone(), profile }
         }
+    }
+}
+
+/// Lines of work outside of the screen.
+static LATER: std::sync::LazyLock<tokio::sync::watch::Sender<Vec<String>>> =
+    std::sync::LazyLock::new(|| tokio::sync::watch::Sender::new(Vec::new()));
+
+/// Shows them; runs once, for the whole app.
+pub fn use_later_lines() {
+    use_future(|| async {
+        let mut news = LATER.subscribe();
+        loop {
+            let lines = news.borrow_and_update().clone();
+            if !lines.is_empty() {
+                LATER.send_if_modified(|l| {
+                    l.drain(..lines.len().min(l.len()));
+                    false
+                });
+                lines.iter().for_each(|l| toast(l));
+            }
+            if news.changed().await.is_err() {
+                return;
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod toast_tests {
+    #[test]
+    fn a_line_from_another_thread_does_no_harm() {
+        let t = std::thread::spawn(|| super::toast("x"));
+        assert!(t.join().is_ok());
     }
 }

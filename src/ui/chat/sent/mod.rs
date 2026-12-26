@@ -37,6 +37,18 @@ fn split(text: &str) -> (String, Option<Sent>) {
     }
 }
 
+/// The same with every file, in the order they were attached.
+fn split_all(text: &str) -> (String, Vec<Sent>) {
+    let (mut words, mut files) = (text.to_string(), Vec::new());
+    loop {
+        let (rest, file) = split(&words);
+        let Some(file) = file else { break };
+        files.insert(0, file);
+        words = rest;
+    }
+    (words, files)
+}
+
 /// A file name without its ending and without the number of a second download.
 fn title(name: &str) -> &str {
     let name = name.rsplit(['/', '\\']).next().unwrap_or(name);
@@ -95,9 +107,9 @@ fn FileCard(file: Sent) -> Element {
 /// The words of a message in their bubble, under the card of the file sent with them.
 #[component]
 pub fn SentWords(text: String, on_menu: EventHandler<()>) -> Element {
-    let (words, file) = split(&text);
+    let (words, files) = split_all(&text);
     rsx! {
-        if let Some(file) = file { FileCard { file } }
+        for (i, file) in files.into_iter().enumerate() { FileCard { key: "{i}", file } }
         if !words.is_empty() {
             div { class: "bubble", oncontextmenu: move |e| { e.prevent_default(); on_menu.call(()); }, Folded { text: words } }
         }
@@ -123,6 +135,11 @@ mod tests {
         assert!(words.is_empty() && file.is_some());
         assert_eq!(split("[Attached file: a.txt] is what I sent").1, None);
         assert_eq!(split("just words").0, "just words");
+        let two =
+            "Both\n\n[Attached file: a.txt]\n```\nA\n```\n\n[Attached file: b.txt]\n```\nB\n```";
+        let (words, files) = split_all(two);
+        let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!((words.as_str(), names), ("Both", vec!["a.txt", "b.txt"]));
     }
 
     #[test]

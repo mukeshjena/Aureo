@@ -228,6 +228,36 @@ const MIGRATIONS: &[&str] = &[
     // Work goes on without asking, also where it was asked before; it can still be chosen.
     "UPDATE code_projects SET auto = 1;
      DELETE FROM settings WHERE key = 'chat.commands' AND value = 'ask';",
+    // Folders of chats.
+    "CREATE TABLE chat_folders (
+        chat_id TEXT PRIMARY KEY REFERENCES chats(id) ON DELETE CASCADE,
+        owner_id TEXT NOT NULL REFERENCES owners(owner_id),
+        folder TEXT NOT NULL
+     );",
+    // What besides the time starts a routine: power, a network, headphones, a place.
+    "ALTER TABLE pilot_routines ADD COLUMN cue TEXT NOT NULL DEFAULT '';",
+    // The person's own files, as words that can be looked up.
+    "CREATE TABLE library (
+        id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES owners(owner_id),
+        name TEXT NOT NULL,
+        letters INTEGER NOT NULL,
+        added_at INTEGER NOT NULL
+     );
+     CREATE VIRTUAL TABLE library_fts USING fts5(words, file_id UNINDEXED, owner_id UNINDEXED, tokenize = 'unicode61');",
+    // Quiz questions that come back after a while.
+    "CREATE TABLE reviews (
+        id TEXT NOT NULL,
+        owner_id TEXT NOT NULL REFERENCES owners(owner_id),
+        course TEXT NOT NULL,
+        question TEXT NOT NULL,
+        options TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        why TEXT NOT NULL,
+        step INTEGER NOT NULL,
+        due INTEGER NOT NULL,
+        PRIMARY KEY (owner_id, id)
+     );",
 ];
 
 /// Applies every migration newer than the stored `user_version`.

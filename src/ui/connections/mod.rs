@@ -4,7 +4,7 @@ mod form;
 
 use dioxus::prelude::*;
 
-use crate::config::code_strings as text;
+use crate::config::{care_strings as care, code_strings as text};
 use crate::mcp::{self, ready::READY, Link, Server};
 use crate::state::session::Nav;
 use crate::state::Ctx;
@@ -138,6 +138,11 @@ fn One(ctx: Ctx, server: Server, states: States, mut turn: Signal<u32>) -> Eleme
     let (c_key, s_key) = (ctx.clone(), server.clone());
     let (c_gone, id) = (ctx.clone(), server.id.clone());
     let bad = matches!(state, Some(Standing::Failed(_)));
+    let refused = matches!(&state, Some(Standing::Failed(e)) if e == mcp::REFUSED);
+    let web = matches!(server.link, Link::Url(_));
+    let mut signing = use_signal(|| false);
+    let (c_in, s_in) = (ctx.clone(), server.clone());
+    let mut states = states;
     rsx! {
         div { class: "shelf-item",
             div { class: "shelf-row",
@@ -158,6 +163,19 @@ fn One(ctx: Ctx, server: Server, states: States, mut turn: Signal<u32>) -> Eleme
                     code { "{address}" }
                     if !server.tools.is_empty() {
                         ul { for t in server.tools.iter() { li { key: "{t.name}", b { "{t.name}" } " {t.about}" } } }
+                    }
+                    if web && (!mcp::has_key(&ctx, &server) || refused) {
+                        button { class: "primary wide", disabled: signing(), onclick: move |_| {
+                            let (ctx, server) = (c_in.clone(), s_in.clone());
+                            signing.set(true);
+                            spawn(async move {
+                                match mcp::sign_in::sign_in(&ctx, &server, crate::ui::open_outside).await {
+                                    Ok(()) => learn(ctx, server, states, turn),
+                                    Err(e) => { states.write().insert(server.id.clone(), Standing::Failed(e)); }
+                                }
+                                signing.set(false);
+                            });
+                        }, if signing() { "{care::CONFIRM_THERE}" } else { "{care::SIGN_IN_WEB}" } }
                     }
                     KeyRow { has: mcp::has_key(&ctx, &server), from: from.map(str::to_string), on_key: move |key: String| {
                         mcp::save_key(&c_key, &s_key.id, &key);

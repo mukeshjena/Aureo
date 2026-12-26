@@ -4,13 +4,14 @@ use dioxus::prelude::*;
 
 use crate::git::hub::account::{self, token};
 use crate::git::read::{full_address, repo_name, Status};
-use crate::git::{hub, hub::who, strings as text};
+use crate::git::{hub, hub::lab, hub::who, strings as text};
 use crate::state::Ctx;
 use crate::ui::components::forms::toggle::Toggle;
 use crate::ui::components::icon::{Glyph, Icon};
 use crate::ui::source::work::{Git, Order, SIGNED};
 
 use super::enter::Enter;
+use crate::ui::components::forms::secret::SecretField;
 
 /// The account behind the saved sign-in, or the way to one. `turn` is raised on changes.
 #[component]
@@ -63,6 +64,36 @@ pub fn Account(ctx: Ctx, turn: Signal<u32>) -> Element {
     }
 }
 
+/// The token for GitLab.
+#[component]
+pub fn Lab(ctx: Ctx, turn: Signal<u32>) -> Element {
+    let mut typed = use_signal(String::new);
+    let _ = turn();
+    let has = !lab::token(&ctx).is_empty();
+    let c_out = ctx.clone();
+    rsx! {
+        if has {
+            div { class: "git-account",
+                span { class: "tile", Icon { glyph: Glyph::User } }
+                span { class: "git-text", small { class: "muted", "{text::CONNECTED}" } strong { "GitLab" } }
+                button { class: "outline", onclick: move |_| { lab::keep(&c_out, ""); turn += 1; }, "{text::DISCONNECT}" }
+            }
+        } else {
+            p { class: "muted git-pad", "{text::LAB_HINT}" }
+            div { class: "rename-row",
+                SecretField { label: text::LAB_TOKEN, value: typed }
+                button { class: "solid", disabled: !typed.read().trim().starts_with(lab::PREFIX), onclick: move |_| {
+                    if !lab::keep(&ctx, &typed.peek()) { crate::ui::toast(text::FAILED); }
+                    typed.set(String::new());
+                    turn += 1;
+                    *SIGNED.write() += 1;
+                }, "{text::CONNECT}" }
+            }
+            button { class: "link-btn", onclick: move |_| crate::ui::open_outside("https://gitlab.com/-/user_settings/personal_access_tokens"), "{text::LAB_LINK}" }
+        }
+    }
+}
+
 #[component]
 pub fn Server(ctx: Ctx, git: Git, status: Status, name: String) -> Element {
     let turn = use_signal(|| 0u32);
@@ -75,7 +106,7 @@ pub fn Server(ctx: Ctx, git: Git, status: Status, name: String) -> Element {
     let busy = (git.busy)();
     let same = remote.as_deref() == Some(url.read().trim());
     rsx! {
-        Account { ctx, turn }
+        if remote.as_deref().and_then(lab::repo).is_some() { Lab { ctx, turn } } else { Account { ctx, turn } }
         if remote.is_none() && signed {
             div { class: "sheet-title", "{text::PUBLISH}" }
             p { class: "muted git-pad", "{text::PUBLISH_HINT}" }

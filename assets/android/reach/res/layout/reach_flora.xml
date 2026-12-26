@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button that has Flora listen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/reach_flora"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="center"
+        android:background="@drawable/reach_pill"
+        android:contentDescription="@string/reach_flora_about"
+        android:padding="14dp"
+        android:src="@drawable/pilot_mark" />
+</FrameLayout>

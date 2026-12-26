@@ -73,6 +73,11 @@ impl Zip {
     }
 
     pub fn bytes(&self, name: &str) -> Option<Vec<u8>> {
+        self.whole(name, MOST)
+    }
+
+    /// One file, up to `most` bytes of it.
+    pub fn whole(&self, name: &str, most: u64) -> Option<Vec<u8>> {
         let entry = self.entries.iter().find(|e| e.name == name)?;
         let head = entry.at;
         if self.data.get(head..head.checked_add(4)?)? != FILE {
@@ -83,9 +88,9 @@ impl Zip {
         let mut out = Vec::new();
         if entry.packed {
             let unpack = flate2::read::DeflateDecoder::new(bytes);
-            unpack.take(MOST).read_to_end(&mut out).ok()?;
+            unpack.take(most).read_to_end(&mut out).ok()?;
         } else {
-            bytes.take(MOST).read_to_end(&mut out).ok()?;
+            bytes.take(most).read_to_end(&mut out).ok()?;
         }
         Some(out)
     }

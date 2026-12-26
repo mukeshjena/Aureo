@@ -33,7 +33,7 @@ Dependencies point one way, from the interface to the core types.
 | `agent` | Swift, the coding agent: loop, tools, skills, background jobs, design kit, checks |
 | `pilot` | Flora: commands, conversation, safety gate, routines |
 | `terminal` | The Linux on the phone, sessions, tool installation, local site server |
-| `git` | Git and GitHub |
+| `git` | Git, GitHub (`hub`: Actions, issues, pull requests) and GitLab |
 | `mcp` | Connections to MCP servers |
 | `online` | Web search and live data |
 | `markdown` | Markdown, highlighting, maths, diagrams, charts, sandboxed pages |
@@ -62,6 +62,9 @@ nothing is lost.
 **Flora** reads the screen through the accessibility service as a numbered list. The model picks the next step, a gate in
 `pilot` checks it against the rules in [PERMISSIONS.md](PERMISSIONS.md#what-flora-never-does), and Kotlin carries it out.
 
+**What starts Flora by itself** is Kotlin in `assets/android/pilot`: `PilotWatch.kt` for power, headphones, Wi-Fi and places,
+`PilotCall.kt` for "Hey Flora", `PilotInbox.kt` for notifications and `PilotLesson.kt` for watching.
+
 **The terminal** is an Ubuntu base system that runs through [PRoot](https://github.com/termux/proot), without root.
 Android only starts programs that came with an app, so PRoot is packed as `lib*.so` files.
 
@@ -85,8 +88,8 @@ Raw HTML of a model is never inserted into the app.
 | Script | Adds |
 | --- | --- |
 | `patch_android.sh` | Manifest, activity, services, Flora, native programs, icons; it calls the others |
-| `patch_reach.py` | Sharing into the app, marked text, shortcuts, the widget |
-| `patch_voice.py` | The speech library and voice service |
+| `patch_reach.py` | Sharing into the app, marked text, shortcuts, the widgets |
+| `patch_voice.py` | The speech library, the voice service and the model for "Hey Flora" |
 | `patch_splash.py` | The opening animation |
 | `make_icons.py` | Launcher icons in all sizes |
 

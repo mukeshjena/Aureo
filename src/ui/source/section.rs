@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 
 use super::changes::Changes;
 use super::history::Graph;
+use super::hub::OnHub;
 use super::menu::RepoMenu;
 use super::pulls::Pulls;
 use super::work::{stays, use_git, Git, Help, Order, SIGNED};
@@ -130,6 +131,7 @@ fn Opened(
         if !(status.as_ref().is_some_and(|s| s.merging) && (git.why)().as_deref() == Some(text::CONFLICTS)) { Wrong { ctx: ctx.clone(), git, page } }
         if let Some(s) = status {
             Pulls { ctx: ctx.clone(), git, status: s.clone(), page }
+            OnHub { ctx: ctx.clone(), git, status: s.clone(), page, project: project.clone(), root: root.clone() }
             div { class: "repo-body",
                 Changes { ctx: ctx.clone(), git, status: s.clone(), page, project: project.clone(), root: root.clone() }
                 Graph { git, status: s.clone(), name: name.clone(), root: root.clone(), page }

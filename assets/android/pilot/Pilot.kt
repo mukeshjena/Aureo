@@ -56,7 +56,12 @@ object Pilot {
     /** The app itself is on the screen, on whatever page. */
     fun atHome() = inFront
 
+    /** The app's own screen, as long as it is there. */
+    private var screen = java.lang.ref.WeakReference<Activity>(null)
+    fun front(): Activity = screen.get() ?: throw PilotFail("Aureo is not on the screen")
+
     fun init(c: Context) {
+        if (c is WryActivity) screen = java.lang.ref.WeakReference(c)
         if (context != null) return
         context = c.applicationContext
         (c.applicationContext as? Application)?.registerActivityLifecycleCallbacks(FrontWatch)
@@ -66,6 +71,7 @@ object Pilot {
         private fun turn(a: Activity, front: Boolean) {
             if (a !is WryActivity) return
             inFront = front
+            if (front) screen = java.lang.ref.WeakReference(a)
             PilotPill.veil()
         }
 
@@ -117,7 +123,21 @@ object Pilot {
             // `soft`: in a conversation, where a silence needs no word about it.
             "listen" -> { PilotSwitch.working(); PilotEars.listen(d.optBoolean("soft"), d.optBoolean("beside")); none }
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
+            "watch" -> { PilotWatch.set(app, d.getJSONArray("cues"), d.optBoolean("wake")); none }
+            "here" -> PilotWatch.here(app)
+            "inbox" -> PilotInbox.list()
+            "inbox_answer" -> { PilotInbox.answer(d.getString("key"), d.getString("text")); none }
+            "inbox_clear" -> { PilotInbox.clear(d.getString("key")); none }
+            "lesson" -> if (d.getBoolean("on")) { PilotLesson.begin(); none } else PilotLesson.end()
+            "remind" -> { PilotReminder.set(app, d.optLong("at"), d.getString("text"), d.getString("go")); none }
+            "tiles" -> { ReachRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
+            "replies" -> PilotNotice.replies()
+            "try_install" -> PilotTrial.install(d.getString("path"))
+            "try_state" -> PilotTrial.state(d.getString("package"))
+            "try_open" -> PilotTrial.open(d.getString("package"))
+            "pdf_words" -> PilotPaper.words(d.getString("path"))
+            "print" -> { PilotPaper.print(front(), d.getString("name"), d.getString("html")); none }
             "hush" -> {
                 // Without `only` both fall silent.
                 val only = d.optString("only")
@@ -208,6 +228,9 @@ object Pilot {
             .put("contacts", allowed(Manifest.permission.READ_CONTACTS))
             .put("phone", allowed(Manifest.permission.CALL_PHONE))
             .put("notify", notices)
+            .put("inbox", PilotInbox.may())
+            .put("place", PilotWatch.mayAlways(app))
+            .put("call", PilotCall.fits(app))
             .put("files", android.os.Build.VERSION.SDK_INT < 30 || android.os.Environment.isExternalStorageManager())
             .put("battery", app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName))
             .put("bubble", prefs().getBoolean("bubble", false))
@@ -249,6 +272,8 @@ object Pilot {
 
     private fun brainAlive() =
         listening.get() > 0 || (lastNext != 0L && SystemClock.elapsedRealtime() - lastNext < BRAIN_MS)
+
+    fun hears() = brainAlive()
 
     /** The bubble, the tile and the assistant button all end here. */
     fun wake(c: Context) {

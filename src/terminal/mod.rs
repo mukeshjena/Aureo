@@ -2,6 +2,7 @@
 //! complete Linux that lives in the app's private folder and is set up once.
 
 pub mod address;
+pub mod copies;
 pub mod machine;
 pub mod session;
 pub mod setup;

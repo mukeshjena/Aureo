@@ -8,6 +8,7 @@ use futures_util::StreamExt;
 use sha2::{Digest, Sha256};
 
 use super::{files, plainly, whole, State, Step};
+use crate::config::care_strings as text;
 use crate::terminal::machine::phone::place;
 use crate::terminal::{session, RUNTIME};
 
@@ -120,6 +121,71 @@ pub fn remove() {
         let _ = std::fs::rename(&p.root, &gone);
         let _ = std::fs::remove_dir_all(gone);
         set(None);
+    });
+}
+
+/// Where a copy of the system is kept, beside the app's other backups. It outlives the app.
+const COPIES: &str = "/storage/emulated/0/Documents/Aureo-Backups";
+const COPY: &str = "aureo-terminal.tar.gz";
+
+/// The copy that is there, and its size.
+pub fn saved() -> Option<(String, u64)> {
+    let file = Path::new(COPIES).join(COPY);
+    let size = file.metadata().ok()?.len();
+    Some((file.to_string_lossy().into_owned(), size))
+}
+
+/// Copies the system with all that was added into one file, in the background.
+pub fn save() {
+    let Some(p) = place().filter(|_| ready()) else {
+        return;
+    };
+    crate::platform::reply_running(
+        text::SAVING_LINUX,
+        &crate::state::session::Target::Terminal.to_string(),
+    );
+    std::thread::spawn(move || {
+        let done = write_copy(&p.root);
+        crate::platform::reply_stopped();
+        crate::ui::toast(&match done {
+            Ok(()) => text::SAVED_LINUX.to_string(),
+            Err(e) => format!("{} {e}", text::NOT_SAVED_LINUX),
+        });
+    });
+}
+
+fn write_copy(root: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(COPIES)?;
+    let (part, file) = (
+        Path::new(COPIES).join("aureo-terminal.part"),
+        Path::new(COPIES).join(COPY),
+    );
+    let into = std::io::BufWriter::new(std::fs::File::create(&part)?);
+    if let Err(e) = files::pack(root, into, |_| {}) {
+        let _ = std::fs::remove_file(&part);
+        return Err(e);
+    }
+    // The old copy goes only when the new one is whole.
+    std::fs::rename(part, file)
+}
+
+/// Puts the copy in the place of the system that is there.
+pub fn restore() {
+    let (Some(p), Some((file, _))) = (place(), saved()) else {
+        return;
+    };
+    if matches!(state(), State::Busy { .. } | State::Removing) {
+        return;
+    }
+    for row in session::rows() {
+        session::close(row.id);
+    }
+    set(None);
+    busy(Step::Unpack, 0.0, "");
+    std::thread::spawn(move || {
+        let done = unpack(Path::new(&file), &p.root)
+            .and_then(|()| std::fs::write(p.root.join(EQUIPPED), "").map_err(|e| e.to_string()));
+        set(done.err().map(State::Failed));
     });
 }
 

@@ -122,6 +122,8 @@ pub(super) struct Task {
     pub sources: Vec<(String, String)>,
     /// All text of what is open on the phone, when it was asked for.
     pub page: Option<String>,
+    /// The notifications that were read, as (key, name).
+    pub notes: Vec<(String, String)>,
     /// The longer answer, and the lines of one that is being written.
     pub written: String,
     pub writing: Option<String>,
@@ -198,6 +200,7 @@ impl Task {
             known,
             sources: Vec::new(),
             page: None,
+            notes: Vec::new(),
             written: String::new(),
             writing: None,
             answer: None,

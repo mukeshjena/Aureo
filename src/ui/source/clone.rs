@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 
 use super::{menu::server::Account, section};
 use crate::git::hub::account::{current, token};
+use crate::git::hub::lab;
 use crate::git::{
     self, hub,
     read::{full_address, repo_name},
@@ -75,7 +76,11 @@ pub fn ClonePopup(
             })
             .find(|n| !parent.join(n).exists())
             .unwrap_or_default();
-        let (parent, key) = (parent.clone(), token(&c_go));
+        let parent = parent.clone();
+        let key = match lab::repo(&from) {
+            Some(_) => lab::token(&c_go),
+            None => token(&c_go),
+        };
         news.set(Some(String::new()));
         wrong.set(None);
         spawn(async move {

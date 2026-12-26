@@ -59,6 +59,8 @@ fn Assistant(
     on_step: EventHandler<i32>,
     on_regen_with: EventHandler<String>,
     on_menu: EventHandler<()>,
+    /// Shows all replies to this question beside each other.
+    on_compare: EventHandler<()>,
     /// Goes on from here in a new chat.
     on_fork: EventHandler<()>,
     dir: PathBuf,
@@ -102,7 +104,7 @@ fn Assistant(
             if can_regen && m.truncated { button { class: "continue-btn", onclick: move |_| on_say.call(more.to_string()), "{strings::CONTINUE_REPLY}" } }
             if show_stats && !stats.is_empty() { div { class: "stats", "{stats}" } }
             div { class: "actions",
-                if let Some(p) = pos { VersionSwitch { pos: p, disabled: busy, on_step } }
+                if let Some(p) = pos { VersionSwitch { pos: p, disabled: busy, on_step, on_compare } }
                 if !words.is_empty() {
                 button { class: "icon", "aria-label": strings::COPY, onclick: move |_| { copy_to_clipboard(&said::readable(&content::ticked(&raw.content, &kept.now(&raw.id)))); crate::ui::copied(); }, Icon { glyph: Glyph::Copy } }
                 ReadButton { id: m.id.clone(), text: words.clone() }
@@ -125,7 +127,7 @@ fn Assistant(
             }
             MemoryNote { reply: m.id.clone() }
             NextMessages { list: next, on_say, on_edit: move |words: String| prefill.add(&words) }
-            if can_regen && picking() { RegenWith { choices, on_close: move |()| picking.set(false), on_pick: move |id| { picking.set(false); on_regen_with.call(id); } } }
+            if can_regen && picking() { RegenWith { choices, on_close: move |()| picking.set(false), on_compare: move |()| { picking.set(false); on_compare.call(()); }, on_pick: move |id| { picking.set(false); on_regen_with.call(id); } } }
         }
     }
 }
@@ -230,6 +232,7 @@ pub fn MessageList(
     versions: VersionInfo,
     on_switch: EventHandler<(String, i32)>,
     on_regen_with: EventHandler<String>,
+    on_compare: EventHandler<String>,
     on_menu: EventHandler<String>,
     on_fork: EventHandler<String>,
     /// A command of the reply in progress.
@@ -328,9 +331,9 @@ pub fn MessageList(
                             let can_regen = !busy && last_chat.as_deref() == Some(m.id.as_str());
                             let pos = versions.positions.get(&m.id).copied();
                             let switch_id = m.id.clone();
-                            let (menu_id, fork_id) = (m.id.clone(), m.id.clone());
+                            let (menu_id, fork_id, both_id) = (m.id.clone(), m.id.clone(), m.id.clone());
                             let said = answers.remove(&m.id);
-                            rsx! { Assistant { dir: dir.clone(), sources, on_sources, on_fork: move |()| on_fork.call(fork_id.clone()), on_menu: move |()| on_menu.call(menu_id.clone()), key: "{m.id}", m, show_stats, prices: prices.clone(), show_thinking, can_regen, on_regen, on_say, said, pos, busy, choices: versions.choices.clone(), on_step: move |d| on_switch.call((switch_id.clone(), d)), on_regen_with } }
+                            rsx! { Assistant { on_compare: move |()| on_compare.call(both_id.clone()), dir: dir.clone(), sources, on_sources, on_fork: move |()| on_fork.call(fork_id.clone()), on_menu: move |()| on_menu.call(menu_id.clone()), key: "{m.id}", m, show_stats, prices: prices.clone(), show_thinking, can_regen, on_regen, on_say, said, pos, busy, choices: versions.choices.clone(), on_step: move |d| on_switch.call((switch_id.clone(), d)), on_regen_with } }
                         }
                         MessageKind::Notice => rsx! { if let Some(line) = switched.get(&m.id) { Wave { key: "{m.id}", text: line.clone() } } },
                     }

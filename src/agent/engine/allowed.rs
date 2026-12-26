@@ -2,6 +2,7 @@
 //! delete for good or show a key are not run, and the model is told a safe way instead. On a
 //! computer, which has no Linux of the app's own, what reaches beyond the project is asked about.
 
+use super::wipe::{self, Reach};
 use crate::agent::protocol::Written;
 use crate::state::Ctx;
 use crate::storage::repos::settings;
@@ -185,27 +186,46 @@ pub fn judged(found: &Written) -> String {
     files.fold(found.rest.clone(), |all, f| all + "\n" + &f.content)
 }
 
-/// Whether a command should be asked about even in Auto mode. `root` is the project's folder.
+/// Whether a command should be asked about even in Auto mode. `root` is the project's folder. On a
+/// phone that is what deletes something nobody can name beforehand, and what works with files
+/// outside of the project, which are there only for commands that were agreed to.
 pub fn grave(line: &str, root: &str) -> bool {
-    !cfg!(target_os = "android") && judge(line, root)
+    match cfg!(target_os = "android") {
+        true => on_phone(line, root),
+        false => judge(line, root),
+    }
+}
+
+fn on_phone(line: &str, root: &str) -> bool {
+    wipe::reach(line, root) == Some(Reach::Unknown) || wipe::leaves(line, root)
 }
 
 /// The words that delete, also from inside a program.
 const WIPES: [&str; 5] = ["-delete", "rmtree", "rmsync", "shred", "truncate"];
 /// Where only keys are, which git and gh use by themselves.
-const KEYS: [&str; 5] = [
-    ".ssh/id_",
-    ".config/gh",
-    "git-credentials",
-    "auth token",
-    ".netrc",
-];
+/// Whether a command reads private keys. The public half, the known servers and the programs that make
+/// a key are fine, but each word counts for itself.
+fn reads_ssh(low: &str) -> bool {
+    low.split(['\n', ';', '&', '|']).any(|part| {
+        let words = words_of(part);
+        let makes = ["ssh-keygen", "mkdir", "chmod", "ls"];
+        let fine = |w: &&str| {
+            [".pub", "known_hosts", "/config"]
+                .iter()
+                .any(|e| w.ends_with(e))
+        };
+        words.iter().any(|w| w.contains(".ssh") && !fine(w))
+            && !words.first().is_some_and(|w| makes.contains(w))
+    })
+}
+
+const KEYS: [&str; 4] = [".config/gh", "git-credentials", "auth token", ".netrc"];
 
 /// Why a command is not run, with what to do in its place; nobody is asked. Only for what no
 /// Undo brings back: the person's own files, the whole project, a repository online, their keys.
 pub fn instead(line: &str, root: &str) -> Option<String> {
     let low = line.to_lowercase();
-    if KEYS.iter().any(|k| low.contains(k)) {
+    if reads_ssh(&low) || KEYS.iter().any(|k| low.contains(k)) {
         return Some(KEYS_STAY.to_string());
     }
     if low.contains("gh repo delete") {
@@ -224,6 +244,7 @@ pub fn instead(line: &str, root: &str) -> Option<String> {
             words.iter().any(|w| named(&DELETE, w)) || WIPES.iter().any(|w| part.contains(w));
         deletes && (SHARED.iter().any(|s| part.contains(s)) || words.iter().any(|w| whole(w)))
     });
+    let wipes = wipes || !cfg!(windows) && wipe::reach(line, root) == Some(Reach::Beyond);
     let (above, _) = root.rsplit_once('/').unwrap_or_default();
     wipes.then(|| TO_TRASH.replace("{trash}", &format!("{above}/Trash")))
 }
@@ -318,7 +339,7 @@ fn judge(line: &str, root: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{instead, judge, judged, only_looks, only_opens};
+    use super::{instead, judge, judged, on_phone, only_looks, only_opens};
     use crate::agent::protocol::files_of;
 
     #[test]
@@ -433,6 +454,18 @@ mod tests {
             assert!(why.contains("/work/Trash"), "{c}");
             assert!(judge(c, "/work/shop"), "{c}");
         }
+        #[cfg(not(windows))]
+        for c in [
+            "cd /sdcard && rm -rf DCIM",
+            "rm -rf $HOME",
+            "cat ~/.ssh/*",
+            "cat ~/.ssh/id_rsa ~/.ssh/id_rsa.pub",
+            "mkdir -p ~/.ssh; cp -r ~/.ssh k",
+        ] {
+            assert!(instead(c, "/work/shop").is_some(), "{c}");
+        }
+        assert!(instead("cat ~/.ssh/id_ed25519.pub", "/work/shop").is_none());
+        assert!(on_phone("cp /sdcard/a.jpg .", "/work") && !on_phone("npm test", "/work"));
         for c in ["cat ~/.ssh/id_rsa", "gh auth token", "gh repo delete a/b"] {
             let why = instead(c, "/work/shop").expect(c);
             assert!(!why.contains("Trash") && judge(c, "/work/shop"), "{c}");

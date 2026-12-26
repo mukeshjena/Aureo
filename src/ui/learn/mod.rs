@@ -3,6 +3,7 @@
 pub mod card;
 pub mod next;
 mod quiz;
+pub mod review;
 pub mod strings;
 mod topic;
 

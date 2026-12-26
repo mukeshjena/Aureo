@@ -30,6 +30,8 @@ pub fn DataControlsPage(
             div { class: "page", div { class: "column",
                 div { class: "card-list",
                     BackupRows { ctx: ctx.clone(), reload }
+                    super::backup_care::BackupCare { ctx: ctx.clone() }
+                    super::space::SpaceRow {}
                     button { class: "item data-row link",
                         onclick: { let ctx = ctx.clone(); move |_| { if let Ok(md) = export::markdown(&ctx.db, &ctx.owner_id) { copy_to_clipboard(&md); copied.set(true); } } },
                         span { class: "grow",
@@ -64,12 +66,18 @@ pub fn DataControlsPage(
                                     crate::online::content::delete_all_pictures(&dir);
                                 }
                                 let _ = memory::clear(&ctx.db, &ctx.owner_id);
+                                let _ = crate::storage::repos::reviews::clear(&ctx.db, &ctx.owner_id);
+                                let _ = crate::storage::repos::library::clear(&ctx.db, &ctx.owner_id);
+                                crate::git::hub::lab::keep(&ctx, "");
                                 crate::agent::jobs::forget_of(None);
                                 let _ = crate::storage::repos::code::delete_all(&ctx.db, &ctx.owner_id);
                                 let _ = crate::storage::repos::pilot::clear(&ctx.db, &ctx.owner_id);
                                 for p in profiles::list(&ctx.db, &ctx.owner_id).unwrap_or_default() {
                                     let _ = ctx.platform.secret_delete(&p.secret_name);
                                     let _ = profiles::delete(&ctx.db, &ctx.owner_id, &p.id);
+                                }
+                                for s in crate::mcp::all(&ctx) {
+                                    crate::mcp::remove(&ctx, &s.id);
                                 }
                                 let _ = settings::clear(&ctx.db, &ctx.owner_id);
                                 current.set(None);

@@ -7,6 +7,7 @@ use crate::agent::pages::previewable;
 use crate::agent::workspace::Workspace;
 use crate::config::{code_strings as text, work_strings as words};
 use crate::markdown::code_block::{copy_to_clipboard, CodeBlock};
+use crate::markdown::highlight::highlight;
 use crate::markdown::Markdown;
 use crate::ui::code::desk::Desk;
 use crate::ui::components::feedback::skeleton::{Shape, Skeleton};
@@ -18,6 +19,10 @@ use crate::ui::sheets::Popup;
 const DRAWN: usize = 120_000;
 /// Largest file that can be changed here.
 const EDITED: usize = 400_000;
+/// Longest text that is coloured while it is changed.
+const PAINTED: usize = 60_000;
+/// Keeps the colours under the letters.
+const FOLLOW: &str = "var t=document.querySelector('.cover-edit'),p=document.querySelector('.cover-under');if(t&&p){p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft}";
 /// How often the output of a running command is read again.
 const GROWS: std::time::Duration = std::time::Duration::from_millis(1200);
 
@@ -28,6 +33,22 @@ pub fn FilePane(root: String, path: String, desk: Desk) -> Element {
     // The text being changed; `None` while reading.
     let mut edit = use_signal(|| None::<String>);
     let mut turn = use_signal(|| 0u32);
+    // The colours lie under the text. While somebody types the plain letters show, so nothing
+    // lags behind the finger; the colours come back in the next pause.
+    let mut last = use_signal(|| 0u32);
+    let mut painted = use_signal(|| None::<String>);
+    let mut calm_text = use_signal(|| false);
+    use_resource(move || {
+        let _ = last();
+        calm_text.set(false);
+        async move {
+            tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+            let now = edit.peek().clone().filter(|t| t.len() <= PAINTED);
+            calm_text.set(now.is_some());
+            painted.set(now);
+            document::eval(FOLLOW);
+        }
+    });
     let changed = use_memo(move || desk.live.read().changed);
     // What a command printed: it can be read here, and grows while the command runs.
     let output = files::is_output(&path);
@@ -125,13 +146,16 @@ pub fn FilePane(root: String, path: String, desk: Desk) -> Element {
                     if let Some(Ok(t)) = all.clone() {
                         button { class: "icon", "aria-label": text::COPY, title: text::COPY, onclick: move |_| { copy_to_clipboard(&t); crate::ui::copied(); }, Icon { glyph: Glyph::Copy } }
                     }
-                    if can_edit { button { class: "icon", "aria-label": words::EDIT, title: words::EDIT, onclick: move |_| edit.set(Some(kept.peek().clone())), Icon { glyph: Glyph::Edit } } }
+                    if can_edit { button { class: "icon", "aria-label": words::EDIT, title: words::EDIT, onclick: move |_| { edit.set(Some(kept.peek().clone())); last += 1; }, Icon { glyph: Glyph::Edit } } }
                 }
             }
             if editing {
-                textarea { class: "cover-edit", "aria-label": "{path}", spellcheck: "false", autocapitalize: "off", autocomplete: "off", wrap: "off", initial_value: "{kept}",
-                    oninput: move |e| edit.set(Some(e.value())),
+                div { class: if calm_text() { "cover-paint" } else { "cover-paint typing" },
+                if let Some(t) = painted() { pre { class: "cover-under", "aria-hidden": "true", for (i, (kind, part)) in highlight(&lang, &t).into_iter().enumerate() { span { key: "{i}", class: kind.class(), "{part}" } } "\n" } }
+                textarea { class: "cover-edit", onscroll: move |_| { document::eval(FOLLOW); }, "aria-label": "{path}", spellcheck: "false", autocapitalize: "off", autocomplete: "off", wrap: "off", initial_value: "{kept}",
+                    oninput: move |e| { edit.set(Some(e.value())); last += 1; },
                     onkeydown: move |e| if e.key() == Key::Character("s".into()) && (e.modifiers().ctrl() || e.modifiers().meta()) { e.prevent_default(); save.call(()); } }
+                }
             } else {
                 div { class: "cover-body reading",
                     match all {

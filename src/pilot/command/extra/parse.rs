@@ -5,7 +5,7 @@ use super::{App, Days, Device};
 use crate::pilot::command::parse::{one_of, token, whole};
 use crate::pilot::command::Command;
 use crate::state::session::target::PAGES;
-use crate::storage::repos::routines::{minutes, EVERY_DAY, WEEKEND, WORKDAYS};
+use crate::storage::repos::routines::{minutes, CUES, EVERY_DAY, WEEKEND, WORKDAYS};
 
 /// Pages with a target of their own; the others are in `PAGES`.
 const OWN_PAGES: [&str; 2] = ["pilot", "terminal"];
@@ -55,14 +55,38 @@ fn routine(rest: &str) -> Option<App> {
     }
     let (name, in_quotes, after) = token(rest)?;
     let (at, _, after) = token(after)?;
+    if at == "when" {
+        let (cue, _, after) = token(after)?;
+        return Some(App::Routine {
+            name,
+            at: None,
+            cue: one_of(&cue, &CUES)?,
+            days: EVERY_DAY,
+            request: quoted(after.trim()).filter(|_| in_quotes)?,
+        });
+    }
     let (when, _, after) = token(after)?;
     let request = quoted(after.trim())?;
     in_quotes.then_some(App::Routine {
         name,
-        at: minutes(&at)?,
+        at: Some(minutes(&at)?),
+        cue: "",
         days: days(&when)?,
         request,
     })
+}
+
+/// `2 "Ravi" "I am on my way"`.
+fn answer(rest: &str) -> Option<App> {
+    let (n, words) = rest.trim_start_matches('#').split_once(' ')?;
+    match texts(words)?.as_slice() {
+        [who, text] if !text.trim().is_empty() => Some(App::Answer {
+            n: n.parse().ok()?,
+            who: who.clone(),
+            text: text.clone(),
+        }),
+        _ => None,
+    }
 }
 
 fn code(rest: &str) -> Option<App> {
@@ -134,6 +158,8 @@ pub fn command(verb: &str, rest: &str) -> Option<Command> {
         "beside" => App::Beside(wish(rest)?),
         "forward" if rest.trim_matches(['.', ' ']).is_empty() => App::Forward,
         "routine" | "routines" => routine(rest)?,
+        "inbox" if rest.trim_matches(['.', ' ']).is_empty() => App::Inbox,
+        "answer" => answer(rest)?,
         "chat" => App::Chat(quoted(rest)?),
         "page" => {
             let mut names: Vec<&'static str> = PAGES.iter().map(|p| p.0).collect();

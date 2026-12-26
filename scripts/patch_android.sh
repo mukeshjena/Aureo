@@ -42,7 +42,7 @@ WA=$(find "$1/app/src/main/kotlin" -name WryActivity.kt)
 grep -q aureoDrawn "$WA" || python - "$WA" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p,encoding='utf-8').read()
-for old,new in [("        create(this)\n","        if (aureoDrawn) { AureoEnd.again(this); return }\n        aureoDrawn = true\n        create(this)\n"),
+for old,new in [("        create(this)\n","        PilotCrash.watch(this)\n        if (aureoDrawn) { AureoEnd.again(this); return }\n        aureoDrawn = true\n        create(this)\n"),
                 ("    companion object {\n","    companion object {\n        private var aureoDrawn = false\n\n")]:
     assert s.count(old)==1, old
     s=s.replace(old,new)
@@ -76,22 +76,16 @@ add = """
 
     fun pickImage() { runOnUiThread { aureoPick.launch("image/*") } }
 
-    private val aureoPickFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        try {
-            var name = "file"
-            contentResolver.query(uri, null, null, null, null)?.use { c ->
-                val i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                if (i >= 0 && c.moveToFirst()) name = c.getString(i)
-            }
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@registerForActivityResult
-            val head = bytes.copyOf(minOf(bytes.size, 200000))
-            val text = String(head, Charsets.UTF_8)
-            mWebView.evaluateJavascript("window.aureoFile && window.aureoFile(" + org.json.JSONObject.quote(name) + "," + org.json.JSONObject.quote(text) + ")", null)
-        } catch (e: Exception) { }
+    private val aureoPickFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { picked ->
+        if (picked.isEmpty()) return@registerForActivityResult
+        // Copying may take a while, for example out of a cloud.
+        Thread {
+            val list = try { PilotPaper.take(this, picked).toString() } catch (e: Exception) { "[]" }
+            runOnUiThread { mWebView.evaluateJavascript("window.aureoFiles && window.aureoFiles(" + list + ")", null) }
+        }.start()
     }
 
-    fun pickFile() { runOnUiThread { aureoPickFile.launch("text/*") } }
+    fun pickFile() { runOnUiThread { aureoPickFile.launch("*/*") } }
 """
 s=s.replace("    open fun onWebViewCreate(webView: WebView) { }", "    open fun onWebViewCreate(webView: WebView) { }\n"+add,1)
 open(p,'w',encoding='utf-8').write(s)
@@ -114,10 +108,9 @@ add = """
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         val nm = getSystemService(android.app.NotificationManager::class.java)
-        nm.createNotificationChannel(android.app.NotificationChannel("replies", "Replies", android.app.NotificationManager.IMPORTANCE_DEFAULT))
         val open = android.content.Intent(this, javaClass).putExtra("go", go).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
         val pi = android.app.PendingIntent.getActivity(this, 100 + (go.hashCode() and 0xffffff), open, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = android.app.Notification.Builder(this, "replies").setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).build()
+        val n = PilotNotice.builder(this, "replies", "Replies", 3).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setContentText(text).setStyle(android.app.Notification.BigTextStyle().bigText(text)).setContentIntent(pi).setAutoCancel(true).apply { PilotNotice.reply(this@WryActivity, go)?.let { addAction(it) } }.build()
         // One notice for each page: a second finished chat does not replace the first.
         nm.notify(go, 1, n)
     }
@@ -319,9 +312,7 @@ class ReplyService : android.app.Service() {
             it.putExtra("go", intent?.getStringExtra("go") ?: "")
             android.app.PendingIntent.getActivity(this, 2, it, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val nm = getSystemService(android.app.NotificationManager::class.java)
-        nm.createNotificationChannel(android.app.NotificationChannel("running", "Running", android.app.NotificationManager.IMPORTANCE_LOW))
-        val n = android.app.Notification.Builder(this, "running").setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).build()
+        val n = PilotNotice.builder(this, "running", "Running", 2).setSmallIcon(com.aureo.ai.R.drawable.ic_stat_aureo).setContentTitle(title).setOngoing(true).setContentIntent(open).addAction(PilotNotice.stop(this, intent?.getStringExtra("go") ?: "")).build()
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             startForeground(2, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -833,6 +824,17 @@ s=s.replace("""    fun loadUrlMainThread(url: String) {""","""    override fun o
 open(p,'w',encoding='utf-8').write(s)
 PY
 MF="$1/app/src/main/AndroidManifest.xml"
+# Chats and settings stay on the phone: neither Google's backup nor a move to a new phone takes them along.
+# Keys could not be opened there anyway. Aureo's own backup is for that.
+cat > "$RES/xml/aureo_no_backup.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /><exclude domain="external" /></cloud-backup>
+    <device-transfer><exclude domain="root" /><exclude domain="file" /><exclude domain="database" /><exclude domain="sharedpref" /><exclude domain="external" /></device-transfer>
+</data-extraction-rules>
+XML
+grep -q allowBackup "$MF" || sed -i 's#<application #<application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/aureo_no_backup" #' "$MF"
+grep -q 'allowBackup="false"' "$MF" || { echo "error: the manifest still allows a backup" >&2; exit 1; }
 grep -q WAKE_LOCK "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.WAKE_LOCK" />#' "$MF"
 grep -q MANAGE_EXTERNAL_STORAGE "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />#' "$MF"
 grep -q RECORD_AUDIO "$MF" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />#' "$MF"
@@ -944,7 +946,7 @@ write(res + '/values/pilot_strings.xml', '<?xml version="1.0" encoding="utf-8"?>
       ''.join('    <string name="%s">%s</string>\n' % kv for kv in words.items()) + '</resources>\n')
 write(res + '/xml/pilot_service.xml', """<?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled|typeViewTextChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled|typeViewTextChanged|typeViewClicked|typeViewLongClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
     android:canPerformGestures="true"
@@ -962,7 +964,12 @@ for name in ('android.permission.READ_CONTACTS', 'android.permission.CALL_PHONE'
              # Given once from a computer: the accessibility service is then on only during a task.
              'android.permission.WRITE_SECURE_SETTINGS',
              # For the apps Swift builds: Android itself still asks before each one.
-             'android.permission.REQUEST_INSTALL_PACKAGES'):
+             'android.permission.REQUEST_INSTALL_PACKAGES',
+             # Routines that begin at a place or in a Wi-Fi network, whose name Android counts as a place.
+             'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION',
+             'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
+             # What waits for these moments, and for "Hey Flora".
+             'android.permission.FOREGROUND_SERVICE_SPECIAL_USE', 'android.permission.FOREGROUND_SERVICE_MICROPHONE'):
     if '"%s"' % name not in m:
         m = m.replace(internet, internet + '\n    <uses-permission android:name="%s" />' % name, 1)
 # The reminders of routines come on the minute.
@@ -1010,6 +1017,20 @@ parts = """
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <service android:name="PKG.PilotWatch" android:foregroundServiceType="specialUse|microphone" android:exported="false">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Starts the person's own routines when the phone is plugged in, joins a network or gets headphones" />
+        </service>
+        <receiver android:name="PKG.PilotPlace" android:exported="false" />
+        <receiver android:name="PKG.PilotReminder" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service android:name="PKG.PilotInbox" android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+        <receiver android:name="PKG.PilotNoticeTap" android:exported="false" />
         <receiver android:name="PKG.PilotRoutine" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -1022,7 +1043,7 @@ m = block(m, '<!-- pilot -->', '<!-- /pilot -->', parts, before='</application>'
 write(manifest, m)
 
 keep = '\n# pilot\n-keep class %s.WryActivity { public java.lang.String pilot(java.lang.String, java.lang.String); }\n' % pkg + \
-    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine'))
+    ''.join('-keep class %s.%s { *; }\n' % (pkg, c) for c in ('PilotService', 'PilotTile', 'PilotAssist', 'PilotAsk', 'PilotRoutine', 'PilotNoticeTap', 'PilotWatch', 'PilotPlace', 'PilotInbox', 'PilotReminder'))
 r = read(rules)
 if '# pilot\n' not in r:
     write(rules, r + keep)

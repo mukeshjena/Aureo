@@ -47,9 +47,12 @@ pub fn compose(ctx: &Ctx, text: &str, tool: Tool, photos: Vec<String>) -> String
         }
         body = format!("{body}\n{}", content::picture_ref(&id));
     }
-    if tool == Tool::Search {
-        body = format!("{body}\n{}", content::FIND);
-    }
+    let mark = match tool {
+        Tool::Search => content::FIND,
+        Tool::Draw => content::DRAW,
+        Tool::None => return body,
+    };
+    body = format!("{body}\n{mark}");
     body
 }
 

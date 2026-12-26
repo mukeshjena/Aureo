@@ -8,7 +8,9 @@ Settings > Permissions shows the state of all of them.
 | Internet, network state | Your model provider, search, downloads | Granted by Android |
 | Notifications | A reply or a task is ready | At the first long reply |
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
-| Microphone | Dictation and voice conversations | At the first use |
+| Microphone | Dictation and voice conversations; "Hey Flora", if you switch it on. A notification stays while it listens | At the first use |
+| Notification access | "What did I miss?" and answering a message from its notification | You turn it on in Android's settings |
+| Location, also in the background | Routines that start when you arrive or leave, or in a Wi-Fi network | When you make such a routine |
 | All files | Code projects in any folder, also those from an earlier installation. New ones in `Documents/Aureo-Projects` work without it | When you open such a folder |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
 | Change system settings, do not disturb | Brightness, rotation, ringer | At the first such request |
@@ -20,7 +22,8 @@ Settings > Permissions shows the state of all of them.
 ## The accessibility service
 
 Flora is the only part that uses it. It reads what is on the screen while a task runs, and sends what the next step needs
-to the model provider you chose. When no task runs, it does nothing. If you do not want Flora, leave it off.
+to the model provider you chose. When no task runs, it does nothing, except while you use "Show Flora how": then it notes what you tap until you say that you are done,
+and never what is in a password field. If you do not want Flora, leave it off.
 
 ### Payment and banking apps
 

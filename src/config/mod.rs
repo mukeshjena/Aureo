@@ -6,4 +6,6 @@ mod words;
 
 pub use loader::{AppConfig, ConfigError, Thinking};
 pub use presets::{Preset, PresetCatalog};
-pub use words::{code_strings, pilot_strings, strings, terminal_strings, work_strings};
+pub use words::{
+    care_strings, code_strings, pilot_strings, strings, terminal_strings, work_strings,
+};

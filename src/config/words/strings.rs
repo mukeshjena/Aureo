@@ -152,7 +152,7 @@ pub const CLEAR_HISTORY_HINT: &str = "Deletes every conversation on this device.
 pub const RESET_APP: &str = "Erase all";
 pub const RESET_APP_HINT: &str =
     "Chats, memory, profile and saved keys. Aureo starts from the welcome screen again.";
-pub const STORAGE_NOTE: &str = "Everything is stored only on this device. Clearing app data in Android settings or uninstalling Aureo erases it, and nothing is backed up elsewhere.";
+pub const STORAGE_NOTE: &str = "Everything is stored only on this device. Clearing app data in Android settings or uninstalling Aureo erases it. Backups in Documents stay.";
 pub const VERSION: &str = "Version";
 pub const DEVICE: &str = "Device";
 pub const DEVICE_ID: &str = "Device ID";
@@ -271,7 +271,7 @@ pub const EXPORT_MARKDOWN: &str = "Markdown";
 pub const EXPORT_JSON: &str = "JSON";
 pub const BACKUP_ALL: &str = "Back up";
 pub const BACKUP_HINT: &str =
-    "Chats, projects, Flora history, memory and settings in one file. Not encrypted, and API keys are never included.";
+    "Chats, projects, Flora history, memory and settings in one file. API keys are never included. A password below locks it.";
 pub const RESTORE_BACKUP: &str = "Restore";
 pub const RESTORE_HINT: &str =
     "Adds what is missing from a backup file; nothing is overwritten except settings.";

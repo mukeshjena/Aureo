@@ -7,7 +7,7 @@ mod page;
 mod sheet;
 mod slide;
 mod table;
-mod zip;
+pub mod zip;
 
 use std::io::Read;
 use std::path::Path;
@@ -113,6 +113,18 @@ pub fn formulas(file: &Path) -> Option<Report> {
     let small = file.metadata().is_ok_and(|m| m.len() <= PACKED_BYTES);
     let zip = small.then(|| zip::Zip::open(file)).flatten()?;
     Some(sheet::report(&zip)).filter(|r| r.formulas > 0)
+}
+
+/// The file for a model: only the words count, and far more of them.
+pub fn for_words(file: &Path, kind: &Kind, size: u64) -> Option<Peek> {
+    const ALL: Room = Room {
+        rows: 3_000,
+        columns: 60,
+        lines: 12_000,
+        pages: 200,
+        ..WHOLE
+    };
+    look(file, kind, size, &ALL).map(|(peek, _)| peek)
 }
 
 /// The file for reading it, and whether something of it was left out.

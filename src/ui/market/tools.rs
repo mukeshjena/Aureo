@@ -6,7 +6,7 @@ use std::time::Duration;
 use dioxus::prelude::*;
 
 use super::{Heading, Tile};
-use crate::config::terminal_strings as text;
+use crate::config::{care_strings as care, terminal_strings as text};
 use crate::state::session::{Nav, Page};
 use crate::terminal::machine::{self, What};
 use crate::terminal::session::{self, Row};
@@ -104,6 +104,21 @@ fn order(what: &str, name: &str) {
     }
 }
 
+/// Brings everything in the terminal up to date, in a session that can be watched.
+fn update_all() {
+    if !machine::ready() {
+        return;
+    }
+    const LINE: &str = "aureo update";
+    if session::rows().iter().any(|r| r.alive && r.title == LINE) {
+        return;
+    }
+    match session::open(&machine::home(), LINE, None, What::Line(LINE)) {
+        Ok(_) => crate::ui::toast(care::UPDATING),
+        Err(e) => crate::ui::toast(&e),
+    }
+}
+
 /// How adding and removing goes, kept up to date while the page is open.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Adding {
@@ -177,6 +192,10 @@ pub fn Tools(page: Nav, state: Adding, list: Vec<(String, String, String, bool)>
 #[component]
 fn Entry(page: Nav, id: String, name: String, about: String, now: Now, waits: bool) -> Element {
     let mut sure = use_signal(|| false);
+    let mut tight = use_signal(|| false);
+    let size = tools::takes(&id)
+        .map(u64::from)
+        .filter(|_| !matches!(now, Now::There));
     let mut nav = page;
     let mut show = move |id: u64| {
         nav.terminal.set(Some(id));
@@ -186,10 +205,15 @@ fn Entry(page: Nav, id: String, name: String, about: String, now: Now, waits: bo
     rsx! {
         div { class: "shelf-row",
             Tile { id, name: name.clone() }
-            span { class: "shelf-text", strong { "{name}" } small { "{about}" } }
+            span { class: "shelf-text", strong { "{name}" } small { if let Some(mb) = size { "{size_of(mb * 1_000_000)} \u{b7} " } "{about}" } }
             match now {
                 Now::Absent if waits => rsx! { span { class: "shelf-btn busy", i { class: "spin" } "{text::WAITING}" } },
-                Now::Absent => rsx! { button { class: "shelf-btn", "aria-label": "{text::ADD} {name}", onclick: move |_| order("add", &add), "{text::ADD}" } },
+                Now::Absent => rsx! { button { class: "shelf-btn", "aria-label": "{text::ADD} {name}", onclick: move |_| {
+                    // Room for the tool and for unpacking it.
+                    let short = size.zip(setup::free()).is_some_and(|(mb, free)| free < mb * 1_500_000 + 300_000_000);
+                    if short && !tight() { tight.set(true); crate::ui::toast(care::TIGHT); return; }
+                    order("add", &add);
+                }, if tight() { "{care::ANYWAY}" } else { "{text::ADD}" } } },
                 Now::Adding(id) => rsx! { button { class: "shelf-btn busy", onclick: move |_| show(id), i { class: "spin" } "{text::ADDING}" } },
                 Now::Removing(id) => rsx! { button { class: "shelf-btn busy", onclick: move |_| show(id), i { class: "spin" } "{text::REMOVING_ONE}" } },
                 Now::Failed(id) => rsx! { button { class: "shelf-btn bad", onclick: move |_| show(id), "{text::FAILED}" } },
@@ -258,6 +282,9 @@ pub fn Storage(state: Adding) -> Element {
             read.await.ok().flatten()
         }
     });
+    let mut back = use_signal(|| false);
+    let copy = setup::saved();
+    let free = setup::free().map(size_of).unwrap_or_default();
     let Some(Some(n)) = taken() else {
         return rsx! {};
     };
@@ -265,10 +292,27 @@ pub fn Storage(state: Adding) -> Element {
         Heading { label: text::TERMINAL }
         div { class: "shelf-list",
             div { class: "shelf-row",
-                span { class: "shelf-text", strong { "{text::STORAGE}: {size_of(n)}" } small { "{text::STORAGE_HINT}" } }
+                span { class: "shelf-text", strong { "{text::STORAGE}: {size_of(n)}" } small { "{care::FREE} {free}. {text::STORAGE_HINT}" } }
                 button { class: "shelf-btn bad", onclick: move |_| {
                     if sure() { setup::remove(); sure.set(false); } else { sure.set(true); }
                 }, if sure() { "{text::REMOVE_SURE}" } else { "{text::REMOVE}" } }
+            }
+        }
+        div { class: "shelf-list",
+            div { class: "shelf-row",
+                span { class: "shelf-text", strong { "{care::UPDATE_ALL}" } small { "{care::UPDATE_ALL_HINT}" } }
+                button { class: "shelf-btn", onclick: move |_| update_all(), "{care::UPDATE}" }
+            }
+            div { class: "shelf-row",
+                span { class: "shelf-text", strong { "{care::LINUX_COPY}" }
+                    small { if let Some((_, size)) = &copy { "{care::LINUX_THERE} {size_of(*size)}. " } "{care::LINUX_COPY_HINT}" } }
+                button { class: "shelf-btn", onclick: move |_| { setup::save(); crate::ui::toast(care::SAVING_LINUX); }, "{care::BACK_UP}" }
+            }
+            if copy.is_some() {
+                div { class: "shelf-row",
+                    span { class: "shelf-text", strong { "{care::LINUX_BACK}" } small { "{care::LINUX_BACK_HINT}" } }
+                    button { class: "shelf-btn bad", onclick: move |_| if back() { setup::restore(); back.set(false); } else { back.set(true); }, if back() { "{care::SURE}" } else { "{care::RESTORE}" } }
+                }
             }
         }
         p { class: "muted shelf-hint", "{text::BY_HAND} " code { "aureo add go" } }
