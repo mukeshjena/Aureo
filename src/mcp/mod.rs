@@ -3,6 +3,7 @@
 mod http;
 mod process;
 pub mod ready;
+pub mod sign_in;
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
@@ -130,14 +131,23 @@ fn key_of(ctx: &Ctx, server: &Server) -> Option<String> {
     })
 }
 
+/// The same, or the access of a sign-in in the browser.
+async fn way_in(ctx: &Ctx, server: &Server) -> Option<String> {
+    match sign_in::access(ctx, &server.id).await {
+        Some(k) => Some(k),
+        None => key_of(ctx, server),
+    }
+}
+
 pub fn has_key(ctx: &Ctx, server: &Server) -> bool {
-    key_of(ctx, server).is_some()
+    key_of(ctx, server).is_some() || sign_in::has(ctx, &server.id)
 }
 
 pub fn remove(ctx: &Ctx, id: &str) {
     let list: Vec<Server> = all(ctx).into_iter().filter(|s| s.id != id).collect();
     store(ctx, &list);
     save_key(ctx, id, "");
+    sign_in::forget(ctx, id);
     close(id);
 }
 
@@ -200,6 +210,8 @@ async fn ask(
             match &last {
                 // Only a lost connection is worth a second try, and a call may not run twice.
                 Err(e) if !fresh && !again && e.starts_with(LOST) => *slot = None,
+                // The sign-in may have been renewed since the connection was opened.
+                Err(e) if !fresh && !again && e == REFUSED => *slot = None,
                 _ => break,
             }
         }
@@ -208,6 +220,8 @@ async fn ask(
     work.await.map_err(|e| e.to_string())?
 }
 
+/// The message of a server that did not let the request in, so nothing was done.
+pub const REFUSED: &str = "The server wants a sign-in or a key, or refused this one.";
 /// Begins the message of a connection that was gone before the question got through.
 const LOST: &str = "The connection to the server is gone";
 
@@ -257,14 +271,14 @@ fn tools_in(v: &Value) -> Vec<Tool> {
 
 /// Connects and learns which tools there are.
 pub async fn learn(ctx: &Ctx, server: &Server) -> Result<Vec<Tool>, String> {
-    let key = key_of(ctx, server);
+    let key = way_in(ctx, server).await;
     OPEN.lock().await.remove(&server.id);
     Ok(tools_in(&ask(server, key, "tools/list", json!({})).await?))
 }
 
 /// Calls a tool and returns the text it answers with.
 pub async fn call(ctx: &Ctx, server: &Server, tool: &str, args: Value) -> Result<String, String> {
-    let key = key_of(ctx, server);
+    let key = way_in(ctx, server).await;
     let v = ask(
         server,
         key,

@@ -55,6 +55,45 @@ pub const fn tool(
     }
 }
 
+/// About how much room a tool takes with all it brings, in MB; `None` for small ones and those
+/// that vary. Counted on a fresh system.
+pub fn takes(id: &str) -> Option<u32> {
+    Some(match id {
+        "node" => 200,
+        "python" => 15,
+        "c" => 390,
+        "go" => 230,
+        "rust" => 800,
+        "java" => 310,
+        "kotlin" => 400,
+        "dotnet" => 600,
+        "php" => 65,
+        "ruby" => 55,
+        "elixir" => 35,
+        "r" => 120,
+        "android" => 2000,
+        "flutter" => 3000,
+        "git" => 75,
+        "gh" => 45,
+        "search" => 10,
+        "archive" => 8,
+        "net" => 75,
+        "editors" => 50,
+        "shellcheck" => 20,
+        "media" => 460,
+        "pandoc" => 200,
+        "pdf" => 280,
+        "viewer" => 450,
+        "ocr" => 80,
+        "postgres" => 270,
+        "mariadb" => 250,
+        "redis" => 8,
+        "data" => 330,
+        "ml" => 140,
+        _ => return None,
+    })
+}
+
 /// Used by every recipe.
 #[cfg_attr(not(any(target_os = "android", test)), allow(dead_code))]
 pub const LIB: &str = r#"fresh() { [ -n "$(find /var/lib/apt/lists -maxdepth 1 -name '*Packages*' -mmin -2880 2>/dev/null | head -1)" ] || apt-get update; }
@@ -72,7 +111,7 @@ D=/usr/local/share/aureo
 do_it() { bash -ec '. /usr/local/lib/aureo/lib; . "$0"; "$1"' "$D/$2" "$1"; }
 usage() {
   printf '%s\n' "aureo list            what can be added" "aureo add NAME        add it" \
-    "aureo remove NAME     remove it" "aureo find WORDS      look for other packages" "aureo work COMMAND    run it for a project in shared storage" "aureo open ADDRESS    open a web page"
+    "aureo remove NAME     remove it" "aureo update          bring everything up to date" "aureo find WORDS      look for other packages" "aureo work COMMAND    run it for a project in shared storage" "aureo open ADDRESS    open a web page"
 }
 c=$1; [ $# -gt 0 ] && shift
 case "$c" in
@@ -104,6 +143,13 @@ case "$c" in
       else bash -ec '. /usr/local/lib/aureo/lib; nopkg "$@"' aureo "$t" || exit 1; fi
     done
     bash /usr/local/lib/aureo/shims ;;
+  update)
+    apt-get update && apt-get upgrade -y || exit 1
+    if command -v npm >/dev/null; then npm update -g --no-audit --no-fund; fi
+    if command -v rustup >/dev/null; then rustup update; fi
+    if command -v uv >/dev/null; then pip install -U uv; fi
+    bash /usr/local/lib/aureo/shims
+    echo "Everything is up to date." ;;
   work) exec /usr/local/lib/aureo/work "$@" ;;
   find) bash -c '. /usr/local/lib/aureo/lib; fresh >/dev/null 2>&1'; 
     # The very name first, then names that start with it, short ones before long ones.

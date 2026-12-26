@@ -75,3 +75,30 @@ pub const STEP_END: &str = "Before it is done, e.g. npm test";
 
 pub const CONFIRM_INSTALL: &str = "Confirm the installation on your phone";
 pub const OPENING_APP: &str = "Opening the app";
+
+pub const SIGN_IN_WEB: &str = "Sign in with the browser";
+pub const CONFIRM_THERE: &str = "Confirm in the browser\u{2026}";
+
+pub const ABOUT_SIZE: &str = "about";
+pub const TIGHT: &str =
+    "There may not be enough free space for this. Tap again to try all the same.";
+pub const ANYWAY: &str = "Add anyway";
+pub const FREE: &str = "Free on this phone:";
+pub const UPDATE_ALL: &str = "Bring everything up to date";
+pub const UPDATE_ALL_HINT: &str =
+    "The system, npm tools and Rust. It can be watched in the terminal.";
+pub const UPDATE: &str = "Update all";
+pub const UPDATING: &str = "Updating in the terminal";
+pub const LINUX_COPY: &str = "Copy of the Linux system";
+pub const LINUX_COPY_HINT: &str = "Everything you added, in Documents/Aureo-Backups. It may take some minutes and much space, and holds sign-ins of the terminal.";
+pub const LINUX_THERE: &str = "There is one of";
+pub const BACK_UP: &str = "Back up";
+pub const LINUX_BACK: &str = "Restore the copy";
+pub const LINUX_BACK_HINT: &str = "Replaces the system that is there now.";
+pub const RESTORE: &str = "Restore";
+pub const SURE: &str = "Sure?";
+pub const SAVING_LINUX: &str = "Copying the Linux system";
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub const SAVED_LINUX: &str = "The Linux system was copied";
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub const NOT_SAVED_LINUX: &str = "The Linux system could not be copied:";

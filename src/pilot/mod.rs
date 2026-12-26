@@ -5,7 +5,7 @@ pub mod brain;
 mod command;
 mod desk;
 mod gate;
-mod hands;
+pub mod hands;
 pub mod ideas;
 mod live;
 mod run;

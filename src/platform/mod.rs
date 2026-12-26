@@ -457,9 +457,9 @@ pub fn utc_offset_secs(at_unix_ms: i64) -> i64 {
 pub fn pdf_words(file: &std::path::Path) -> Option<Vec<String>> {
     #[cfg(target_os = "android")]
     {
+        use crate::pilot::hands::{Hands as _, Phone};
         let ask = serde_json::json!({ "path": file.to_string_lossy() });
-        let said = pilot("pdf_words", &ask.to_string()).ok()?;
-        let v: serde_json::Value = serde_json::from_str(&said).ok()?;
+        let v = Phone.call("pdf_words", ask).ok()?;
         let pages = v["pages"].as_array()?.iter();
         Some(
             pages
@@ -487,8 +487,9 @@ pub fn pdf_words(file: &std::path::Path) -> Option<Vec<String>> {
 pub fn print(name: &str, html: &str) -> bool {
     #[cfg(target_os = "android")]
     {
+        use crate::pilot::hands::{Hands as _, Phone};
         let ask = serde_json::json!({ "name": name, "html": html });
-        pilot("print", &ask.to_string()).is_ok()
+        Phone.call("print", ask).is_ok()
     }
     #[cfg(not(target_os = "android"))]
     {

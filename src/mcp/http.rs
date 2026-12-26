@@ -4,7 +4,7 @@ use futures_util::StreamExt;
 use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, AUTHORIZATION};
 use serde_json::{json, Value};
 
-use super::{answer_in, LOST, VERSION};
+use super::{answer_in, LOST, REFUSED, VERSION};
 
 const SESSION: &str = "mcp-session-id";
 
@@ -54,7 +54,7 @@ impl Http {
         }
         match answer.status().as_u16() {
             200..=299 => Ok(answer),
-            401 | 403 => Err("The server wants a key, or refused this one.".into()),
+            401 | 403 => Err(REFUSED.into()),
             // The server forgot this session, so nothing was done.
             404 if self.session.is_some() => Err(LOST.into()),
             s => Err(format!("The server answered HTTP {s}.")),

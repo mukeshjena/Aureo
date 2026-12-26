@@ -256,6 +256,7 @@ pub fn Shell(ctx: Ctx, profile: ProfileStore) -> Element {
     });
     use_notices(&ctx, view, page, current);
     use_wishes(&ctx, runs, page, current);
+    crate::ui::use_later_lines();
     use_hook(|| crate::pilot::start(&ctx));
     use_hook(|| {
         // Both have time until the first screen stands.

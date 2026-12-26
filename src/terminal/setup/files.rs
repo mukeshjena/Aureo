@@ -98,6 +98,57 @@ pub fn unpack(from: impl Read, to: &Path, mut tell: impl FnMut(u64)) -> std::io:
     Ok(())
 }
 
+/// Folders that are made anew by themselves or belong to the running phone.
+const LEFT_OUT: [&str; 6] = [
+    "proc",
+    "sys",
+    "dev",
+    "tmp",
+    "var/cache/apt/archives",
+    "root/.cache",
+];
+
+/// Packs the system in `root` into `into`, telling how many bytes were read so far. Links stay
+/// links; what cannot be read is left out.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn pack(
+    root: &Path,
+    into: impl std::io::Write,
+    mut tell: impl FnMut(u64),
+) -> std::io::Result<()> {
+    let pack = flate2::write::GzEncoder::new(into, flate2::Compression::fast());
+    let mut tar = tar::Builder::new(pack);
+    tar.follow_symlinks(false);
+    let (mut waiting, mut read) = (vec![root.to_path_buf()], 0u64);
+    while let Some(dir) = waiting.pop() {
+        let Ok(list) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in list.flatten() {
+            let path = e.path();
+            let (Ok(name), Ok(meta)) = (path.strip_prefix(root), path.symlink_metadata()) else {
+                continue;
+            };
+            let kind = meta.file_type();
+            if kind.is_dir() {
+                tar.append_dir(name, &path)?;
+                if !LEFT_OUT.iter().any(|l| name == Path::new(l)) {
+                    waiting.push(path);
+                }
+            } else if kind.is_symlink() || kind.is_file() {
+                // A file nobody may read is no reason to stop, one that breaks off is.
+                if kind.is_file() && std::fs::File::open(&path).is_err() {
+                    continue;
+                }
+                tar.append_path_with_name(&path, name)?;
+                read += meta.len();
+                tell(read);
+            }
+        }
+    }
+    tar.into_inner()?.finish()?.flush()
+}
+
 /// Marks a file as a program.
 fn runs(root: &Path, name: &str) -> std::io::Result<()> {
     #[cfg(unix)]
@@ -321,6 +372,23 @@ mod tests {
         assert_eq!(copy, "hello");
         std::fs::create_dir_all(dir.join("etc")).expect("etc");
         std::fs::write(dir.join("etc/group"), "root:x:0:\n").expect("group");
+        // A copy of a system can be unpacked again, with its links and without what is only running.
+        std::fs::create_dir_all(dir.join("proc")).expect("proc");
+        std::fs::write(dir.join("proc/x"), "1").expect("proc");
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("perl", dir.join("usr/bin/p")).expect("link");
+            let mut whole = Vec::new();
+            pack(&dir, &mut whole, |_| {}).expect("pack");
+            let again = dir.with_extension("again");
+            std::fs::create_dir_all(&again).expect("dir");
+            unpack(&whole[..], &again, |_| {}).expect("again");
+            let to = std::fs::read_link(again.join("usr/bin/p")).expect("link");
+            assert_eq!(to, Path::new("perl"));
+            assert!(again.join("proc").is_dir() && !again.join("proc/x").exists());
+            assert!(again.join("usr/bin/perl").is_file());
+            std::fs::remove_dir_all(again).ok();
+        }
         configure(&dir, &[0, 3003], 2).expect("configure");
         configure(&dir, &[0, 3003], 2).expect("twice");
         let groups = std::fs::read_to_string(dir.join("etc/group")).expect("group");

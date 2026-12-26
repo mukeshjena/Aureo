@@ -7,13 +7,13 @@ use serde_json::{json, Value};
 
 use super::Seen;
 use crate::config::care_strings as text;
+use crate::pilot::hands::{Hands as _, Phone};
 
 /// How long the person may take to confirm it.
 const CONFIRM: Duration = Duration::from_secs(180);
 
 fn ask(op: &str, d: &Value) -> Result<Value, String> {
-    let said = crate::platform::pilot(op, &d.to_string()).map_err(|e| e.to_string())?;
-    Ok(serde_json::from_str(&said).unwrap_or_default())
+    Phone.call(op, d.clone())
 }
 
 /// What the first screen says about how it went.
