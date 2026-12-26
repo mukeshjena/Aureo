@@ -67,6 +67,7 @@ Please change the app id in `Dioxus.toml`, the name and the icon before you publ
 | `build_android.sh`, `release_android.sh` | Debug and release builds |
 | `install_release.sh` | Installs a release from GitHub on the attached phone |
 | `dev.sh` | Helpers for `adb` that act only while Aureo is in the foreground |
+| `test_tools.sh` | Tries the installers of the terminal on ARM Linux; made for the CI, it changes the system |
 | `licenses.py` | Licences of all Rust packages |
 | `mock_provider.py`, `mock_agent.py` | Local servers that act like a model |
 | `make_logo.py`, `make_marks.py`, `make_places.py`, `make_moves.py` | Make the logo, marks and animations from their artwork |

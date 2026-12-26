@@ -59,7 +59,7 @@ flutter)
 rea)
     npm install -g --no-audit --no-fund rea-agents
     mkdir -p /tmp/seen && echo 'fetch("https://api.example.test/save",{method:"POST"})' > /tmp/seen/main.js && echo '{"name":"seen","main":"main.js"}' > /tmp/seen/package.json
-    rea analyze-javascript-application /tmp/seen --json > /tmp/seen.json; grep -q api.example.test /tmp/seen.json
+    rea analyze-javascript-application /tmp/seen --detail complete --json > /tmp/seen.json; grep -q api.example.test /tmp/seen.json
     rea inspect-artifact "$ROOT/assets/android/lib/arm64-v8a/libtalloc.so" --json > /tmp/so.json; grep -q arm64 /tmp/so.json
     echo "rea: good" ;;
 dotnet)

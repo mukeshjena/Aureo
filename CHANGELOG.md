@@ -5,6 +5,33 @@ All changes that people notice are written here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### Added
+
+- Swift builds with the technology you ask for: Android apps in Kotlin up to the finished APK, React with Vite, Next.js, Vue,
+  Svelte, Angular, .NET 10, Flutter, React Native, desktop programs and more. Eight new skills and four new starters.
+- Android apps, Flutter and REA in the Market. .NET is version 10 and Kotlin 2.2 now.
+- REA (Reverse Engineer Anything): Swift can look inside apps, packages and web bundles you may examine, explain how a feature
+  works and build a version of its own.
+- Skills and rules that projects bring for Claude Code, Codex, Cursor, Gemini and Copilot are used.
+- An APK Swift made opens from its card. Android asks before it installs.
+- A button over the message box stops all commands that run in the background.
+
+### Changed
+
+- Swift no longer answers a request for an app with a web page.
+- Compiled code is built or tested before Swift says that it is done.
+
+### Fixed
+
+- npm, Vite, Gradle, .NET and others failed for projects in the phone's shared storage, because links and programs do not work
+  there. They run in a copy inside of Linux now.
+- Pages of React, Angular, Flutter and similar projects were opened without their server, and faults were reported that were none.
+- Stop reached only one of several helpers at work, and left builds in the background running.
+- Work that Flora had stopped went on in the background, and commands that outlived the work could not be stopped.
+- Commands left running by another conversation of a project were not shown.
+
 ## [1.0.0] - 2026-12-26
 
 The first public release.
@@ -21,5 +48,6 @@ The first public release.
 - The app's own voice in English and Hindi, which runs on the phone.
 - Memory, backups, usage figures, light and dark themes, a widget and shortcuts.
 
-[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/mukeshjena/Aureo/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mukeshjena/Aureo/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/mukeshjena/Aureo/releases/tag/v1.0.0

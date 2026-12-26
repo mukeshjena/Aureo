@@ -33,6 +33,10 @@ These are not part of the app. The phone downloads them from their publishers wh
 | Part | Licence | Used for |
 | --- | --- | --- |
 | [Ubuntu Base](https://cdimage.ubuntu.com/ubuntu-base/) | Canonical's and each package's own | The terminal |
+| [Android SDK](https://developer.android.com/studio/terms) and `aapt2`, [Gradle](https://gradle.org) | Google's SDK licence, which adding the tool accepts; Apache-2.0 | Building Android apps |
+| [QEMU](https://www.qemu.org), from Ubuntu | GPL-2.0 | Runs `aapt2` on ARM |
+| [Flutter](https://flutter.dev), [Kotlin](https://kotlinlang.org), [.NET](https://dotnet.microsoft.com) | BSD-3-Clause; Apache-2.0; MIT | Building apps with them |
+| [REA](https://github.com/morluto/rea) | MIT | Looking inside software |
 | [ZipVoice](https://github.com/k2-fsa/ZipVoice), distilled model | Apache-2.0 | The English voice |
 | [Vocos](https://github.com/gemelo-ai/vocos) vocoder | MIT, [text](licenses/Vocos-MIT.txt) | The English voice |
 | eSpeak NG data | GPL-3.0-or-later | The English voice |

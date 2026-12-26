@@ -2,7 +2,7 @@
 A real, installable app: Kotlin, Jetpack Compose, Material 3 as the base and a look of its own on top. It is built here.
 
 ## Tools and start
-`aureo add android` brings the SDK, Gradle and a compiler setup for this processor (about 1.5 GB on disk, more with the libraries of the first build; run it with background="yes"). Then:
+`aureo add android` brings the SDK, Gradle and a compiler setup for this processor (with the libraries of the first build about 2 GB on disk; run it with background="yes"). Then:
 ```
 android-new . "Name people see" com.name.app
 gradle assembleRelease

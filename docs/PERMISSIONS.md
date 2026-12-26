@@ -12,6 +12,7 @@ Settings > Permissions shows the state of all of them.
 | All files | Code projects in any folder, also those from an earlier installation. New ones in `Documents/Aureo-Projects` work without it | When you open such a folder |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
 | Change system settings, do not disturb | Brightness, rotation, ringer | At the first such request |
+| Install apps | Opening an APK that Swift has built | At the first such file; Android itself asks again before each app |
 | Alarms, exact alarms, start after reboot | Alarms and timers; routines at their time | At the first such request |
 | Accessibility service | Flora reads the screen and taps in other apps | You turn it on in Android's settings |
 | Write secure settings | Turning the accessibility service on and off by itself | Only over `adb`, see below |

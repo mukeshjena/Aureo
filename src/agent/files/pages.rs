@@ -61,7 +61,7 @@ pub fn is_built(ws: &Workspace, page: &str) -> bool {
             "" => ws.has_file(f),
             d => ws.has_file(&format!("{d}/{f}")),
         };
-        if BUILDERS.iter().any(|f| at(f)) {
+        if BUILDERS.iter().any(at) {
             return true;
         }
         if dir.is_empty() {
