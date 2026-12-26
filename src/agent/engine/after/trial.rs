@@ -41,6 +41,19 @@ impl Session<'_> {
         if let Some(step) = self.next_parts(ws, turn) {
             return step;
         }
+        let c = self.ctx;
+        let changed: Vec<String> = code::before(&c.db, &c.owner_id, self.at, turn.id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(path, _)| path)
+            .filter(|p| ws.has_file(p))
+            .collect();
+        if let Some(step) = self.last_checks(ws, turn, &changed).await {
+            return step;
+        }
+        if self.run.is_stopped() {
+            return Step::End(End::Stopped);
+        }
         if turn.unproved && !turn.reminded && crate::agent::shell::possible() {
             turn.reminded = true;
             self.add(Kind::Result, proof::BUILD_IT, "[]");

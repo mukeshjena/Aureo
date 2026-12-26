@@ -6,6 +6,7 @@ pub mod peek;
 mod place;
 mod tag;
 pub mod words;
+pub use peek::zip::Zip;
 
 use std::path::{Path, PathBuf};
 

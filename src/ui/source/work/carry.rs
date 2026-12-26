@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use crate::git::hub::{self, account, pulls, who};
+use crate::git::hub::{self, actions, lab, pulls, who};
 use crate::git::read::{Change, Status};
 use crate::git::{strings as text, Repo};
 use crate::state::session::drafts;
@@ -58,6 +58,8 @@ pub enum Order {
     Publish(String, bool),
     /// The same without an account; the name in the profile is the author.
     Alone(Box<Order>),
+    /// A build of the Android app on GitHub.
+    Cloud,
     /// A pull request with its title and words.
     Request(pulls::Aim, String, String),
 }
@@ -131,7 +133,7 @@ fn locked(order: &Order, remote: Option<&str>, signed: bool, phone: bool) -> boo
     }
     let https = remote.is_some_and(|r| r.starts_with("https://") && hub::hub_repo(r).is_some());
     match order {
-        Order::Publish(..) | Order::Request(..) => true,
+        Order::Publish(..) | Order::Request(..) | Order::Cloud => true,
         Order::Push | Order::PushOver | Order::PushTags | Order::Sync => phone && https,
         _ => false,
     }
@@ -146,7 +148,11 @@ async fn one(job: &Job, key: &str, order: &Order, done: &mut Done) -> Result<Str
     let status = &job.status;
     let say = |words: &str| Ok(words.to_string());
     if let Some(always) = writes(order) {
-        match who::author(&job.ctx, &job.dir, key).await {
+        // A token of GitLab says nothing to GitHub, so the profile's name is the author there.
+        let on_lab = job.remote.as_deref().and_then(lab::repo).is_some();
+        let asked = if on_lab { "" } else { key };
+        match who::author(&job.ctx, &job.dir, asked).await {
+            Ok(false) if on_lab => who::alone(&job.ctx, &job.dir).await?,
             Ok(false) if always => return Err(text::SIGN_IN_FIRST.into()),
             Err(e) if always => return Err(e),
             _ => {}
@@ -221,6 +227,38 @@ async fn one(job: &Job, key: &str, order: &Order, done: &mut Done) -> Result<Str
             r.push(key).await?;
             say(text::PUBLISHED)
         }
+        Order::Cloud => {
+            let url = job.remote.as_deref().and_then(hub::hub_repo);
+            let (repo, branch) = (url.ok_or(text::FAILED)?, &status.branch);
+            let kit = actions::kit(&job.dir).ok_or(text::FAILED)?;
+            let top = r.top();
+            // A project further down in its repository would need a workflow of its own.
+            if top.canonicalize().ok() != job.dir.canonicalize().ok() {
+                return Err(text::CLOUD_TOP.into());
+            }
+            let file = top.join(actions::FLOW);
+            if file.is_file() {
+                if status.ahead > 0 || status.upstream.is_none() {
+                    r.push(key).await?;
+                }
+                actions::build(key, &repo, branch).await?;
+                return say(text::BUILD_BEGAN);
+            }
+            if !who::author(&job.ctx, &job.dir, key).await? {
+                return Err(text::SIGN_IN_FIRST.into());
+            }
+            if let Some(dir) = file.parent() {
+                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+            }
+            std::fs::write(&file, actions::flow(kit)).map_err(|e| e.to_string())?;
+            let now = r.status().await?;
+            let own = |c: &&Change| c.path == actions::FLOW;
+            let picked: Vec<Change> = now.files.iter().filter(own).cloned().collect();
+            r.commit(&now, &picked, text::BUILD_FLOW).await?;
+            // Pushing the workflow itself starts the first build.
+            r.push(key).await?;
+            say(text::BUILD_BEGAN)
+        }
         Order::Request(aim, title, words) => {
             if status.ahead > 0 || status.upstream.is_none() {
                 r.push(key).await?;
@@ -244,7 +282,7 @@ pub async fn carry_out(job: Job, order: Order) -> Done {
         }
         order => order,
     };
-    let key = account::current(&job.ctx).await;
+    let key = lab::key_for(&job.ctx, job.remote.as_deref()).await;
     let next = match &order {
         Order::Commit { then, .. } => match then {
             Then::Stay => None,

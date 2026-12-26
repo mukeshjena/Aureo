@@ -1,6 +1,7 @@
 //! The eyes of a model: pictures of pages, documents and drawings for one that can see, and what
 //! is on them in words for all.
 
+mod app;
 pub mod marks;
 mod office;
 mod page;
@@ -175,6 +176,12 @@ pub async fn see(
     let target = &named(ws, target);
     if !is_address(target) && !ws.has_file(target) {
         return Err(format!("there is no file {target}"));
+    }
+    if target.to_lowercase().ends_with(".apk") {
+        let Workspace::Dir(dir) = ws else {
+            return Err("apps can be tried only from a folder of this device".into());
+        };
+        return app::look(&dir.join(target), tell).await;
     }
     if is_office(target) {
         let Workspace::Dir(dir) = ws else {

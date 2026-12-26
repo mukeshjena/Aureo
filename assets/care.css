@@ -14,3 +14,19 @@
 .compare-one > button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch); border-radius: var(--r-field); font-weight: 600; }
 .compare-ask { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); margin: 0 16px 12px; padding: 0 18px; border-radius: var(--r-field); background: var(--well); color: var(--fg); font-weight: 600; }
 .versions-all { min-height: 36px; padding: 0 8px; border-radius: 10px; color: inherit; font: inherit; }
+.own-steps { display: flex; flex-direction: column; gap: 10px; } .own-steps p { margin: 0; }
+
+/* Builds, issues and pull requests of a repository. */
+.hub-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
+.hub-build { display: flex; flex-direction: column; gap: 8px; }
+.hub-build .solid, .hub-acts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); padding: 0 16px; border-radius: var(--r-field); font-weight: 600; }
+.hub-row { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-card); background: var(--well); }
+.hub-main { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--touch); text-align: left; background: none; color: inherit; }
+.hub-main .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.hub-mark { flex: none; display: grid; place-items: center; color: var(--fg-muted); }
+.hub-mark.good { color: var(--good); } .hub-mark.bad { color: var(--danger, #d92d20); } .hub-mark.going { color: var(--accent); animation: turn 1.6s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .hub-mark.going { animation: none; } }
+.hub-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.hub-words { max-height: 40vh; overflow-y: auto; font-size: 14.5px; }
+.hub-file summary { min-height: 40px; display: flex; align-items: center; overflow-wrap: anywhere; font-size: 13.5px; }

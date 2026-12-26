@@ -32,6 +32,8 @@ const KEPT: usize = 600_000;
 const HELPER: &str =
     "!f() { test \"$1\" = get && printf 'username=x-access-token\\npassword=%s\\n' \"$AUREO_GIT_TOKEN\"; }; f";
 const HELPER_KEY: &str = "credential.https://github.com.helper";
+/// The same for a token of GitLab, for gitlab.com alone.
+const LAB_KEY: &str = "credential.https://gitlab.com.helper";
 
 /// Lines of the log kept.
 const LOGGED: usize = 400;
@@ -212,12 +214,15 @@ async fn start(
     }
     if !token.is_empty() {
         // Hooks could read the variable, so none run while the token is there.
+        let lab = token.starts_with(super::hub::lab::PREFIX);
+        let key = if lab { LAB_KEY } else { HELPER_KEY };
         for pair in [
-            format!("{HELPER_KEY}="),
-            format!("{HELPER_KEY}={HELPER}"),
+            format!("{key}="),
+            format!("{key}={HELPER}"),
             "core.hooksPath=/dev/null".into(),
             "url.https://github.com/.insteadOf=git@github.com:".into(),
             "url.https://github.com/.insteadOf=ssh://git@github.com/".into(),
+            "url.https://gitlab.com/.insteadOf=git@gitlab.com:".into(),
         ] {
             words.extend(["-c".into(), pair]);
         }

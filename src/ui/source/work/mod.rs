@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use dioxus::prelude::*;
 
 use crate::agent::workspace::Workspace;
-use crate::git::hub::{account, pulls::Pull};
+use crate::git::hub::{lab, pulls::Pull};
 use crate::git::read::{Mark, Status};
 use crate::git::{strings as text, Repo};
 use crate::state::session::{Nav, Page};
@@ -190,7 +190,8 @@ pub fn use_git(ctx: &Ctx, root: &str, news: ReadSignal<(bool, usize)>) -> Git {
                 put(why, end.err());
             }
             if refresh {
-                let key = account::current(&ctx).await;
+                let from = remote.peek().clone();
+                let key = lab::key_for(&ctx, from.as_deref()).await;
                 let at = repo.peek().clone();
                 let there = remote.peek().is_some() && !key.is_empty();
                 if let Some(r) = at.filter(|_| there) {

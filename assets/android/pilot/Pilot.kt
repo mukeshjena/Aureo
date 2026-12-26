@@ -125,6 +125,9 @@ object Pilot {
             "routines" -> { PilotRoutines.set(app, d.getJSONArray("list")); none }
             "add_tile" -> { addTile(); none }
             "replies" -> PilotNotice.replies()
+            "try_install" -> PilotTrial.install(d.getString("path"))
+            "try_state" -> PilotTrial.state(d.getString("package"))
+            "try_open" -> PilotTrial.open(d.getString("package"))
             "pdf_words" -> PilotPaper.words(d.getString("path"))
             "print" -> { PilotPaper.print(front(), d.getString("name"), d.getString("html")); none }
             "hush" -> {

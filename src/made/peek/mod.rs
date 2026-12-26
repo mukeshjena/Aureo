@@ -7,7 +7,7 @@ mod page;
 mod sheet;
 mod slide;
 mod table;
-mod zip;
+pub mod zip;
 
 use std::io::Read;
 use std::path::Path;

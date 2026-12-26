@@ -4,6 +4,7 @@
 mod changes;
 pub mod clone;
 mod history;
+mod hub;
 pub mod menu;
 mod pulls;
 mod section;

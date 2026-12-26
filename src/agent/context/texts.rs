@@ -12,6 +12,7 @@ pub const LOOK: &str = r#"To act, write these tags, each starting on its own lin
 <aureo:web url="https://page.to/read"/>
 <aureo:look path="index.html"/>
 <aureo:look path="report.pdf" pages="1-6"/>
+<aureo:look path="out/app-release.apk"/>
 <aureo:look url="https://site.to/see"/>
 look gives you eyes: real pictures of a page at computer and phone width, of the pages of a PDF, Word, Excel or PowerPoint file, or of a picture, and measurements with them. web gives the text of a page, look shows its design."#;
 

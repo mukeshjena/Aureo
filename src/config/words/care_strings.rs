@@ -64,3 +64,14 @@ pub const DRAW_CHIP: &str = "Picture";
 pub const DRAW_PLACEHOLDER: &str = "Describe the picture";
 pub const DRAWING: &str = "Drawing\u{2026}";
 pub const NO_PAINTER: &str = "None of your services makes pictures. Services that do are OpenAI, Google Gemini, xAI, OpenRouter and Together.";
+
+pub const CHECKING_TYPES: &str = "Checking the code";
+pub const ERRORS_LEFT: &str = "the code has errors to fix";
+pub const STEPS: &str = "Automatic steps";
+pub const STEPS_HINT: &str =
+    "Commands Swift runs by itself in this project. What fails goes back to it.";
+pub const STEP_AFTER: &str = "After each change, e.g. npx prettier --write .";
+pub const STEP_END: &str = "Before it is done, e.g. npm test";
+
+pub const CONFIRM_INSTALL: &str = "Confirm the installation on your phone";
+pub const OPENING_APP: &str = "Opening the app";

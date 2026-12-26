@@ -2,7 +2,10 @@
 //! own `gh` is asked first; without it the app talks to GitHub itself.
 
 pub mod account;
+pub mod actions;
 pub mod browser;
+pub mod desk;
+pub mod lab;
 pub mod pulls;
 pub mod who;
 
@@ -79,15 +82,24 @@ async fn by_cli(token: &str, path: &str, body: Option<&Value>) -> Option<Result<
 }
 
 async fn by_net(token: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
+    let how = if body.is_some() { "POST" } else { "GET" };
+    send(token, how, path, body).await
+}
+
+/// One request by the app itself, of any kind. One that changes something goes this way alone,
+/// so that it is never sent twice.
+async fn send(token: &str, how: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
     let client = reqwest::Client::builder()
         .timeout(PATIENCE)
         .user_agent("Aureo")
         .build()
         .map_err(|e| e.to_string())?;
     let url = format!("{API}{path}");
+    let how = reqwest::Method::from_bytes(how.as_bytes()).map_err(|e| e.to_string())?;
+    let ask = client.request(how, url);
     let ask = match &body {
-        Some(b) => client.post(url).json(b),
-        None => client.get(url),
+        Some(b) => ask.json(b),
+        None => ask,
     };
     let answer = ask
         .bearer_auth(token)
