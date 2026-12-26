@@ -10,7 +10,7 @@ Settings > Permissions shows the state of all of them.
 | Foreground service, wake lock | Replies, tasks and reading aloud go on when you leave the app | Granted by Android |
 | Microphone | Dictation and voice conversations; "Hey Flora", if you switch it on. A notification stays while it listens | At the first use |
 | Location, also in the background | Routines that start when you arrive or leave, or in a Wi-Fi network | When you make such a routine |
-| All files | Code projects in any folder, also those from an earlier installation. New ones in `Documents/Aureo-Projects` work without it | When you open such a folder |
+| All files | Swift saves projects in `Documents/Aureo-Projects` and opens projects in any folder. Without it, new projects stay inside Aureo | When you open Swift |
 | Contacts, phone | "Call Mum" | At the first such request to Flora |
 | Change system settings, do not disturb | Brightness, rotation, ringer | At the first such request |
 | Install apps | Opening an APK that Swift has built | At the first such file; Android itself asks again before each app |

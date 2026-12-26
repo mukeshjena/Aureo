@@ -64,6 +64,13 @@ pub fn possible() -> bool {
     }
 }
 
+/// Whether a folder lies in the storage that all apps of the phone share.
+pub fn in_shared(root: &str) -> bool {
+    ["/storage/emulated/", "/sdcard/"]
+        .iter()
+        .any(|s| root.starts_with(s))
+}
+
 /// Whether programs can reach the person's own files.
 pub fn sees_files() -> bool {
     #[cfg(target_os = "android")]
@@ -391,9 +398,15 @@ pub mod phone {
         }
     }
 
-    /// Whether the phone's shared storage can be read.
+    /// Whether the phone's shared storage can be used. Android shows its list also to apps that may
+    /// not touch the files in it, so the permission itself is asked for.
     #[cfg(target_os = "android")]
     pub fn sees_files() -> bool {
+        use crate::pilot::hands::{Hands as _, Phone};
+        let told = Phone.call("may_files", serde_json::json!({}));
+        if told.is_ok_and(|v| v["on"] == false) {
+            return false;
+        }
         place().is_some_and(|p| std::fs::read_dir(&p.shared).is_ok())
     }
 

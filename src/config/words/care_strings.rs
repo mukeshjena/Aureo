@@ -166,3 +166,13 @@ pub const TEMPLATES: &str = "My templates";
 pub const TEMPLATES_HINT: &str = "Your invoice, resume or slides as Word, PowerPoint, Excel or LaTeX. New ones made in a chat start from the one that fits and keep its look.";
 pub const ADD_TEMPLATE: &str = "Add a template";
 pub const NO_TEMPLATE: &str = "This file cannot be used as a template.";
+
+pub const FILES_TITLE: &str = "Allow access to your files";
+pub const FILES_WHY: &str = "Swift saves your projects in Documents/Aureo-Projects. Android lets it write there only with \u{201c}All files access\u{201d}. Without it, new projects stay inside Aureo.";
+pub const FILES_STUCK: &str = "This project lies in your phone\u{2019}s storage. Android refuses every file that Swift writes there until you turn on \u{201c}All files access\u{201d}.";
+pub const FILES_HOW: &str = "Tap Allow, turn the switch on for Aureo, and come back.";
+pub const FILES_ALLOW: &str = "Allow";
+pub const FILES_LATER: &str = "Not now";
+pub const FILES_GIVEN: &str = "Swift can save files now";
+/// Told to the model.
+pub const NO_FILES_ACCESS: &str = "Android does not let Aureo write in this folder. No other command or path gets around it, so stop here and tell the person to turn on \u{201c}All files access\u{201d} for Aureo in Android\u{2019}s settings, then to continue.";

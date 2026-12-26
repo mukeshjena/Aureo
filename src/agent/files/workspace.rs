@@ -95,6 +95,18 @@ fn file_path(path: &str) -> Result<String, String> {
     }
 }
 
+/// Why a file could not be changed. Models try many ways around a refusal of Android, and none works.
+fn refused(path: &str, e: &std::io::Error) -> String {
+    let android = cfg!(target_os = "android") && matches!(e.raw_os_error(), Some(1 | 13));
+    match android {
+        true => format!(
+            "{path}: {e}. {}",
+            crate::config::care_strings::NO_FILES_ACCESS
+        ),
+        false => format!("{path}: {e}"),
+    }
+}
+
 impl Workspace {
     /// Opens a stored root: `content://…#sub/folder` on Android, a directory path elsewhere.
     pub fn open(root: &str) -> Self {
@@ -212,7 +224,7 @@ impl Workspace {
                 if meta.len() > MAX_PICTURE {
                     return Err(format!("{path}: larger than 3 MB"));
                 }
-                std::fs::read(full).map_err(|e| format!("{path}: {e}"))
+                std::fs::read(full).map_err(|e| refused(path, &e))
             }
             Self::Tree { .. } => self.read(path).map(String::into_bytes),
         }
@@ -240,7 +252,7 @@ impl Workspace {
                 if let Some(parent) = full.parent() {
                     std::fs::create_dir_all(parent).map_err(|e| format!("{to}: {e}"))?;
                 }
-                std::fs::rename(from, full).map_err(|e| format!("{path}: {e}"))
+                std::fs::rename(from, full).map_err(|e| refused(path, &e))
             }
             Self::Tree { .. } => {
                 let text = self.read(path)?;
@@ -257,9 +269,9 @@ impl Workspace {
             Self::Dir(root) => {
                 let full = Self::inside(root, &rel)?;
                 if let Some(parent) = full.parent() {
-                    std::fs::create_dir_all(parent).map_err(|e| format!("{path}: {e}"))?;
+                    std::fs::create_dir_all(parent).map_err(|e| refused(path, &e))?;
                 }
-                std::fs::write(full, content).map_err(|e| format!("{path}: {e}"))
+                std::fs::write(full, content).map_err(|e| refused(path, &e))
             }
             Self::Tree { .. } => self.tree("write", &rel, content).map(drop),
         }
@@ -272,16 +284,17 @@ impl Workspace {
         };
         let full = Self::inside(root, &file_path(path)?)?;
         if let Some(parent) = full.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| format!("{path}: {e}"))?;
+            std::fs::create_dir_all(parent).map_err(|e| refused(path, &e))?;
         }
-        std::fs::write(full, body).map_err(|e| format!("{path}: {e}"))
+        std::fs::write(full, body).map_err(|e| refused(path, &e))
     }
 
     pub fn mkdir(&self, path: &str) -> Result<(), String> {
         let rel = file_path(path)?;
         match self {
-            Self::Dir(root) => std::fs::create_dir_all(Self::inside(root, &rel)?)
-                .map_err(|e| format!("{path}: {e}")),
+            Self::Dir(root) => {
+                std::fs::create_dir_all(Self::inside(root, &rel)?).map_err(|e| refused(path, &e))
+            }
             Self::Tree { .. } => self.tree("mkdir", &rel, "").map(drop),
         }
     }
@@ -297,7 +310,7 @@ impl Workspace {
                 } else {
                     std::fs::remove_file(&full)
                 };
-                removed.map_err(|e| format!("{path}: {e}"))
+                removed.map_err(|e| refused(path, &e))
             }
             Self::Tree { .. } => self.tree("delete", &rel, "").map(drop),
         }

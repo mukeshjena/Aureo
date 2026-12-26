@@ -11,6 +11,9 @@ All changes that people notice are written here. The format follows
 
 - "Hey Flora" lost what was said right after it, so "Hey Flora, open YouTube" did nothing. The words are now held until Flora
   listens, and after the name alone she goes on listening.
+- Swift asks for access to your files when it is opened. It believed to have it already, so Android refused each file it wrote.
+- A project whose name holds a character such as "?" gets a folder that Android accepts.
+- When Android refuses a file, Swift says what to allow instead of trying other ways.
 - When Flora is called but her accessibility service is off, a notification says so.
 
 ### Added

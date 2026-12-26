@@ -19,7 +19,8 @@ pub fn folder_name(name: &str) -> String {
             c => c,
         })
         .collect();
-    clean.trim_matches(['.', ' ']).chars().take(60).collect()
+    let short: String = clean.chars().take(60).collect();
+    short.trim_matches(['.', ' ', '-']).to_string()
 }
 
 /// Where new projects go once the app may use the phone's storage.
@@ -106,10 +107,18 @@ pub fn create(ctx: &Ctx, base: &str, name: &str, new: bool) -> Result<String, St
         Workspace::open(base).mkdir(&name)?;
         format!("{base}#{name}")
     } else {
-        let full = free_folder(Path::new(base), &name, &known);
+        // The name may hold what Android refuses in folders, such as a question mark.
+        let wanted = match folder_name(&name) {
+            safe if safe.is_empty() => free_name(&[]),
+            safe => safe,
+        };
+        let full = free_folder(Path::new(base), &wanted, &known);
         std::fs::create_dir_all(&full).map_err(|e| e.to_string())?;
         if let Some(own) = full.file_name() {
-            name = own.to_string_lossy().into_owned();
+            let own = own.to_string_lossy();
+            if own != wanted {
+                name = own.into_owned();
+            }
         }
         full.to_string_lossy().into_owned()
     };
@@ -265,6 +274,7 @@ mod tests {
         assert_eq!(folder_name("  My Site  "), "My Site");
         assert_eq!(folder_name("a/b\\c:d#e"), "a-b-c-d-e");
         assert_eq!(folder_name(".."), "");
+        assert_eq!(folder_name("How does it work?"), "How does it work");
         assert_eq!(free_name(&["Project 1".into()]), "Project 2");
     }
 }

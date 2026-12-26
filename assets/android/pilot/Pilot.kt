@@ -108,6 +108,7 @@ object Pilot {
         val none = JSONObject()
         return when (op) {
             "state" -> state()
+            "may_files" -> JSONObject().put("on", android.os.Build.VERSION.SDK_INT < 30 || android.os.Environment.isExternalStorageManager())
             "look" -> AureoEye.look(d)
             "grant" -> { PilotGrant.open(d.getString("what")); none }
             "revoke" -> { PilotGrant.revoke(d.getString("what")); none }
