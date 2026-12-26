@@ -48,7 +48,19 @@ run_dx() {
 }
 
 # Runs Gradle in the Android project given first.
-gradle() {
+gradle_once() {
     local dir=$1; shift
     (cd "$dir" && if [ -n "$AUREO_WINDOWS" ]; then ./gradlew.bat "$@"; else chmod +x gradlew && ./gradlew "$@"; fi)
+}
+
+# The library server sometimes answers "too many requests". What was fetched stays, so a later try gets further.
+gradle() {
+    local log try
+    log=$(mktemp)
+    for try in 1 2 3 4; do
+        if (set -o pipefail; gradle_once "$@" 2>&1 | tee "$log"); then return 0; fi
+        [ "$try" -lt 4 ] && grep -qE 'status code (429|5[0-9][0-9])|Read timed out|Connection reset' "$log" || return 1
+        echo "The library server is busy. Next try in $((try * 60)) seconds." >&2
+        sleep $((try * 60))
+    done
 }
