@@ -1,7 +1,88 @@
 //! The words that call for a skill.
 
 /// Skills with the words that call for them, the more special ones first.
-pub const CALLS: [(&str, &[&str]); 35] = [
+pub const CALLS: [(&str, &[&str]); 42] = [
+    (
+        "reverse-engineering",
+        &[
+            "reverse engineer",
+            "reverse engineering",
+            "reverse engineered",
+            "decompile",
+            "disassemble",
+            "deobfuscate",
+            "unminify",
+            "rea",
+            "from this apk",
+            "this apk",
+            "inside the app",
+        ],
+    ),
+    (
+        "flutter",
+        &[
+            "flutter",
+            "dart",
+            "android and ios",
+            "android and iphone",
+            "ios and android",
+        ],
+    ),
+    ("react-native", &["react native", "expo"]),
+    (
+        "android",
+        &[
+            "android",
+            "apk",
+            "kotlin",
+            "jetpack compose",
+            "mobile app",
+            "mobile application",
+            "phone app",
+            "app for my phone",
+            "app for phone",
+            "native app",
+            "mobile game",
+        ],
+    ),
+    (
+        "dotnet",
+        &[
+            "dotnet", "dot net", "net core", "asp net", "blazor", "csharp", "c sharp",
+        ],
+    ),
+    (
+        "desktop",
+        &[
+            "desktop app",
+            "desktop application",
+            "desktop program",
+            "desktop software",
+            "electron",
+            "tauri",
+            "avalonia",
+            "wpf",
+            "winforms",
+            "windows app",
+            "mac app",
+        ],
+    ),
+    (
+        "frameworks",
+        &[
+            "next js",
+            "nextjs",
+            "vue",
+            "nuxt",
+            "svelte",
+            "sveltekit",
+            "angular",
+            "astro",
+            "remix",
+            "solidjs",
+            "tailwind",
+        ],
+    ),
     (
         "resume",
         &[
@@ -379,7 +460,12 @@ pub const CALLS: [(&str, &[&str]); 35] = [
         ],
     ),
     ("mobile-ui", &["mobile", "phone screen", "responsive"]),
-    ("react", &["react", "next js", "nextjs", "jsx", "tsx"]),
+    (
+        "react",
+        &[
+            "react", "reactjs", "next js", "nextjs", "jsx", "tsx", "vite",
+        ],
+    ),
     (
         "ai-apps",
         &["chatbot", "openai", "anthropic", "llm", "ai app"],

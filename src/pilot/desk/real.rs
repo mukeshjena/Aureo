@@ -165,6 +165,8 @@ impl Desk for Office {
 
     fn stop(&self, at: &Place) {
         run::stop(at);
+        // Whoever stops the work means its builds and servers too.
+        crate::agent::jobs::stop_all(at, true);
     }
 
     fn show(&self, at: &Place, file: &str) -> bool {

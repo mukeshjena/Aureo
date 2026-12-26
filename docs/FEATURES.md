@@ -136,8 +136,8 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
 </p>
 
 ### Working with projects
-- Projects in the app's workspace or in any folder of the phone; clone a repository; 16 starters, such as landing page,
-  online shop, dashboard, game, React app, Next.js site, API and data report.
+- Projects in the app's workspace or in any folder of the phone; clone a repository; 20 starters, such as
+  Android app, Flutter app, .NET app, landing page, online shop, dashboard, game, React app, Next.js site, API and data report.
 - Several sessions per project: rename, delete with undo, fork, and rewind the conversation, the files or both.
 - File explorer with new, rename, move, delete and edit.
 - Review of all changes per file, with accept, reject and comments on lines. Undo works through snapshots of the files.
@@ -147,9 +147,28 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
 ### What the agent can do
 - List, read, find, search, write, edit, move and delete files.
 - Run commands, also in the background, and wait for or stop them. Commands longer than two minutes move to the background.
+  Stop ends the work together with its builds and tests. A line over the message box shows what still runs in the project,
+  with a button that stops all of it.
 - Search the web, look at pages and documents, use connected tools (MCP), ask the person.
 - Hand work to helpers that explore, review or do general tasks.
 - Work for up to 250 steps. Messages can be queued meanwhile, and the history is condensed automatically.
+
+### What it builds with
+It uses what you name. If you name nothing, it picks what fits where the result has to run, and says so.
+
+| Wanted | Built with | On the phone |
+|---|---|---|
+| Android app | Kotlin and Jetpack Compose | Whole way to an APK you tap to install |
+| Android and iPhone | Flutter, or React Native with Expo | Code, tests and web preview; the packages need a PC, Mac or GitHub Actions |
+| Web app | React with Vite, Next.js, Vue, Svelte, Angular, Astro | Whole way, with a live server in the preview |
+| C# and .NET | ASP.NET Core, Blazor, services, tools (.NET 10) | Whole way; MAUI needs a PC |
+| Desktop program | Tauri, Electron, Avalonia | Interface, logic and tests; installers need a PC or GitHub Actions |
+| Services and tools | Node, Python, Go, Rust, Java, PHP and others | Whole way |
+| Single pages and small sites | HTML, CSS and JavaScript | Whole way |
+
+Projects lie in the phone's shared storage, where links and programs do not work. Build tools therefore run in a copy inside
+of the phone's Linux by themselves: sources go in, changes come back, packages and build folders stay in the copy. In the
+terminal, `aureo work COMMAND` does the same for any other command.
 
 ### Modes and safety
 
@@ -165,10 +184,19 @@ Chat uses medium and large coding work uses high unless changed. A level that a 
   publishing, `sudo`, stopping programs, secret files, or anything outside the project folder.
 
 ### Skills and house rules
-- 46 built-in skills cover, among others, landing pages, React, APIs, databases, testing, security, accessibility, games,
+- 54 built-in skills cover, among others, choosing a stack, Android, Flutter, React Native, .NET, web frameworks, desktop
+  programs, reverse engineering with REA, landing pages, React, APIs, databases, testing, security, accessibility, games,
   shops, slides, spreadsheets, documents and cloning a website. Fitting ones are added automatically, and each can be
-  switched off. Projects can bring their own.
-- Project rules are read from `AGENTS.md`, `AUREO.md`, `CLAUDE.md` and `.cursorrules`.
+  switched off. Projects can bring their own, also from the folders of Claude Code, Codex and
+  Cursor: `.aureo/skills`, `.claude/skills`, `.agents/skills`, `.codex/skills` and `.cursor/skills`.
+- Project rules are read from `AGENTS.md`, `AUREO.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules` and
+  `.github/copilot-instructions.md`.
+
+### Looking inside software with REA
+[REA](https://rea.tools) (Reverse Engineer Anything, MIT) is in the Market. With it Swift can explain how a feature of an app,
+a package or a web bundle works, show the evidence, and build a version of its own for your project. Use it for software that
+is yours or that you may examine. It is not used to get around licences, copy protection or sign-ins. Code of native programs
+needs Ghidra and code of some APKs JADX, which do not come with it.
 
 ### Design kit
 Websites can use a supplied kit: 12 looks in light and dark (hearth, noir, atelier, grove, harbor, signal, circuit, pop,
@@ -176,13 +204,14 @@ sport, paper, travel, product), ready parts, 293 icons and script helpers. The a
 names, and real photos when a photo key exists.
 
 ### Checks before work counts as finished
-1. Changed JavaScript, Python, shell, PHP, Ruby and Perl files are checked for syntax errors, if the language is installed.
-2. Links to missing files are reported back to the model.
-3. Changed pages are opened unseen at phone and desktop width and their buttons are pressed. Errors go back to the model
+1. Code that has to be compiled is built or tested before the work may end.
+2. Changed JavaScript, Python, shell, PHP, Ruby and Perl files are checked for syntax errors, if the language is installed.
+3. Links to missing files are reported back to the model.
+4. Changed pages are opened unseen at phone and desktop width and their buttons are pressed. Errors go back to the model
    for repair, for up to 8 rounds.
-4. The model is shown pictures of the result and judges it: up to 4 times for new work, 7 for a copy of a website and once
+5. The model is shown pictures of the result and judges it: up to 4 times for new work, 7 for a copy of a website and once
    for a small change. A model that cannot see gets a description from one that can.
-5. A copied website is compared with the original by amount of content and position.
+6. A copied website is compared with the original by amount of content and position.
 
 ### Preview
 Built-in browser with phone, tablet and desktop sizes, rotation, zoom, dark mode, console, network and storage views, an
@@ -221,8 +250,8 @@ a computer the app uses the computer's own shell.
 | Group | Count | Examples |
 |---|---|---|
 | Languages | 15 | Node, Python, Go, Rust, Java, Kotlin, .NET, PHP, Ruby |
-| Frameworks | 8 | Vite, Angular, NestJS, FastAPI, Django, Streamlit |
-| Tools | 22 | git, gh, pnpm, uv, ffmpeg, pandoc, LaTeX, OCR |
+| Frameworks | 10 | Android apps, Flutter, Vite, Angular, NestJS, FastAPI, Django, Streamlit |
+| Tools | 23 | git, gh, REA, pnpm, uv, ffmpeg, pandoc, LaTeX, OCR |
 | Data | 8 | SQLite, PostgreSQL, MariaDB, Redis, Jupyter, llama.cpp |
 | Deployment | 8 | Vercel, Netlify, Cloudflare, Firebase, Railway, AWS |
 
@@ -314,6 +343,9 @@ Appearance has light and dark themes and accent colours. First-time users are le
 ## Known limits
 
 - PDF files cannot be attached to a chat yet.
+- Android apps need about 3 GB of free space for the SDK, Gradle and libraries, and the first build takes several minutes.
+  Swift cannot see an Android app it built, so you are the first to look at it.
+- iPhone apps, .NET MAUI, and the Android packages of Flutter and React Native cannot be built on the phone itself.
 - Android is the only release target. On a computer the app runs for development, without Flora, voice output and
   dictation.
 - Releases are built for 64-bit ARM phones only.

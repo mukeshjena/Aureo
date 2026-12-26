@@ -46,9 +46,15 @@ pub fn stop(name: &str) {
     }
 }
 
-/// The jobs of a conversation for the screen, oldest first.
+/// The jobs of a conversation for the screen, oldest first. What another conversation of the project
+/// left running comes along: it can be stopped from here too.
 pub fn rows(at: &Place) -> Vec<JobRow> {
-    of(at).iter().map(|j| j.row()).collect()
+    let other = |j: &Arc<Job>| {
+        let s = super::lock(&j.state);
+        j.at != *at && j.at.project == at.project && s.background && s.end.is_none()
+    };
+    let others = all().into_iter().filter(other);
+    others.chain(of(at)).map(|j| j.row()).collect()
 }
 
 /// The newest output of a job, in whole lines; `None` when it is known only from its file.

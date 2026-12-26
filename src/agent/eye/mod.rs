@@ -193,6 +193,13 @@ fn look(ws: &Workspace, target: &str, pages: &str) -> Result<Seen, String> {
     if is_address(target) {
         return page::both(&page::From::Address(target), true);
     }
+    if pages::previewable(target) && !target.ends_with(".svg") && pages::is_built(ws, target) {
+        return Err(
+            "this page is built by the project's own tools: start its server in the background, \
+then look at its address with <aureo:look url=\"http://localhost:PORT\"/>"
+                .into(),
+        );
+    }
     if pages::previewable(target) {
         let html = preview::build(ws, target, "{}")?;
         return page::both(&page::From::Html(&html), false);

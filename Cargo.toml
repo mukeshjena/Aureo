@@ -1,6 +1,6 @@
 [package]
 name = "aureo"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Aureo: chat, coding agent and phone assistant for Android that works with your own AI provider"
 license = "GPL-3.0-or-later"
@@ -27,6 +27,10 @@ flate2 = "1"
 [target.'cfg(not(target_os = "android"))'.dependencies]
 directories = "5"
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
+
+[target.'cfg(unix)'.dependencies]
+# Ends a command together with everything it started. Comes with portable-pty already.
+nix = { version = "0.28", default-features = false, features = ["signal"] }
 
 [target.'cfg(windows)'.dependencies]
 # Ends the commands of the agent together with the app, also when it crashes.

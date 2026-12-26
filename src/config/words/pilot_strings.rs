@@ -124,6 +124,7 @@ pub const NO_NAME: &str = "The project needs a name.";
 pub const BACKGROUND: &str = "In the background";
 pub const WORK_RUNS: &str = "Working";
 pub const WORK_WAITS: &str = "Needs you";
+pub const WORK_LEFT: &str = "Still running a command";
 pub const WORK_DONE: &str = "Ready";
 pub const WORK_STOPPED: &str = "Stopped";
 pub const WORK_PAUSED: &str = "Paused";

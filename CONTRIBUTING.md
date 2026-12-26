@@ -40,6 +40,11 @@ Some things that keep the code easy to work with:
 
 Commit messages start with `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:`.
 
+## Adding a language or tool
+
+An entry in `src/terminal/setup/list.rs` is enough when apt, npm or pip has it. An installer of several lines goes to
+`assets/setup` and gets a case in `scripts/test_tools.sh`, which the CI runs on ARM.
+
 ## Adding a provider
 
 If it has an OpenAI-compatible or Anthropic API, an entry in `providers.toml` is usually all. Copy a similar one, run

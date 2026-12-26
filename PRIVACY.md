@@ -21,7 +21,7 @@ choose. The file is not encrypted and never contains API keys.
 | Search words, addresses of pages | Search services (Keenable, DuckDuckGo, Wikipedia, Stack Exchange, or one you added) and the pages themselves | When an answer needs the web |
 | A place, a currency or the name of a program | Open-Meteo, ExchangeRate-API, CoinGecko, endoflife.date | When you ask for weather, rates, prices or versions |
 | Your code, over Git | GitHub or the host you chose | When you or the agent clone, pull or push |
-| Nothing but the request | OpenRouter's public model list, Hugging Face and GitHub (voices), Ubuntu (terminal), package sources | For lists and downloads |
+| Nothing but the request | OpenRouter's public model list, Hugging Face and GitHub (voices), Ubuntu (terminal), Google (Android SDK), package sources | For lists and downloads |
 | What you say | The speech recognition of your phone, often Google's | While you dictate |
 
 Each of these services has its own privacy policy and sees your IP address. What a provider does with your messages

@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
 use tokio::io::{AsyncRead, AsyncReadExt};
+#[cfg(windows)]
 use tokio::process::Command;
 use tokio::sync::watch;
 
@@ -257,6 +258,18 @@ impl Session {
         changed();
     }
 
+    /// The same, and it counts as ended after a while even if something of it holds on.
+    pub fn end_surely(self: &Arc<Self>) {
+        self.kill();
+        let s = self.clone();
+        RUNTIME.spawn(async move {
+            tokio::time::sleep(GIVE_UP).await;
+            if s.alive() {
+                s.finish(None);
+            }
+        });
+    }
+
     /// Ends the program and everything it started.
     pub fn kill(&self) {
         if let Some(pid) = *lock(&self.pid) {
@@ -264,6 +277,9 @@ impl Session {
         }
     }
 }
+
+/// How long a program that was ended may take for it.
+const GIVE_UP: Duration = Duration::from_secs(4);
 
 /// Ends a program that leads a group of its own, and everything it started.
 pub fn end_all(pid: u32) {
@@ -280,12 +296,19 @@ pub fn end_all(pid: u32) {
         }
         #[cfg(not(windows))]
         {
+            use nix::errno::Errno;
+            use nix::sys::signal::{kill, killpg, Signal};
+            use nix::unistd::Pid;
+            let Ok(pid) = i32::try_from(pid) else { return };
+            let pid = Pid::from_raw(pid);
             // The starter of the phone's Linux ends all it runs on QUIT, not on TERM.
-            for (signal, wait) in [("-TERM", 700), ("-QUIT", 500), ("-KILL", 0)] {
-                let mut k = Command::new("kill");
-                k.args([signal, "--", &format!("-{pid}")]);
-                let quiet = k.stdout(Stdio::null()).stderr(Stdio::null());
-                if !quiet.status().await.is_ok_and(|s| s.success()) {
+            for (signal, wait) in [
+                (Signal::SIGTERM, 700),
+                (Signal::SIGQUIT, 500),
+                (Signal::SIGKILL, 0),
+            ] {
+                let group = killpg(pid, signal);
+                if group == Err(Errno::ESRCH) && kill(pid, signal).is_err() {
                     break;
                 }
                 tokio::time::sleep(Duration::from_millis(wait)).await;

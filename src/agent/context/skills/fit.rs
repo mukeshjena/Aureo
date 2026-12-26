@@ -229,6 +229,66 @@ pub fn is_repair(words: &str) -> bool {
     holds(&plain(words), &BETTER)
 }
 
+/// Skills for programs that are no web pages.
+const NATIVE: [&str; 4] = ["android", "flutter", "react-native", "desktop"];
+/// Skills that say what a page looks like, which helps none of them.
+const PAGES: [&str; 5] = ["mobile-ui", "landing-page", "motion", "pwa", LOOK];
+/// Words that say clearly that such a program is wanted, even when a site is named as well.
+const CLEARLY: [&str; 12] = [
+    "android app",
+    "android application",
+    "mobile app",
+    "mobile application",
+    "native app",
+    "apk",
+    "flutter",
+    "react native",
+    "jetpack compose",
+    "desktop app",
+    "desktop application",
+    "tauri",
+];
+/// Words for something whose technology has to be chosen.
+const PROGRAM: [&str; 6] = [
+    "app",
+    "application",
+    "software",
+    "mobile game",
+    "program",
+    "system",
+];
+/// Skills that already say what it is built with.
+const CHOSEN: [&str; 9] = [
+    "flutter",
+    "react-native",
+    "dotnet",
+    "desktop",
+    "frameworks",
+    "react",
+    "python",
+    "data-analysis",
+    CLONE,
+];
+/// The one for choosing.
+const STACK: &str = "stack";
+
+/// ".NET" and "C#" lose their signs in plain words, but an address such as example.net is none.
+fn is_dotnet(words: &str) -> bool {
+    let low = words.to_lowercase();
+    let own = |w: &str| {
+        let w = w.trim_matches(|c: char| "\"'(),:;!?".contains(c));
+        w == "c#" || w == ".net" || w.starts_with(".net-") || w == "asp.net"
+    };
+    low.split(|c: char| c.is_whitespace() || c == '/').any(own)
+}
+
+/// Whether a program is wanted that is no web page. Know-how about pages then counts only for
+/// what it says about the subject.
+pub fn is_native(words: &str) -> bool {
+    let found = fitting(words);
+    found.iter().any(|id| NATIVE.contains(id)) && !found.contains(&LOOK)
+}
+
 /// The ids of the skills that fit a request, the most special first.
 pub fn fitting(words: &str) -> Vec<&'static str> {
     let text = plain(words);
@@ -238,24 +298,44 @@ pub fn fitting(words: &str) -> Vec<&'static str> {
             holds(&text, calls) && (*id != SHOP || holds(&apart(&text, id), calls))
         })
         .map(|(id, _)| *id);
-    if is_clone(words, &text) {
+    let clearly = holds(&text, &CLEARLY);
+    if is_clone(words, &text) && !clearly {
         let large = holds(&text, &["app", "login", "backend", "database"]);
         let mut out = vec![CLONE];
         out.extend(large.then_some("large-app"));
         return out;
     }
     let page = holds(&text, &PAGE);
+    let plain_page = holds(&text, &["html", "css"]);
+    let native = |id: &str| NATIVE.contains(&id);
     let mut out: Vec<&str> = Vec::new();
+    if is_dotnet(words) && !holds(&text, &["dotnet"]) {
+        out.push("dotnet");
+    }
     for id in fit.filter(|id| !(page && MAKES.contains(id))) {
-        if out.len() < MOST && id != LOOK {
+        // "A website for my Android repair shop" is a page, "a mobile app in HTML" too.
+        let other = native(id) && !clearly && page || id == "android" && plain_page;
+        if out.len() < MOST && id != LOOK && !other && !out.contains(&id) {
             out.push(id);
         }
+    }
+    if out.contains(&"react-native") || out.contains(&"flutter") {
+        out.retain(|o| *o != "react" && *o != "android");
+    }
+    if out.iter().any(|o| native(o)) && !page {
+        out.retain(|o| !PAGES.contains(o));
+    }
+    let program = holds(&text, &PROGRAM) && holds(&text, &MAKING) && !page && !plain_page;
+    let chosen = out.iter().any(|o| CHOSEN.contains(o) || MAKES.contains(o));
+    if program && !chosen {
+        out.insert(0, STACK);
     }
     // The look of a page says nothing about a slide, a sheet or a printed page.
     let look = CALLS.iter().find(|(id, _)| *id == LOOK);
     let shown = page || look.is_some_and(|(_, calls)| holds(&text, calls));
     let printed = out.iter().any(|o| MAKES.contains(o));
-    if !printed && (shown || out.iter().any(|o| SEEN.contains(o))) {
+    let native = out.iter().any(|o| native(o)) && !page;
+    if !printed && !native && (shown || out.iter().any(|o| SEEN.contains(o))) {
         out.push(LOOK);
     }
     // A resume has its own way to a PDF.
@@ -374,6 +454,50 @@ mod tests {
         for (id, _) in CALLS {
             assert!(super::super::ALL.iter().any(|s| s.id == id), "{id}");
         }
+    }
+
+    #[test]
+    fn an_app_is_no_web_page() {
+        for (words, first) in [
+            ("create a mobile app for tracking habits", "stack"),
+            ("build me an android app for notes", "stack"),
+            ("make a flutter app for recipes", "flutter"),
+            ("a react native app with expo for my gym", "react-native"),
+            ("build a desktop app for invoices in electron", "desktop"),
+            ("make a whatsapp clone as an android app", "stack"),
+        ] {
+            let got = fitting(words);
+            assert_eq!(got[0], first, "{words}: {got:?}");
+            assert!(is_native(words), "{words}");
+            for page in PAGES {
+                assert!(!got.contains(&page), "{words}: {got:?}");
+            }
+        }
+        assert!(fitting("create a mobile app for tracking habits").contains(&"android"));
+        for (words, id) in [
+            ("create a React + Vite application for orders", "react"),
+            ("build an ASP.NET Core API in C#", "dotnet"),
+            ("make a .NET application for stock", "dotnet"),
+            ("a sveltekit app for my band", "frameworks"),
+            (
+                "reverse engineer this apk and rebuild the timer",
+                "reverse-engineering",
+            ),
+        ] {
+            let got = fitting(words);
+            assert!(got.contains(&id), "{words}: {got:?}");
+            assert!(!got.contains(&STACK), "{words}: {got:?}");
+        }
+        // Pages stay pages.
+        for words in [
+            "a website for my android repair shop",
+            "a mobile app in plain html and css",
+            "make a responsive mobile website",
+        ] {
+            assert!(!is_native(words), "{words}");
+            assert!(!fitting(words).contains(&"android"), "{words}");
+        }
+        assert!(!is_dotnet("look at example.net") && is_dotnet("use C#, please"));
     }
 
     #[test]

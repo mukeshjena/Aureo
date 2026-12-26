@@ -105,3 +105,31 @@ fn files_of_a_background_command_belong_to_its_conversation() {
     assert!(anyone_wrote("run-mark", "out/a.js", since));
     assert!(state(&one).is_some_and(|l| l.changed == 1));
 }
+
+#[test]
+fn stop_reaches_all_who_wait_for_it() {
+    let (one, run) = running("run-stop-all", 1);
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .expect("runtime");
+    let all = async {
+        // Three helpers side by side, and one that begins to wait only after the stop.
+        let three = futures_util::future::join_all((0..3).map(|_| run.stop_requested()));
+        let press = async {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            stop(&one);
+        };
+        tokio::join!(three, press);
+        run.stop_requested().await;
+    };
+    let soon = std::time::Duration::from_secs(5);
+    let ended = rt.block_on(async { tokio::time::timeout(soon, all).await });
+    assert!(ended.is_ok(), "somebody was not told");
+    forget_run(&one, &run);
+}
+
+fn forget_run(at: &Place, run: &Run) {
+    run.update(|l| l.running = false);
+    forget(at);
+}

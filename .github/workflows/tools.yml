@@ -1,0 +1,27 @@
+# Tries the languages and tools the terminal installs, on the same system and processor as a phone.
+name: Tools
+
+on:
+  pull_request:
+    paths: ["assets/setup/**", "scripts/test_tools.sh", ".github/workflows/tools.yml"]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [web, android, flutter, dotnet, rea]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo -H env HOME=/root bash scripts/test_tools.sh ${{ matrix.what }}

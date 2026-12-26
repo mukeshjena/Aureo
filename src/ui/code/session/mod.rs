@@ -20,7 +20,7 @@ use super::side::files::FilePane;
 use super::side::preview::PreviewPane;
 use super::side::review::ReviewPane;
 use super::side::server::{is_server, ServerPane};
-use crate::agent::pages::{page_for, start_page};
+use crate::agent::pages::{needs_server, page_for, start_page};
 use crate::agent::run::{self, Job};
 use crate::agent::{jobs, undo, workspace::Workspace};
 use crate::config::{code_strings as text, strings, work_strings as words};
@@ -220,8 +220,13 @@ pub fn Session(ctx: Ctx, view: Signal<PhoneView>, page: Nav, id: String, talk: i
         }
     });
     let preview = use_callback({
-        let root = project.root.clone();
+        let (root, at) = (project.root.clone(), at.clone());
         move |mut changed: Vec<String>| {
+            // A server that runs shows the app as it is.
+            if let Some(url) = jobs::serving(&at, 0) {
+                desk.show(url);
+                return;
+            }
             let ws = Workspace::open(&root);
             if changed.is_empty() {
                 // The newest pages of this session, not the first ones of the folder.
@@ -230,6 +235,7 @@ pub fn Session(ctx: Ctx, view: Signal<PhoneView>, page: Nav, id: String, talk: i
             let page = page_for(&ws, &changed, shown.peek().as_deref()).or_else(|| start_page(&ws));
             match page {
                 Some(p) => desk.show(p),
+                None if needs_server(&ws) => crate::ui::toast(text::NEEDS_SERVER),
                 None => crate::ui::toast(text::NO_PAGE),
             }
         }

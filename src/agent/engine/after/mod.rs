@@ -3,6 +3,7 @@
 
 pub mod eyes;
 pub mod parts;
+pub mod proof;
 mod quick;
 mod supply;
 pub mod trial;

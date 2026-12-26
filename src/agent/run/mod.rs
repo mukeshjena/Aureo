@@ -153,8 +153,10 @@ impl Run {
 
     /// Resolves once the person presses Stop.
     pub async fn stop_requested(&self) {
+        // Listening begins before the look, so a stop in between is not missed.
+        let heard = self.stop.notified();
         if !self.is_stopped() {
-            self.stop.notified().await;
+            heard.await;
         }
     }
 

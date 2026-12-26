@@ -82,7 +82,8 @@ pub fn is_working(at: &Place) -> bool {
 
 fn halt(run: &Run) {
     run.stopped.store(true, Ordering::SeqCst);
-    run.stop.notify_one();
+    // Everything that waits hears it: helpers work side by side.
+    run.stop.notify_waiters();
 }
 
 pub fn stop(at: &Place) {

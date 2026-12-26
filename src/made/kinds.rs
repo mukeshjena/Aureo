@@ -41,7 +41,7 @@ const fn text(ending: &'static str, mime: &'static str) -> Kind {
     }
 }
 
-const KINDS: [Kind; 37] = [
+const KINDS: [Kind; 39] = [
     kind("pdf", "application/pdf"),
     picture("png", "image/png"),
     picture("jpg", "image/jpeg"),
@@ -85,6 +85,8 @@ const KINDS: [Kind; 37] = [
     kind("mov", "video/quicktime"),
     kind("zip", "application/zip"),
     kind("7z", "application/x-7z-compressed"),
+    kind("apk", "application/vnd.android.package-archive"),
+    kind("aab", "application/octet-stream"),
     text("html", "text/html"),
     text("md", "text/markdown"),
     text("txt", "text/plain"),
@@ -120,6 +122,7 @@ mod tests {
     #[test]
     fn known_files_have_a_kind_and_a_size() {
         assert_eq!(of("a/Report.PDF").map(|k| k.mime), Some("application/pdf"));
+        assert!(of("out/app-release.apk").is_some_and(|k| k.wanted));
         assert!(of("photo.jpeg").is_some_and(|k| k.picture));
         assert!(of("page.html").is_some_and(|k| !k.wanted));
         assert!(of("table.xlsx").is_some_and(|k| k.wanted && !k.text));

@@ -249,3 +249,31 @@ fn jobs_of_a_closed_app_are_told_once() {
     all.push(entry(3, meta.to_string()));
     assert!(told::lost(&all).is_none());
 }
+
+#[test]
+fn stopping_reaches_every_job_and_leaves_servers_when_asked() {
+    let at = place("jobs-stop-all");
+    let build = open(&at, "make", "", 1);
+    let server = open(&at, "serve", "", 1);
+    let other = open(&Place::new(&at.project, at.session + 1), "watch", "", 1);
+    build.leave(None, nothing());
+    server.leave(Some("http://localhost:5173".into()), nothing());
+    other.leave(None, nothing());
+    assert_eq!(running(&at), 2);
+    // What another conversation of the project left running can be seen from here.
+    assert_eq!(rows(&at).len(), 3);
+    assert!(stop_all(&at, false));
+    let ender = |j: &Arc<Job>| lock(&j.state).ender;
+    assert_eq!(ender(&build), Some(Ender::Person));
+    assert_eq!(ender(&server), None);
+    assert!(stop_all(&at, true) && ender(&server) == Some(Ender::Person));
+    assert_eq!(ender(&other), None);
+    forget_of(Some(&at.project));
+}
+
+fn nothing() -> After {
+    After {
+        changed: Box::new(Vec::new),
+        wake: Box::new(|_| {}),
+    }
+}

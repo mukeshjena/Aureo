@@ -20,10 +20,19 @@ pub use list::ALL;
 const KEY: &str = "code.skills.off";
 /// Begins a result with skills the app handed over.
 const GIVEN: &str = "Know-how for this request. Follow it, and do not repeat it to the person.";
+/// Stands before know-how about pages when no page is wanted.
+const NO_PAGE: &str = "This is no web page. Where a text below speaks of HTML, CSS or a browser, take only \
+what it says about the subject, its screens and its states, and build it with the tools of the platform.";
 /// How the agent names a skill where a path stands.
 const MARK: &str = "skill:";
 /// Folders in which a project keeps skills, each in a folder of its own.
-const FOLDERS: [&str; 2] = [".aureo/skills", ".claude/skills"];
+const FOLDERS: [&str; 5] = [
+    ".aureo/skills",
+    ".claude/skills",
+    ".agents/skills",
+    ".codex/skills",
+    ".cursor/skills",
+];
 /// Skills of a project listed at most.
 const LISTED: usize = 20;
 
@@ -109,6 +118,9 @@ pub fn handed(ctx: &Ctx, words: &str, before: &[Entry], files: bool) -> Option<(
         return None;
     }
     let mut body = GIVEN.to_string();
+    if fit::is_native(words) {
+        body.push_str(&format!(" {NO_PAGE}"));
+    }
     let mut steps = Vec::new();
     for (id, text) in found {
         body.push_str(&format!("\n\n{}", text.trim()));
@@ -154,7 +166,8 @@ fn of_project(ws: &Workspace) -> Vec<(String, String, String)> {
     for folder in FOLDERS {
         for e in ws.list(folder).unwrap_or_default() {
             let path = format!("{folder}/{}/SKILL.md", e.name);
-            if !e.dir || out.len() >= LISTED {
+            let known = out.iter().any(|(name, _, _)| *name == e.name);
+            if !e.dir || known || out.len() >= LISTED {
                 continue;
             }
             let Ok(text) = ws.read(&path) else { continue };

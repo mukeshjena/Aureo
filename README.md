@@ -37,8 +37,8 @@ PDF, Word, Excel and PowerPoint files.
 </td>
 <td width="33%" valign="top">
 <img src="assets/img/code-icon.png" width="48" alt=""><br>
-<b>Swift</b> is a coding agent. It builds and changes real projects on the phone, with explorer, preview, terminal and Git,
-and tests its own pages before it says it is done.
+<b>Swift</b> is a coding agent. It builds Android apps, React, .NET, Flutter, websites and more on the phone, with explorer,
+preview, terminal and Git, and builds and tests its work before it says it is done.
 </td>
 <td width="33%" valign="top">
 <img src="assets/img/pilot-icon.png" width="48" alt=""><br>
@@ -53,6 +53,9 @@ message, or run a routine every morning.
 - **29 providers ready to pick**, among them OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Mistral, Groq and Ollama
   Cloud, and any other address with the same API
 - **When a model fails, the next one goes on**, even in the middle of a reply
+- **Any stack, not only web pages**: Kotlin apps become an APK you tap to install; React with Vite, Next.js, .NET 10, Go,
+  Rust and Python run on the phone; Flutter and React Native with a web preview
+- **REA built in** to look inside apps you may examine and learn how a feature works
 - **A real Linux terminal**, without root, with a market of languages and tools
 - **Web search without a key**, and live weather, exchange rates and versions
 - **A voice of its own** in English and Hindi that runs on the phone

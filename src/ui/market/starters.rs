@@ -18,7 +18,11 @@ const fn starter(name: &'static str, about: &'static str, ask: &'static str) -> 
     Starter { name, about, ask }
 }
 
-pub const ALL: [Starter; 16] = [
+pub const ALL: [Starter; 20] = [
+    starter("Android app", "Kotlin, built into an APK", "Build an Android app in Kotlin with Jetpack Compose for [what it does, and for whom]. A look of its own in light and dark, data kept on the phone, tests, and the finished APK to install."),
+    starter("Flutter app", "Android, iPhone and web", "Build a Flutter app for [what it does]. Clean structure, light and dark, tests, and start its web preview. Add a GitHub workflow that builds the APK."),
+    starter(".NET app", "C#, ASP.NET Core and Blazor", "Build a web app with .NET 10 and Blazor for [what it manages]: EF Core with SQLite, sign-in, lists with search and paging, forms with checks, and tests. Start it."),
+    starter("How does it work?", "Look inside an app with REA", "Use REA to find out how [feature] works in [the file or folder you have, which you own or may examine]. Explain it with the evidence, then build a version of my own of it."),
     starter("Landing page", "One page that presents a product", "Build a landing page for [what it is, and for whom]. Plain HTML, CSS and JavaScript, with a clear first screen, how it works, benefits, prices and questions."),
     starter("Portfolio", "Show who you are and what you made", "Build a personal portfolio for [your name and what you do]: a short introduction, selected work with a page for each project, about me, and how to reach me. Light and dark."),
     starter("Online shop", "Products, cart and checkout", "Build a small online shop that sells [products]: a list with search and filters, product pages, a cart that is kept between visits, and a checkout form. Use sample products."),

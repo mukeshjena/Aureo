@@ -65,6 +65,15 @@ nothing is lost.
 **The terminal** is an Ubuntu base system that runs through [PRoot](https://github.com/termux/proot), without root.
 Android only starts programs that came with an app, so PRoot is packed as `lib*.so` files.
 
+**Projects in shared storage** cannot hold links or programs, which npm, Gradle and others need. `usr/local/lib/aureo/bin`
+comes first in the path and holds a small starter for each such tool. It calls `assets/setup/work.sh`, which copies the
+sources into Linux, runs the tool there, and brings changes back every two seconds and at the end. Folders of packages and
+builds are left out.
+
+**Which technology.** `agent/context/skills/fit.rs` hands over the know-how for a request: a named stack brings its own skill,
+an app without one the skill `stack`. Pages of projects that are built (`is_built` in `agent/files/pages.rs`) are never opened
+as plain files, because their raw source would only show faults that are none.
+
 **What runs inside an answer** (diagrams, charts, small programs) sits in a sandboxed frame without network access.
 Raw HTML of a model is never inserted into the app.
 
@@ -80,6 +89,12 @@ Raw HTML of a model is never inserted into the app.
 | `patch_voice.py` | The speech library and voice service |
 | `patch_splash.py` | The opening animation |
 | `make_icons.py` | Launcher icons in all sizes |
+
+## Tools of the terminal
+
+`assets/setup` holds the installers that are more than one line, and `android-new.sh`, the start of a Kotlin app. Google builds
+`aapt2` only for PCs, so on ARM it runs through QEMU. The [Tools workflow](../.github/workflows/tools.yml) tries all of them on
+an ARM Ubuntu, with the projects on a disk that knows neither links nor programs, as on a phone.
 
 ## Settings of the program
 

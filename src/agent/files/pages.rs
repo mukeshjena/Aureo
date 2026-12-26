@@ -17,6 +17,68 @@ fn part_of_a_page(path: &str) -> bool {
     previewable(path) || [".css", ".js", ".mjs"].iter().any(|e| p.ends_with(e))
 }
 
+/// Settings of tools that build the pages of a project or answer with them.
+const BUILDERS: [&str; 17] = [
+    "vite.config.js",
+    "vite.config.ts",
+    "vite.config.mjs",
+    "vite.config.mts",
+    "angular.json",
+    "next.config.js",
+    "next.config.ts",
+    "next.config.mjs",
+    "nuxt.config.ts",
+    "svelte.config.js",
+    "astro.config.mjs",
+    "webpack.config.js",
+    "app.json",
+    "pubspec.yaml",
+    "src-tauri/tauri.conf.json",
+    "build.gradle.kts",
+    "build.gradle",
+];
+/// What only such a tool can turn into a page.
+const UNBUILT: [&str; 11] = [
+    ".tsx\"",
+    ".jsx\"",
+    ".ts\"",
+    "/src/main.js\"",
+    "%PUBLIC_URL%",
+    "%sveltekit",
+    "flutter_bootstrap.js",
+    "$FLUTTER_BASE_HREF",
+    "_framework/",
+    "<app-root",
+    "%VITE_",
+];
+
+/// Whether a page belongs to a project that is built or served, as with Vite, Angular, Flutter or
+/// Blazor. Opened by itself it is empty or full of faults that are none.
+pub fn is_built(ws: &Workspace, page: &str) -> bool {
+    let mut dir = page.rsplit_once('/').map_or("", |(d, _)| d);
+    loop {
+        let at = |f: &&str| match dir {
+            "" => ws.has_file(f),
+            d => ws.has_file(&format!("{d}/{f}")),
+        };
+        if BUILDERS.iter().any(at) {
+            return true;
+        }
+        if dir.is_empty() {
+            break;
+        }
+        dir = dir.rsplit_once('/').map_or("", |(d, _)| d);
+    }
+    let text = ws.read(page).unwrap_or_default().replace('\'', "\"");
+    UNBUILT.iter().any(|mark| text.contains(mark))
+}
+
+/// Whether the project's main page needs its server.
+pub fn needs_server(ws: &Workspace) -> bool {
+    BUILDERS.iter().any(|f| ws.has_file(f))
+        || ws.has_file("index.html") && is_built(ws, "index.html")
+}
+
 /// Whether `page` needs one of `changed`, by itself or through the styles and scripts it
 /// loads. A script that only runs on its own is no reason to show a page.
 fn uses(ws: &Workspace, page: &str, changed: &[String]) -> bool {
@@ -67,12 +129,12 @@ pub fn page_for(ws: &Workspace, changed: &[String], before: Option<&str>) -> Opt
             uses(ws, &page, changed).then_some(page)
         })
         .or_else(|| pages.first().map(|p| (*p).clone()))
-        .filter(|p| ws.has_file(p))
+        .filter(|p| ws.has_file(p) && !is_built(ws, p))
 }
 
 /// The project's main page.
 pub fn start_page(ws: &Workspace) -> Option<String> {
-    if ws.has_file("index.html") {
+    if ws.has_file("index.html") && !is_built(ws, "index.html") {
         return Some("index.html".into());
     }
     let files = ws.files(LOOKED).unwrap_or_default();
@@ -88,7 +150,7 @@ pub fn start_page(ws: &Workspace) -> Option<String> {
             p.clone(),
         )
     });
-    pages.into_iter().next()
+    pages.into_iter().find(|p| !is_built(ws, p))
 }
 
 /// The pages to try after `changed` files changed, at most `most`: the changed ones, or the
@@ -97,6 +159,7 @@ pub fn to_try(ws: &Workspace, changed: &[String], most: usize) -> Vec<String> {
     let mut pages: Vec<String> = changed
         .iter()
         .filter(|p| previewable(p) && !p.to_lowercase().ends_with(".svg") && ws.has_file(p))
+        .filter(|p| !is_built(ws, p))
         .cloned()
         .collect();
     pages.sort_by_key(|p| (!p.ends_with("index.html"), p.clone()));
@@ -110,6 +173,37 @@ pub fn to_try(ws: &Workspace, changed: &[String], most: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_that_has_to_be_built_is_not_opened_by_itself() {
+        let dir = std::env::temp_dir().join(format!("aureo-built-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let ws = Workspace::open(&dir.to_string_lossy());
+        for (f, text) in [
+            ("shop/vite.config.ts", "x"),
+            (
+                "shop/index.html",
+                "<script type=\"module\" src=\"/src/main.tsx\"></script>",
+            ),
+            ("shop/src/main.tsx", "x"),
+            ("old/index.html", "<script src='/src/App.jsx'></script>"),
+            ("plain/index.html", "<script src=\"app.js\"></script>"),
+            ("plain/app.js", "x"),
+        ] {
+            ws.write(f, text).expect("write");
+        }
+        assert!(is_built(&ws, "shop/index.html") && is_built(&ws, "old/index.html"));
+        assert!(!is_built(&ws, "plain/index.html") && !needs_server(&ws));
+        let changed = |f: &str| vec![f.to_string()];
+        assert!(to_try(&ws, &changed("shop/index.html"), 3).is_empty());
+        assert_eq!(page_for(&ws, &changed("shop/index.html"), None), None);
+        assert_eq!(
+            to_try(&ws, &changed("plain/index.html"), 3),
+            ["plain/index.html"]
+        );
+        assert_eq!(start_page(&ws).as_deref(), Some("plain/index.html"));
+        std::fs::remove_dir_all(dir).ok();
+    }
 
     #[test]
     fn the_page_that_belongs_to_a_change_is_found() {
