@@ -18,7 +18,7 @@ if ! mountpoint -q "$AUREO_SHARED"; then
     mount -o loop,noexec,utf8 /tmp/phone.img "$AUREO_SHARED"
 fi
 add() { bash -ec ". /usr/local/lib/aureo/lib; . $ROOT/assets/setup/$1.sh"; }
-shim() { for p in "$@"; do printf '#!/bin/bash\nexec /usr/local/lib/aureo/work %s "$@"\n' "$p" > /usr/local/lib/aureo/bin/$p; chmod +x /usr/local/lib/aureo/bin/$p; done; }
+shim() { bash "$ROOT/assets/setup/shims.sh"; }
 place() { export AUREO_PROJECT=$AUREO_SHARED/Documents/$1; mkdir -p "$AUREO_PROJECT"; cd "$AUREO_PROJECT"; }
 case "$1" in
 web)
@@ -45,8 +45,8 @@ android)
     place Tally
     android-new . "Tally & Co" com.example.tally
     time gradle assembleRelease --console=plain
-    ls -la out; [ -f out/app-release.apk ]
-    /usr/bin/aapt2 dump badging out/app-release.apk | grep -E 'package:|application-label:|sdkVersion|launchable'
+    ls -la out; du -sh /opt/android /opt/gradle /root/.gradle; [ -f out/app-release.apk ]
+    $ANDROID_HOME/bin/aapt2 dump badging out/app-release.apk | grep -E 'package:|application-label:|sdkVersion|launchable'
     echo "android: good" ;;
 flutter)
     add flutter
@@ -56,6 +56,12 @@ flutter)
     flutter analyze && flutter test
     flutter build web; ls build/web/index.html 2>/dev/null || ls /root/.work/Documents/Trail/build/web/index.html
     echo "flutter: good" ;;
+rea)
+    npm install -g --no-audit --no-fund rea-agents
+    mkdir -p /tmp/seen && echo 'fetch("https://api.example.test/save",{method:"POST"})' > /tmp/seen/main.js && echo '{"name":"seen","main":"main.js"}' > /tmp/seen/package.json
+    rea analyze-javascript-application /tmp/seen --json 2>/dev/null | grep -q api.example.test
+    rea inspect-artifact "$ROOT/assets/android/lib/arm64-v8a/libtalloc.so" --json 2>/dev/null | grep -q arm64
+    echo "rea: good" ;;
 dotnet)
     bash -ec '. /usr/local/lib/aureo/lib; pkg dotnet-sdk-10.0'
     export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1

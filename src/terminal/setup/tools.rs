@@ -72,7 +72,7 @@ D=/usr/local/share/aureo
 do_it() { bash -ec '. /usr/local/lib/aureo/lib; . "$0"; "$1"' "$D/$2" "$1"; }
 usage() {
   printf '%s\n' "aureo list            what can be added" "aureo add NAME        add it" \
-    "aureo remove NAME     remove it" "aureo find WORDS      look for other packages" "aureo open ADDRESS    open a web page"
+    "aureo remove NAME     remove it" "aureo find WORDS      look for other packages" "aureo work COMMAND    run it for a project in shared storage" "aureo open ADDRESS    open a web page"
 }
 c=$1; [ $# -gt 0 ] && shift
 case "$c" in
@@ -89,7 +89,8 @@ case "$c" in
         bash -ec '. /usr/local/lib/aureo/lib; pkg "$@"' aureo "$t" || exit 1
       fi
       echo "$t is ready."
-    done ;;
+    done
+    bash /usr/local/lib/aureo/shims ;;
   remove|rm)
     [ $# -gt 0 ] || { echo "Which one?" >&2; exit 2; }
     for t in "$@"; do
@@ -101,7 +102,9 @@ case "$c" in
         [ -z "$p" ] || bash -ec '. /usr/local/lib/aureo/lib; nopkg "$@"' aureo "$p" || exit 1
         [ ! -e "$f" ] || { echo "$t could not be removed; $f is still there." >&2; exit 1; }
       else bash -ec '. /usr/local/lib/aureo/lib; nopkg "$@"' aureo "$t" || exit 1; fi
-    done ;;
+    done
+    bash /usr/local/lib/aureo/shims ;;
+  work) exec /usr/local/lib/aureo/work "$@" ;;
   find) bash -c '. /usr/local/lib/aureo/lib; fresh >/dev/null 2>&1'; 
     # The very name first, then names that start with it, short ones before long ones.
     apt-cache search --names-only -- "$*" \

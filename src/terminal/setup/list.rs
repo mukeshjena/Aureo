@@ -1,6 +1,9 @@
 //! Everything the Market offers for the terminal. Nothing of it is there until it is asked for.
 
-use super::scripts::{LATEX, LATEX_GONE, LLAMA, NODE, NODE_GONE, OFFICE, OFFICE_GONE, RUST};
+use super::scripts::{
+    ANDROID, ANDROID_GONE, FLUTTER, FLUTTER_GONE, KOTLIN, KOTLIN_GONE, LATEX, LATEX_GONE, LLAMA, NODE,
+    NODE_GONE, OFFICE, OFFICE_GONE, RUST,
+};
 use super::tools::{
     tool,
     How::{Apt, Npm, Own, Pip},
@@ -9,7 +12,7 @@ use super::tools::{
 };
 
 /// In the order they are shown.
-pub const ALL: [Tool; 61] = [
+pub const ALL: [Tool; 64] = [
     tool(
         Language,
         "node",
@@ -71,16 +74,16 @@ pub const ALL: [Tool; 61] = [
         "kotlin",
         "Kotlin",
         "The Kotlin compiler",
-        "usr/bin/kotlinc",
-        Apt("kotlin"),
+        "usr/local/bin/kotlinc",
+        Own(KOTLIN, KOTLIN_GONE),
     ),
     tool(
         Language,
         "dotnet",
         "C# and .NET",
-        ".NET 8 SDK",
+        ".NET 10 SDK, with ASP.NET Core and Blazor",
         "usr/bin/dotnet",
-        Apt("dotnet-sdk-8.0"),
+        Apt("dotnet-sdk-10.0"),
     ),
     tool(
         Language,
@@ -129,6 +132,22 @@ pub const ALL: [Tool; 61] = [
         "Lua 5.4",
         "usr/bin/lua5.4",
         Apt("lua5.4"),
+    ),
+    tool(
+        Framework,
+        "android",
+        "Android apps",
+        "SDK and Gradle: Kotlin and Compose apps built on the phone. Accepts Google's SDK licence",
+        "opt/android/platforms/android-36/android.jar",
+        Own(ANDROID, ANDROID_GONE),
+    ),
+    tool(
+        Framework,
+        "flutter",
+        "Flutter",
+        "One app for Android, iPhone and the web, with its web preview",
+        "opt/flutter/bin/flutter",
+        Own(FLUTTER, FLUTTER_GONE),
     ),
     tool(
         Framework,
@@ -209,6 +228,14 @@ pub const ALL: [Tool; 61] = [
         "Sign in, pull requests, issues",
         "usr/bin/gh",
         Apt("gh"),
+    ),
+    tool(
+        Useful,
+        "rea",
+        "REA",
+        "Reverse Engineer Anything: shows how apps, packages and programs work inside",
+        "usr/local/bin/rea",
+        Npm("rea-agents"),
     ),
     tool(
         Useful,

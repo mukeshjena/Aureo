@@ -45,3 +45,17 @@ tar -xzf "$F" -C /usr/local/bin --no-same-owner tectonic
 rm "$F"
 tectonic --version"#;
 pub const LATEX_GONE: &str = "rm -rf /usr/local/bin/tectonic /root/.cache/Tectonic";
+/// The Android SDK with Gradle, for apps in Kotlin.
+pub const ANDROID: &str = include_str!("../../../assets/setup/android.sh");
+pub const ANDROID_GONE: &str = "rm -rf /opt/android /opt/gradle /usr/local/bin/gradle /root/.gradle";
+pub const FLUTTER: &str = include_str!("../../../assets/setup/flutter.sh");
+pub const FLUTTER_GONE: &str =
+    "rm -rf /opt/flutter /usr/local/bin/flutter /usr/local/bin/dart /root/.pub-cache";
+pub const KOTLIN: &str = include_str!("../../../assets/setup/kotlin.sh");
+pub const KOTLIN_GONE: &str = "rm -rf /opt/kotlinc /usr/local/bin/kotlin /usr/local/bin/kotlinc";
+/// Runs a command for a project in shared storage, where links and programs do not work.
+pub const WORK: &str = include_str!("../../../assets/setup/work.sh");
+/// Makes the programs that need this go through it.
+pub const SHIMS: &str = include_str!("../../../assets/setup/shims.sh");
+/// Starts an Android project.
+pub const ANDROID_NEW: &str = include_str!("../../../assets/setup/android-new.sh");

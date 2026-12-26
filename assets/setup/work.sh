@@ -17,6 +17,7 @@ case "$here/" in "$SHARED"/*) ;; *) exec "$@" ;; esac
 # Nothing of the project is needed for these.
 case " $* " in *" -g "*|*" --global "*|*" --version "*|*" -v "*) exec "$@" ;; esac
 has_above() { local d=$here; while [ "$d" != "$SHARED" ] && [ -n "$d" ]; do [ -e "$d/$1" ] && return; d=${d%/*}; done; return 1; }
+[ "$1 $2" != "node --check" ] || exec "$@"
 case "$1" in node|deno|bun|tsx) has_above package.json || has_above deno.json || exec "$@" ;; esac
 
 # The whole project goes along, so folders in it find each other.

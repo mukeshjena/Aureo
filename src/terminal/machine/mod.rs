@@ -316,9 +316,12 @@ pub mod phone {
             // A folder outside of Linux and of shared storage keeps its own path.
             two("-b", dir.into());
         }
+        // The whole project, for programs that work in a copy of it.
+        let project = format!("AUREO_PROJECT={}", cwd.display());
         let mut words = vec![
             "/usr/bin/env",
             "-i",
+            project.as_str(),
             "HOME=/root",
             "USER=root",
             "LOGNAME=root",
@@ -332,7 +335,8 @@ pub mod phone {
             "DOTNET_GCHeapHardLimit=1C0000000",
             "DOTNET_CLI_TELEMETRY_OPTOUT=1",
             "DOTNET_NOLOGO=1",
-            "PATH=/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "ANDROID_HOME=/opt/android",
+            "PATH=/usr/local/lib/aureo/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         ];
         args.extend(words.drain(..).map(OsString::from));
         args.extend(zone().map(OsString::from));

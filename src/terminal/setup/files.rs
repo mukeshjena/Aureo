@@ -112,7 +112,7 @@ fn runs(root: &Path, name: &str) -> std::io::Result<()> {
 /// Everything of the app's own in the system. Written again whenever the app brings a new
 /// version of it, so systems set up earlier get it too.
 pub fn extras(root: &Path) -> std::io::Result<()> {
-    use super::tools;
+    use super::{scripts, tools};
     use crate::terminal::machine::kit::KIT;
     use std::hash::{DefaultHasher, Hash, Hasher};
     let mut all: Vec<(String, Vec<u8>, bool)> = vec![
@@ -125,6 +125,21 @@ pub fn extras(root: &Path) -> std::io::Result<()> {
         ("usr/local/bin/xdg-open".into(), OPEN.into(), true),
         ("usr/local/bin/weasyprint".into(), PRINT.into(), true),
         ("usr/local/lib/aureo/lib".into(), tools::LIB.into(), false),
+        (
+            "usr/local/lib/aureo/work".into(),
+            scripts::WORK.into(),
+            true,
+        ),
+        (
+            "usr/local/lib/aureo/shims".into(),
+            scripts::SHIMS.into(),
+            true,
+        ),
+        (
+            "usr/local/bin/android-new".into(),
+            scripts::ANDROID_NEW.into(),
+            true,
+        ),
         ("etc/apt/apt.conf.d/99aureo".into(), APT.into(), false),
         (
             "etc/fonts/conf.d/29-aureo-office.conf".into(),
@@ -156,6 +171,7 @@ pub fn extras(root: &Path) -> std::io::Result<()> {
             runs(root, name)?;
         }
     }
+    shims(root)?;
     // Only the name people see; programs go by the other lines.
     let about = root.join("usr/lib/os-release");
     if let Ok(text) = std::fs::read_to_string(&about) {
@@ -169,6 +185,28 @@ pub fn extras(root: &Path) -> std::io::Result<()> {
         std::fs::write(about, lines.join("\n") + "\n")?;
     }
     put(root, ".aureo/extras", &now)
+}
+
+/// What `shims.sh` does, for programs that were there before the app brought it.
+fn shims(root: &Path) -> std::io::Result<()> {
+    let line = super::scripts::SHIMS.lines();
+    let names = line.filter_map(|l| l.strip_prefix("NAMES=")).next();
+    for name in names
+        .unwrap_or_default()
+        .trim_matches('"')
+        .split_whitespace()
+    {
+        let there = ["root/.cargo/bin", "usr/local/bin", "usr/bin"]
+            .iter()
+            .any(|d| root.join(d).join(name).symlink_metadata().is_ok());
+        if there {
+            let file = format!("usr/local/lib/aureo/bin/{name}");
+            let text = format!("#!/bin/bash\nexec /usr/local/lib/aureo/work {name} \"$@\"\n");
+            put(root, &file, text)?;
+            runs(root, &file)?;
+        }
+    }
+    Ok(())
 }
 
 fn put(root: &Path, name: &str, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
