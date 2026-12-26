@@ -206,24 +206,20 @@ const WIPES: [&str; 5] = ["-delete", "rmtree", "rmsync", "shred", "truncate"];
 /// Whether a command reads private keys. The public half, the known servers and the programs that make
 /// a key are fine, but each word counts for itself.
 fn reads_ssh(low: &str) -> bool {
-    low.split(['
-', ';', '&', '|']).any(|part| {
+    low.split(['\n', ';', '&', '|']).any(|part| {
         let words = words_of(part);
         let makes = ["ssh-keygen", "mkdir", "chmod", "ls"];
         let fine = |w: &&str| {
-            [".pub", "known_hosts", "/config"].iter().any(|e| w.ends_with(e))
+            [".pub", "known_hosts", "/config"]
+                .iter()
+                .any(|e| w.ends_with(e))
         };
         words.iter().any(|w| w.contains(".ssh") && !fine(w))
             && !words.first().is_some_and(|w| makes.contains(w))
     })
 }
 
-const KEYS: [&str; 4] = [
-    ".config/gh",
-    "git-credentials",
-    "auth token",
-    ".netrc",
-];
+const KEYS: [&str; 4] = [".config/gh", "git-credentials", "auth token", ".netrc"];
 
 /// Why a command is not run, with what to do in its place; nobody is asked. Only for what no
 /// Undo brings back: the person's own files, the whole project, a repository online, their keys.
